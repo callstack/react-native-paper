@@ -109,6 +109,11 @@ export type Props = PressableProps & {
    */
   underlayColor?: string;
   /**
+   * Color of the hover feedback on web. Set this to `transparent` when the
+   * caller renders its own state layer.
+   */
+  hoverColor?: ColorValue;
+  /**
    * Content of the `TouchableRipple`: any React node, including several
    * children, fragments and `null`. Can be a function that receives the
    * pressable state. `hovered` and `focused` are only available on the web.
@@ -161,6 +166,7 @@ const TouchableRipple = ({
   disabled: disabledProp,
   rippleColor,
   underlayColor: _underlayColor,
+  hoverColor: customHoverColor,
   children,
   theme: themeOverrides,
   hitSlop,
@@ -180,11 +186,13 @@ const TouchableRipple = ({
     rippleColor: calculatedRippleColor,
     opacity: stateOpacity.pressed,
   });
-  const hoverColor = getWebStateLayerColor({
-    theme,
-    rippleColor: calculatedRippleColor,
-    opacity: stateOpacity.hovered,
-  });
+  const hoverColor =
+    customHoverColor ??
+    getWebStateLayerColor({
+      theme,
+      rippleColor: calculatedRippleColor,
+      opacity: stateOpacity.hovered,
+    });
   const { rippleEffectEnabled } = React.useContext<Settings>(SettingsContext);
 
   const { onPress, onLongPress, onPressIn, onPressOut } = rest;
