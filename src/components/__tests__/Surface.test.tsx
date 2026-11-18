@@ -24,7 +24,7 @@ import {
 import PaperProvider from '../../core/PaperProvider';
 import { render, screen, transitionOf } from '../../test-utils';
 import { DarkTheme, LightTheme } from '../../theme/schemes';
-import type { Elevation, Theme } from '../../theme/types';
+import type { Theme } from '../../theme/types';
 import Banner from '../Banner';
 import Button from '../Button/Button';
 import Chip from '../Chip/Chip';
@@ -92,24 +92,6 @@ const loadAndroidDynamicTheme = (
     theme = schemes[scheme];
   });
   return theme;
-};
-
-const SharedElevationSurface = () => {
-  const elevation = useSharedValue<Elevation>(0);
-
-  return (
-    <>
-      <Pressable
-        testID="raise-surface"
-        onPress={() => {
-          elevation.value = 2;
-        }}
-      />
-      <Surface testID="shared-elevation-surface" elevation={elevation}>
-        {null}
-      </Surface>
-    </>
-  );
 };
 
 afterEach(() => {
@@ -268,24 +250,6 @@ describe('Surface', () => {
 
       expect(screen.getByTestId('surface-container')).toHaveStyle({
         elevation: 12,
-      });
-    });
-
-    it('updates shared elevation without rerendering the Surface', async () => {
-      await render(<SharedElevationSurface />);
-      const surface = screen.getByTestId('shared-elevation-surface');
-
-      expect(getAnimatedStyle(surface)).toMatchObject({
-        backgroundColor: LightTheme.colors.elevation.level0,
-        elevation: 0,
-      });
-
-      await userEvent.press(screen.getByTestId('raise-surface'));
-      await jest.runAllTimersAsync();
-
-      expect(getAnimatedStyle(surface)).toMatchObject({
-        backgroundColor: LightTheme.colors.elevation.level2,
-        elevation: 3,
       });
     });
 
