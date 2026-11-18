@@ -132,11 +132,7 @@ const pages = {
   Snackbar: {
     Snackbar: 'Snackbar/Snackbar',
   },
-  Surface: {
-    source: 'Surface',
-    component: 'StaticSurface',
-    title: 'Surface',
-  },
+  Surface: 'Surface',
   Switch: {
     Switch: 'Switch/Switch',
   },
