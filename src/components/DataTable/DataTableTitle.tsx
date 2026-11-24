@@ -1,11 +1,5 @@
 import * as React from 'react';
-import {
-  AccessibilityInfo,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import type {
   GestureResponderEvent,
   PressableProps,
@@ -38,6 +32,7 @@ import hasTouchHandler, {
 import { mergeDataSetProps, useFocusRing } from '../../utils/useFocusRing';
 import webAriaProps from '../../utils/webAriaProps';
 import MaterialCommunityIcon from '../MaterialCommunityIcon';
+import { Pressable } from '../TouchableRipple/Pressable';
 import Text from '../Typography/Text';
 
 export type Props = PressableProps &
