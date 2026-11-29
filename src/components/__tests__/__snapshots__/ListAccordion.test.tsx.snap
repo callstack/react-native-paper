@@ -247,7 +247,7 @@ exports[`renders expanded accordion 1`] = `
             style={
               [
                 {
-                  "paddingLeft": 16,
+                  "paddingStart": 16,
                 },
                 {
                   "flexGrow": 1,
