@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dimensions, Text, View, Platform } from 'react-native';
+import { Dimensions, Pressable, Text, View, Platform } from 'react-native';
 import type { ViewProps } from 'react-native';
 
 import {
@@ -515,7 +515,11 @@ describe('Tooltip', () => {
       const {
         wrapper: { getByText },
       } = await setup({
-        children: <DummyComponent onPress={onPress} />,
+        children: (
+          <Pressable onPress={onPress}>
+            <Text>dummy component</Text>
+          </Pressable>
+        ),
       });
 
       const wrapperView = getTrigger(getByText).parent;
