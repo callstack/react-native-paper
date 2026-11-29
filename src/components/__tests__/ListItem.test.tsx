@@ -463,6 +463,21 @@ it('lets a caller override the role and the selected state', async () => {
   expect(screen.getByRole('link', { name: 'First Item' })).not.toBeSelected();
 });
 
+it('keeps a caller accessibilityRole on a pressable item', async () => {
+  await render(
+    <ListItem
+      title="First Item"
+      onPress={() => {}}
+      accessibilityRole="checkbox"
+    />
+  );
+
+  expect(
+    screen.getByRole('checkbox', { name: 'First Item' })
+  ).toBeOnTheScreen();
+  expect(screen.queryByRole('button')).not.toBeOnTheScreen();
+});
+
 it('puts a video thumbnail in the leading slot flush with the start edge', async () => {
   await render(
     <ListItem
@@ -597,5 +612,22 @@ describe('selected state on web', () => {
     // React Native moves `aria-selected` into `accessibilityState`
     expect(item).toBeSelected();
     expect(item).not.toHaveProp('aria-pressed');
+  });
+
+  it('uses aria-pressed for a button role given through accessibilityRole', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    await render(
+      <ListItem
+        title="First Item"
+        onPress={() => {}}
+        selected
+        accessibilityRole="button"
+      />
+    );
+
+    const item = screen.getByRole('button', { name: 'First Item' });
+
+    expect(item).toHaveProp('aria-pressed', true);
+    expect(item).not.toBeSelected();
   });
 });

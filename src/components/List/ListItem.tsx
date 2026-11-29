@@ -312,8 +312,11 @@ const ListItem = ({
       : null;
   };
 
-  // A caller's own role wins, so the selected state follows it
-  const role = rest.role ?? (onPress ? 'button' : undefined);
+  // A caller's own `role` or `accessibilityRole` wins, and the selected state
+  // follows it. React Native gives `role` precedence over `accessibilityRole`,
+  // so a default `role` would hide the caller's `accessibilityRole`.
+  const role =
+    rest.role ?? (onPress && !rest.accessibilityRole ? 'button' : undefined);
 
   return (
     <ListRowContext.Provider value={rowContext}>
@@ -321,7 +324,10 @@ const ListItem = ({
         // Before `rest`, so a caller's own value wins
         focusRing="inward"
         role={role}
-        {...getSelectedStateProps({ selected, role })}
+        {...getSelectedStateProps({
+          selected,
+          role: role ?? rest.accessibilityRole,
+        })}
         aria-disabled={disabled}
         {...rest}
         ref={ref}
