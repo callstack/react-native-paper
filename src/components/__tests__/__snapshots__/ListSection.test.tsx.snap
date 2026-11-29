@@ -540,7 +540,7 @@ exports[`renders list section with custom title style 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -676,7 +676,7 @@ exports[`renders list section with custom title style 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -1263,7 +1263,7 @@ exports[`renders list section with subheader 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -1399,7 +1399,7 @@ exports[`renders list section with subheader 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -1946,7 +1946,7 @@ exports[`renders list section without subheader 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -2082,7 +2082,7 @@ exports[`renders list section without subheader 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
