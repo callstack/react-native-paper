@@ -346,6 +346,15 @@ const ListAccordion = ({
     opacity: contentProgress.value,
   }));
 
+  // While it animates, the content is measured out of the layout flow, where
+  // its height isn't limited to the wrapper's. It leaves the flow in the same
+  // frame as the wrapper's height changes from `auto` to a number: switched
+  // in a regular style, it would leave a frame earlier, and the wrapper would
+  // shrink to nothing for that frame when a collapse starts.
+  const contentMeasureStyle = useAnimatedStyle(() => ({
+    position: contentPhase === 'expanded' ? 'relative' : 'absolute',
+  }));
+
   const onContentLayout = (event: LayoutChangeEvent) => {
     contentHeight.value = event.nativeEvent.layout.height;
   };
@@ -475,16 +484,14 @@ const ListAccordion = ({
             contentTransitionStyle,
           ]}
         >
-          <View
+          <Animated.View
             onLayout={onContentLayout}
-            style={
-              contentPhase === 'expanded' ? null : styles.transitioningContent
-            }
+            style={[styles.measuredContent, contentMeasureStyle]}
           >
             <ListAccordionContext.Provider value={accordionContext}>
               {children}
             </ListAccordionContext.Provider>
-          </View>
+          </Animated.View>
         </Animated.View>
       ) : null}
     </View>
@@ -507,8 +514,8 @@ const styles = StyleSheet.create({
   transitioningClip: {
     overflow: 'hidden',
   },
-  transitioningContent: {
-    position: 'absolute',
+  // Offsets for when `contentMeasureStyle` positions the content absolutely
+  measuredContent: {
     top: 0,
     left: 0,
     right: 0,
