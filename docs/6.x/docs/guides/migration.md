@@ -1620,8 +1620,8 @@ The `style` prop of `Card.Cover` is now typed as a `View` style. Image style pro
 
 `List.Item` and `List.Accordion` now use the Material Design 3 list sizes and the typography of the theme:
 
-- Rows are 56dp tall with one line, 72dp with two lines and 88dp with three lines.
-- A three-line row has 12dp of vertical padding instead of 8dp.
+- Rows are 56dp tall with one line, 72dp with two lines and, on Android and iOS, 88dp with three lines.
+- On Android and iOS, a three-line row has 12dp of vertical padding instead of 8dp. On web, it keeps 8dp, because React Native Web doesn't report how many lines the description wraps to.
 - The space after the trailing element is 16dp instead of 24dp.
 - The title uses the `bodyLarge` font of the theme instead of `fontSize` 16. The description uses `bodyMedium` instead of `fontSize` 14.
 
