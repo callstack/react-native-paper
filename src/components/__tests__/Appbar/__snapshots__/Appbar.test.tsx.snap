@@ -677,7 +677,7 @@ exports[`Appbar passes additional props to AppbarBackAction, AppbarContent and A
       [
         {
           "flex": 1,
-          "marginLeft": 12,
+          "marginStart": 12,
         },
         undefined,
       ]
