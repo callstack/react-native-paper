@@ -97,6 +97,8 @@ export type Props = {
 
 // Minimum padding between the edge of the screen and the menu
 const SCREEN_INDENT = 8;
+// A desktop scrollbar is about 15px. That change is not a rotation.
+const SCROLLBAR_DIMENSION_SLOP = 24;
 // From https://material.io/design/motion/speed.html#duration
 const ANIMATION_DURATION = 250;
 // From the 'Standard easing' section of https://material.io/design/motion/speed.html#easing
@@ -256,6 +258,33 @@ const Menu = ({
     [onDismiss]
   );
 
+  const lastWindowRef = React.useRef({
+    width: WINDOW_LAYOUT.width,
+    height: WINDOW_LAYOUT.height,
+  });
+
+  const handleDimensionChange = React.useCallback(
+    (event?: { window?: { width: number; height: number } }) => {
+      const next = event?.window;
+      const prev = lastWindowRef.current;
+      if (next) {
+        lastWindowRef.current = { width: next.width, height: next.height };
+        const widthDelta = Math.abs(next.width - prev.width);
+        const heightDelta = Math.abs(next.height - prev.height);
+        // Opening a menu that overflows the page shows a scrollbar and fires
+        // this listener. Dismissing then makes the menu flash closed (#3854).
+        if (
+          widthDelta < SCROLLBAR_DIMENSION_SLOP &&
+          heightDelta < SCROLLBAR_DIMENSION_SLOP
+        ) {
+          return;
+        }
+      }
+      handleDismiss();
+    },
+    [handleDismiss]
+  );
+
   const removeListeners = React.useCallback(() => {
     backHandlerSubscriptionRef.current?.remove();
     dimensionsSubscriptionRef.current?.remove();
@@ -263,6 +292,8 @@ const Menu = ({
   }, [handleKeypress]);
 
   const attachListeners = React.useCallback(() => {
+    const current = Dimensions.get('window');
+    lastWindowRef.current = { width: current.width, height: current.height };
     backHandlerSubscriptionRef.current = addEventListener(
       BackHandler,
       'hardwareBackPress',
@@ -271,10 +302,10 @@ const Menu = ({
     dimensionsSubscriptionRef.current = addEventListener(
       Dimensions,
       'change',
-      handleDismiss
+      handleDimensionChange
     );
     Platform.OS === 'web' && document.addEventListener('keyup', handleKeypress);
-  }, [handleDismiss, handleKeypress]);
+  }, [handleDimensionChange, handleDismiss, handleKeypress]);
 
   const measureMenuLayout = () =>
     new Promise<LayoutRectangle>((resolve) => {
