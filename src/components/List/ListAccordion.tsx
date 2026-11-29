@@ -14,7 +14,6 @@ import type {
 import Animated, {
   Easing,
   ReduceMotion,
-  cubicBezier,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -40,6 +39,7 @@ import {
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
+import { getTransition } from '../../theme/tokens/sys/motion';
 import type { ThemeProp } from '../../theme/types';
 import MaterialCommunityIcon from '../MaterialCommunityIcon';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
@@ -282,9 +282,13 @@ const ListAccordion = ({
 
   const chevronStyle: CSSStyle<ViewStyle> = {
     transform: [{ rotate: isExpanded ? '180deg' : '0deg' }],
-    transitionProperty: ['transform'],
-    transitionDuration: reduceMotion ? 0 : theme.motion.duration.medium2,
-    transitionTimingFunction: cubicBezier(...theme.motion.easing.emphasized),
+    ...getTransition<ViewStyle>(
+      theme,
+      ['transform'],
+      'medium2',
+      'emphasized',
+      reduceMotion
+    ),
   };
 
   const [contentPhase, setContentPhase] = React.useState<ContentPhase>(
