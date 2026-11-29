@@ -149,7 +149,7 @@ Paper merges a custom theme onto `DarkTheme` when it sets `dark: true`, and onto
 
 It works the same whether or not you pass a custom `theme`. With `'auto'`, Paper starts from the setting the device had when the app launched and follows every change after that.
 
-When reduce motion is on, Paper's components skip their animations. A few still move: the `ActivityIndicator` rotation, the indeterminate `ProgressBar` and the `TouchableRipple` ripple on web. The `TextInput` label and active indicator follow only the device setting: they don't read the `reduceMotion` prop.
+When reduce motion is on, Paper's components skip their animations. A few still move: the `ActivityIndicator` rotation, the indeterminate `ProgressBar` and the `TouchableRipple` ripple on web.
 
 To turn Paper's animations off in tests and screenshots, whatever the device setting, pass `reduceMotion="on"`:
 
@@ -276,6 +276,44 @@ export default function Main() {
 
   return (
     <PaperProvider theme={isDarkMode ? DynamicDarkTheme : DynamicLightTheme}>
+      <App />
+    </PaperProvider>
+  );
+}
+```
+
+To keep your own themes where dynamic colors aren't supported, check `isDynamicColorSupported`. It's a boolean exported from `react-native-paper`: `true` on Android 12 (API 31) and later, and `false` on older Android versions and on every other platform.
+
+```tsx
+import { useColorScheme } from 'react-native';
+import {
+  DarkTheme,
+  DynamicDarkTheme,
+  DynamicLightTheme,
+  isDynamicColorSupported,
+  LightTheme,
+  PaperProvider,
+} from 'react-native-paper';
+import App from './src/App';
+
+const myLightTheme = {
+  ...LightTheme,
+  colors: { ...LightTheme.colors, primary: '#8E24AA' },
+};
+
+const myDarkTheme = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, primary: '#CE93D8' },
+};
+
+const lightTheme = isDynamicColorSupported ? DynamicLightTheme : myLightTheme;
+const darkTheme = isDynamicColorSupported ? DynamicDarkTheme : myDarkTheme;
+
+export default function Main() {
+  const isDarkMode = useColorScheme() === 'dark';
+
+  return (
+    <PaperProvider theme={isDarkMode ? darkTheme : lightTheme}>
       <App />
     </PaperProvider>
   );
