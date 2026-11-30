@@ -579,6 +579,24 @@ A `theme` set on a part is merged over the `theme` of the `Appbar`, so it takes 
 
 `Appbar.BackAction` now renders its icon through the `icon` in `PaperProvider`'s `settings`. On Android and web it always does, and on iOS only when you set a custom `icon`, otherwise the bundled chevron is kept. A custom renderer now receives `name: 'arrow-left'` and a `direction` for it, so make sure your icon set handles that name and mirrors it when `direction` is `'rtl'`.
 
+```tsx
+// Before (v5): Appbar.BackAction ignored settings.icon
+<PaperProvider settings={{ icon: (props) => <Ionicons {...props} /> }}>
+
+// After (v6): it receives 'arrow-left', which Ionicons calls 'arrow-back'
+<PaperProvider
+  settings={{
+    icon: ({ name, direction, ...props }) => (
+      <Ionicons
+        {...props}
+        name={name === 'arrow-left' ? 'arrow-back' : name}
+        style={{ transform: [{ scaleX: direction === 'rtl' ? -1 : 1 }] }}
+      />
+    ),
+  }}
+>
+```
+
 #### Bottom bar
 
 Using `Appbar` as a bottom bar is deprecated. Material Design 3 moves the bottom bar to toolbars. It continues to work in 6.x, and will be replaced by the `Toolbar` component once it is available.
