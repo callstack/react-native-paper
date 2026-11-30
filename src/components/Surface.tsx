@@ -224,6 +224,17 @@ const Surface = ({
 
   const backgroundStyle = { backgroundColor };
 
+  const [backgroundColors, setBackgroundColors] = React.useState({
+    current: backgroundColor,
+    previous: backgroundColor,
+  });
+  if (backgroundColors.current !== backgroundColor) {
+    setBackgroundColors({
+      current: backgroundColor,
+      previous: backgroundColors.current,
+    });
+  }
+
   // A CSS transition can't animate a value set by the animated style.
   const transitionsRadius =
     shapeTransitionDuration !== undefined && typeof borderRadius === 'number';
@@ -258,8 +269,11 @@ const Surface = ({
     (reduceMotion ? 0 : theme.motion.duration.short3);
   const transitionTimingFunction = cubicBezier(...theme.motion.easing.standard);
   const colorTransitionProperty =
-    // FIXME: Reanimated can't animate PlatformColor and DynamicColorIOS
-    typeof backgroundColor === 'string' ? ['backgroundColor' as const] : [];
+    // FIXME: Reanimated can't animate from or to PlatformColor and DynamicColorIOS
+    typeof backgroundColor === 'string' &&
+    typeof backgroundColors.previous === 'string'
+      ? ['backgroundColor' as const]
+      : [];
 
   const getTransitionStyles = (
     shadowProperties: (

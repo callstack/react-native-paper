@@ -194,6 +194,30 @@ describe('Surface', () => {
         transitionProperty: expect.not.arrayContaining(['backgroundColor']),
       });
     });
+
+    it('does not transition from a DynamicColorIOS background to a string', async () => {
+      const { rerender } = await render(
+        <Surface
+          testID="surface-test"
+          backgroundColor={DynamicColorIOS({ light: 'white', dark: 'black' })}
+        >
+          {null}
+        </Surface>
+      );
+
+      await rerender(
+        <Surface testID="surface-test" backgroundColor="red">
+          {null}
+        </Surface>
+      );
+
+      expect(
+        getAnimatedStyle(screen.getByTestId('surface-test'))
+      ).toMatchObject({
+        backgroundColor: 'red',
+        transitionProperty: expect.not.arrayContaining(['backgroundColor']),
+      });
+    });
   });
 
   describe('on Android', () => {
@@ -243,6 +267,50 @@ describe('Surface', () => {
         getAnimatedStyle(screen.getByTestId('surface-container'))
       ).toMatchObject({
         transitionProperty: expect.not.arrayContaining(['backgroundColor']),
+      });
+    });
+
+    it('does not transition from a PlatformColor background to a string', async () => {
+      const { rerender } = await render(
+        <Surface
+          testID="surface-container"
+          backgroundColor={PlatformColor('@android:color/system_accent2_100')}
+        >
+          {null}
+        </Surface>
+      );
+
+      await rerender(
+        <Surface testID="surface-container" backgroundColor="red">
+          {null}
+        </Surface>
+      );
+
+      expect(
+        getAnimatedStyle(screen.getByTestId('surface-container'))
+      ).toMatchObject({
+        backgroundColor: 'red',
+        transitionProperty: expect.not.arrayContaining(['backgroundColor']),
+      });
+    });
+
+    it('transitions between string backgrounds', async () => {
+      const { rerender } = await render(
+        <Surface testID="surface-container" backgroundColor="blue">
+          {null}
+        </Surface>
+      );
+
+      await rerender(
+        <Surface testID="surface-container" backgroundColor="red">
+          {null}
+        </Surface>
+      );
+
+      expect(
+        getAnimatedStyle(screen.getByTestId('surface-container'))
+      ).toMatchObject({
+        transitionProperty: expect.arrayContaining(['backgroundColor']),
       });
     });
   });
