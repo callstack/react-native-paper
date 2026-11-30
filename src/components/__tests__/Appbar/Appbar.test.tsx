@@ -1074,12 +1074,17 @@ describe('Appbar.BackAction icon', () => {
         const icon = jest.fn<NonNullable<Settings['icon']>>(() => null);
         await render(
           <PaperProvider direction={direction} settings={{ icon }}>
-            <Appbar.BackAction onPress={() => {}} />
+            <Appbar.BackAction color="red" onPress={() => {}} />
           </PaperProvider>
         );
 
         expect(icon).toHaveBeenCalledWith(
-          expect.objectContaining({ name: 'arrow-left', direction })
+          expect.objectContaining({
+            name: 'arrow-left',
+            direction,
+            color: 'red',
+            size: expect.any(Number),
+          })
         );
       }
     );
