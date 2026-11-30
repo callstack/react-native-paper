@@ -536,7 +536,7 @@ describe('on web', () => {
     Reflect.deleteProperty(globalThis, 'HTMLElement');
   });
 
-  it('makes only the selected tab a Tab stop', async () => {
+  it('keeps every tab a Tab stop', async () => {
     setUpWeb();
     await render(
       <NavigationBar
@@ -545,11 +545,10 @@ describe('on web', () => {
       />
     );
 
-    const [first, selected, last] = screen.getAllByRole('tab');
+    const tabs = screen.getAllByRole('tab');
 
-    expect(first).toHaveProp('tabIndex', -1);
-    expect(selected).toHaveProp('tabIndex', 0);
-    expect(last).toHaveProp('tabIndex', -1);
+    expect(tabs).toHaveLength(3);
+    tabs.forEach((tab) => expect(tab).not.toHaveProp('tabIndex', -1));
   });
 
   it('presses a tab once on Space release, even when Space is held', async () => {

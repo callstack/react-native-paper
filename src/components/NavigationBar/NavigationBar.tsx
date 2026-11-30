@@ -158,9 +158,8 @@ export type Props<Route extends BaseRoute> = {
    *
    * A custom touchable must pass on the `onPress`, `onLongPress`,
    * `onPressIn`, `onPressOut`, `onHoverIn`, `onHoverOut`, `onFocus`,
-   * `onBlur`, `onKeyDown` and `onKeyUp` handlers and the `tabIndex` it
-   * receives. Without them, the state layers and the keyboard support on web
-   * stop working.
+   * `onBlur`, `onKeyDown` and `onKeyUp` handlers it receives. Without them,
+   * the state layers and the keyboard support on web stop working.
    */
   renderTouchable?: (props: TouchableProps<Route>) => React.ReactNode;
   /**
@@ -376,9 +375,9 @@ const NavigationBarItem = <Route extends BaseRoute>({
       onPressOut: handlePressOut,
     });
 
-  // The tabs pattern moves focus between tabs with the arrow keys, Home and
-  // End. Only web gets these key events. Native focus systems move focus
-  // themselves.
+  // Every tab is a Tab stop, as the M3 keyboard navigation table asks. The
+  // arrow keys, Home and End also move focus, as the tabs pattern does. Only
+  // web gets these key events. Native focus systems move focus themselves.
   const moveFocus = (event: TabKeyEvent) => {
     const { currentTarget } = event;
 
@@ -575,9 +574,6 @@ const NavigationBarItem = <Route extends BaseRoute>({
     'aria-label': getAccessibilityLabel({ route }),
     role: Platform.OS === 'ios' ? 'button' : 'tab',
     'aria-selected': focused,
-    // React Native Web gives every pressable `tabIndex={0}`. The tabs pattern
-    // has one Tab stop, the selected tab, and the arrow keys move focus.
-    tabIndex: Platform.OS === 'web' ? (focused ? 0 : -1) : undefined,
     style: horizontal ? styles.horizontalTouchable : styles.item,
     children: horizontal ? horizontalContent : stackedContent,
   });

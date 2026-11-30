@@ -43,7 +43,6 @@ exports[`only shows the focus state layer for keyboard focus on web: keyboard-fo
       "paddingVertical": 0,
     }
   }
-  tabIndex={-1}
   testID="tab"
 >
   <View
@@ -308,7 +307,6 @@ exports[`only shows the focus state layer for keyboard focus on web: pointer-foc
       "paddingVertical": 0,
     }
   }
-  tabIndex={-1}
   testID="tab"
 >
   <View
