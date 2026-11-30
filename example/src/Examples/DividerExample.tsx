@@ -38,7 +38,12 @@ const DividerExample = () => {
         <View style={styles.row}>
           {items.map((item, index) => (
             <React.Fragment key={item}>
-              {index > 0 && <Divider orientation="vertical" horizontalInset />}
+              {index > 0 && (
+                <Divider
+                  orientation="vertical"
+                  style={styles.verticalDivider}
+                />
+              )}
               <Text variant="bodyLarge" style={styles.column}>
                 {item}
               </Text>
@@ -61,6 +66,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 24,
     textAlign: 'center',
+  },
+  verticalDivider: {
+    marginVertical: 16,
   },
 });
 

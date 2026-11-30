@@ -16,12 +16,12 @@ export type Props = Omit<React.PropsWithoutRef<ViewProps>, 'children'> & {
   orientation?: 'horizontal' | 'vertical';
   /**
    * Whether the divider is inset from the leading edge, which is the left edge
-   * in LTR and the right edge in RTL. On a vertical divider it's the top edge.
+   * in LTR and the right edge in RTL. Applies to horizontal dividers only.
    */
   startInset?: boolean;
   /**
-   * Whether the divider is inset from both edges: left and right on a
-   * horizontal divider, top and bottom on a vertical one.
+   * Whether the divider is inset from both the left and right edges. Applies
+   * to horizontal dividers only.
    */
   horizontalInset?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -75,10 +75,8 @@ const Divider = ({
       style={[
         isVertical ? styles.vertical : styles.horizontal,
         { backgroundColor: theme.colors.outlineVariant },
-        startInset &&
-          (isVertical ? styles.verticalStartInset : styles.startInset),
-        horizontalInset &&
-          (isVertical ? styles.verticalInset : styles.horizontalInset),
+        !isVertical && startInset && styles.startInset,
+        !isVertical && horizontalInset && styles.horizontalInset,
         style,
       ]}
     />
@@ -99,13 +97,6 @@ const styles = StyleSheet.create({
   horizontalInset: {
     marginStart: INSET,
     marginEnd: INSET,
-  },
-  verticalStartInset: {
-    marginTop: INSET,
-  },
-  verticalInset: {
-    marginTop: INSET,
-    marginBottom: INSET,
   },
 });
 

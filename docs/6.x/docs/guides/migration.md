@@ -1036,6 +1036,12 @@ If you want the hairline back, set it in `style`:
 + <Divider style={{ height: StyleSheet.hairlineWidth }} />
 ```
 
+On a vertical divider, set `width` instead:
+
+```tsx
+<Divider orientation="vertical" style={{ width: StyleSheet.hairlineWidth }} />
+```
+
 #### Inset
 
 `leftInset` set `marginLeft`, so in RTL the inset stayed on the left instead of moving to the leading edge. Use `startInset` instead. It insets the leading edge and follows the writing direction.
@@ -1059,7 +1065,11 @@ Dividers can be vertical now. A vertical divider is 1dp wide and stretches to th
 </View>
 ```
 
-Insets follow the orientation. On a vertical divider, `startInset` insets the top edge, and `horizontalInset` insets the top and bottom edges.
+`startInset` and `horizontalInset` apply to horizontal dividers only. To space a vertical divider, use `style`:
+
+```tsx
+<Divider orientation="vertical" style={{ marginVertical: 16 }} />
+```
 
 #### Accessibility
 

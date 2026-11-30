@@ -57,24 +57,26 @@ it('insets both edges', async () => {
   expect(divider).not.toHaveStyle({ marginRight: 16 });
 });
 
-it('insets the leading end of a vertical divider', async () => {
+it('ignores startInset on a vertical divider', async () => {
   await render(<Divider orientation="vertical" startInset testID="divider" />);
 
   const divider = screen.getByTestId('divider', hidden);
 
-  expect(divider).toHaveStyle({ marginTop: 16 });
   expect(divider).not.toHaveStyle({ marginStart: 16 });
+  expect(divider).not.toHaveStyle({ marginTop: 16 });
 });
 
-it('insets both ends of a vertical divider', async () => {
+it('ignores horizontalInset on a vertical divider', async () => {
   await render(
     <Divider orientation="vertical" horizontalInset testID="divider" />
   );
 
-  expect(screen.getByTestId('divider', hidden)).toHaveStyle({
-    marginTop: 16,
-    marginBottom: 16,
-  });
+  const divider = screen.getByTestId('divider', hidden);
+
+  expect(divider).not.toHaveStyle({ marginStart: 16 });
+  expect(divider).not.toHaveStyle({ marginEnd: 16 });
+  expect(divider).not.toHaveStyle({ marginTop: 16 });
+  expect(divider).not.toHaveStyle({ marginBottom: 16 });
 });
 
 it('applies custom styles over the defaults', async () => {
