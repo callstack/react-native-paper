@@ -14,6 +14,7 @@ import type { PressableProps } from './Pressable';
 import { Pressable } from './Pressable';
 import {
   IDLE_STATE,
+  getAndroidRippleBackground,
   getAndroidRippleColor,
   getTouchableRippleColors,
   resolveChildren,
@@ -136,7 +137,7 @@ const TouchableRipple = ({
 
   if (TouchableRipple.supported) {
     const androidRipple = rippleEffectEnabled
-      ? (background ?? {
+      ? (getAndroidRippleBackground({ theme, background }) ?? {
           color: getAndroidRippleColor({
             theme,
             rippleColor: calculatedRippleColor,

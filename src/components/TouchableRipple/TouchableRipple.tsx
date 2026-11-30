@@ -38,7 +38,10 @@ export type Props = PressableProps & {
    */
   borderless?: boolean;
   /**
-   * Type of background drawable to display the feedback (Android).
+   * Type of background drawable to display the feedback (Android). On Android
+   * with React Native 0.85 or older, a `color` the native ripple can't take,
+   * such as a `PlatformColor`, falls back to Paper's default ripple color
+   * (`theme.colors.stateLayerPressed`).
    * https://reactnative.dev/docs/pressable#rippleconfig
    */
   background?: Object;
@@ -88,7 +91,8 @@ export type Props = PressableProps & {
   /**
    * Color of the ripple effect (Android >= 5.0 and Web). On Android with
    * React Native 0.85 or older, a color the native ripple can't take, such
-   * as a `PlatformColor`, falls back to the default ripple.
+   * as a `PlatformColor`, falls back to Paper's default ripple color
+   * (`theme.colors.stateLayerPressed`).
    */
   rippleColor?: ColorValue;
   /**

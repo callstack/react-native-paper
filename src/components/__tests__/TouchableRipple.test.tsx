@@ -24,6 +24,7 @@ import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import { ownFocusEvent, render, screen } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
 import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
+import { getAndroidRippleBackground } from '../TouchableRipple/utils';
 
 describe('TouchableRipple', () => {
   it('renders children correctly', async () => {
@@ -378,7 +379,7 @@ describe('TouchableRipple', () => {
         );
       });
 
-      it("passes the caller's own background through on React Native 0.85", async () => {
+      it("keeps the caller's own background with a string color on React Native 0.85", async () => {
         setReactNativeMinor(85);
 
         await render(
@@ -400,6 +401,92 @@ describe('TouchableRipple', () => {
             rippleRadius: 12,
           })
         );
+      });
+
+      it("gives the caller's own background with a PlatformColor the default ripple color on React Native 0.85, keeping its other fields", async () => {
+        setReactNativeMinor(85);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            background={{
+              color: platformColor,
+              borderless: true,
+              radius: 12,
+              foreground: true,
+            }}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeForegroundAndroid',
+          expect.objectContaining({
+            type: 'RippleAndroid',
+            color: processColor(LightTheme.colors.stateLayerPressed),
+            borderless: true,
+            rippleRadius: 12,
+          })
+        );
+      });
+
+      it("keeps the caller's own background with a PlatformColor on React Native 0.86, which takes it", async () => {
+        setReactNativeMinor(86);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            background={{
+              color: platformColor,
+              borderless: true,
+              radius: 12,
+              foreground: true,
+            }}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeForegroundAndroid',
+          expect.objectContaining({
+            type: 'RippleAndroid',
+            color: processColor(platformColor),
+            borderless: true,
+            rippleRadius: 12,
+          })
+        );
+      });
+
+      it("returns the caller's own background object itself when its color can be used", () => {
+        const withString = { color: 'blue', borderless: true };
+        const withoutColor = { borderless: true, radius: 12 };
+        const withPlatformColor = { color: platformColor, radius: 12 };
+
+        setReactNativeMinor(85);
+        expect(
+          getAndroidRippleBackground({
+            theme: LightTheme,
+            background: withString,
+          })
+        ).toBe(withString);
+        expect(
+          getAndroidRippleBackground({
+            theme: LightTheme,
+            background: withoutColor,
+          })
+        ).toBe(withoutColor);
+
+        setReactNativeMinor(86);
+        expect(
+          getAndroidRippleBackground({
+            theme: LightTheme,
+            background: withPlatformColor,
+          })
+        ).toBe(withPlatformColor);
       });
     });
 

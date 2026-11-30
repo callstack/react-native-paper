@@ -1,5 +1,9 @@
 import { Platform, processColor } from 'react-native';
-import type { ColorValue, ViewStyle } from 'react-native';
+import type {
+  ColorValue,
+  PressableAndroidRippleConfig,
+  ViewStyle,
+} from 'react-native';
 
 import color from 'color';
 
@@ -93,6 +97,27 @@ export const getAndroidRippleColor = ({
 
   const fallback = theme.colors.stateLayerPressed;
   return isAcceptedRippleColor(fallback) ? fallback : undefined;
+};
+
+/**
+ * A caller's own `background` for the native Android ripple, with its color
+ * run through `getAndroidRippleColor`. It is returned as it is when that color
+ * can be used, and otherwise copied with the fallback color, keeping its other
+ * fields.
+ */
+export const getAndroidRippleBackground = ({
+  theme,
+  background,
+}: {
+  theme: InternalTheme;
+  background?: PressableAndroidRippleConfig | null;
+}) => {
+  if (background?.color == null) {
+    return background;
+  }
+
+  const color = getAndroidRippleColor({ theme, rippleColor: background.color });
+  return color === background.color ? background : { ...background, color };
 };
 
 // The plain View a touchable renders without a handler has nothing to press, so

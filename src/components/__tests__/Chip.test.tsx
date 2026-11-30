@@ -1,7 +1,7 @@
-import { Pressable } from 'react-native';
+import { Platform, PlatformColor, Pressable, processColor } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, userEvent } from '@testing-library/react-native';
 import color from 'color';
 
@@ -11,6 +11,7 @@ import { DarkTheme, LightTheme } from '../../theme/schemes';
 import { tokens } from '../../theme/tokens';
 import Chip from '../Chip/Chip';
 import { getChipColors } from '../Chip/helpers';
+import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
 
 const stateOpacity = tokens.md.sys.state.opacity;
 
@@ -431,4 +432,48 @@ describe('with reduce motion', () => {
       expect(elevationTransitionDuration()).toBe(pressed);
     }
   );
+});
+
+describe('on Android', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  // React Native 0.85 and older throw for a ripple color that isn't a number
+  // once processed, as a `PlatformColor` from the dynamic themes isn't.
+  it('gives a background with a PlatformColor the default ripple color on React Native 0.85', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.replaceProperty(TouchableRipple, 'supported', true);
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(34);
+    const constants = Platform.constants;
+    jest.spyOn(Platform, 'constants', 'get').mockReturnValue({
+      ...constants,
+      reactNativeVersion: {
+        major: 0,
+        minor: 85,
+        patch: 0,
+        prerelease: undefined,
+      },
+    });
+
+    await render(
+      <Chip
+        testID="chip"
+        background={{
+          color: PlatformColor('@android:color/system_accent1_600'),
+        }}
+        onPress={() => {}}
+      >
+        Example Chip
+      </Chip>
+    );
+
+    expect(screen.getByTestId('chip')).toHaveProp(
+      'nativeBackgroundAndroid',
+      expect.objectContaining({
+        type: 'RippleAndroid',
+        color: processColor(LightTheme.colors.stateLayerPressed),
+      })
+    );
+  });
 });
