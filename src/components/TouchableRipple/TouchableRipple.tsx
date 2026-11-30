@@ -86,7 +86,9 @@ export type Props = PressableProps & {
    */
   onPressOut?: (e: GestureResponderEvent) => void;
   /**
-   * Color of the ripple effect (Android >= 5.0 and Web).
+   * Color of the ripple effect (Android >= 5.0 and Web). On Android with
+   * React Native 0.85 or older, a color the native ripple can't take, such
+   * as a `PlatformColor`, falls back to the default ripple.
    */
   rippleColor?: ColorValue;
   /**

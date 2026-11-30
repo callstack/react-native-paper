@@ -1,3 +1,4 @@
+import { Platform, processColor } from 'react-native';
 import type { ColorValue, ViewStyle } from 'react-native';
 
 import color from 'color';
@@ -56,6 +57,42 @@ export const getTouchableRippleColors = ({
       underlayColor,
     }),
   };
+};
+
+// React Native 0.86 made `android_ripple` take a `PlatformColor`. Older
+// versions throw "Unexpected color given for Ripple color" from `Pressable`
+// for a color `processColor` doesn't turn into a number.
+const nativeRippleTakesPlatformColor = () => {
+  const { major, minor } = Platform.constants.reactNativeVersion;
+  return major > 0 || minor >= 86;
+};
+
+// The check `Pressable` makes before it throws on those older versions.
+const isAcceptedRippleColor = (value: ColorValue) => {
+  const processed = processColor(value);
+  return processed == null || typeof processed === 'number';
+};
+
+/**
+ * The color the native Android ripple is given. On React Native 0.85 and
+ * older, a color `Pressable` would throw for, such as a `PlatformColor` from
+ * the dynamic themes, is swapped for the theme's pressed state layer, or left
+ * out when that one can't be used either, so Android draws its own default
+ * ripple.
+ */
+export const getAndroidRippleColor = ({
+  theme,
+  rippleColor,
+}: {
+  theme: InternalTheme;
+  rippleColor: ColorValue;
+}): ColorValue | undefined => {
+  if (nativeRippleTakesPlatformColor() || isAcceptedRippleColor(rippleColor)) {
+    return rippleColor;
+  }
+
+  const fallback = theme.colors.stateLayerPressed;
+  return isAcceptedRippleColor(fallback) ? fallback : undefined;
 };
 
 // The plain View a touchable renders without a handler has nothing to press, so
