@@ -707,7 +707,7 @@ This renders only the active route, so a screen unmounts when you leave its tab,
 
 The `animationEasing` prop is gone along with animation it configured. Active indicator now follows the motion from theme (`theme.motion`) and honors reduce motion preference.
 
-Unlike v5 `barStyle`, the `style` prop no longer accepts `Animated.Value` or `Animated.AnimatedInterpolation`. Pass static styles.
+The `style` prop does not accept `Animated.Value` or `Animated.AnimatedInterpolation`. Pass static styles.
 
 `NavigationBar` also does not set a default `testID`. If your tests looked up `bottom-navigation-bar` (or its `-container` / `-content` / `-content-wrapper` children), pass a `testID` explicitly.
 
