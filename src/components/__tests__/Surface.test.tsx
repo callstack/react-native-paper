@@ -23,7 +23,7 @@ import {
 
 import PaperProvider from '../../core/PaperProvider';
 import { render, screen, transitionOf } from '../../test-utils';
-import { LightTheme } from '../../theme/schemes';
+import { DarkTheme, LightTheme } from '../../theme/schemes';
 import type { Theme } from '../../theme/types';
 import Banner from '../Banner';
 import Button from '../Button/Button';
@@ -78,7 +78,9 @@ const AnimatedVisualSurface = () => {
 
 // The Android dynamic theme picks its colors when it loads, and Jest loads the
 // fallback of the other platforms, so load it as on Android 14.
-const loadAndroidDynamicLightTheme = () => {
+const loadAndroidDynamicTheme = (
+  scheme: 'DynamicLightTheme' | 'DynamicDarkTheme'
+) => {
   let theme: Theme = LightTheme;
   jest.isolateModules(() => {
     const {
@@ -87,7 +89,7 @@ const loadAndroidDynamicLightTheme = () => {
     jest.replaceProperty(AndroidPlatform, 'OS', 'android');
     jest.spyOn(AndroidPlatform, 'Version', 'get').mockReturnValue(34);
     const schemes: typeof import('../../theme/schemes/DynamicTheme.android') = require('../../theme/schemes/DynamicTheme.android');
-    theme = schemes.DynamicLightTheme;
+    theme = schemes[scheme];
   });
   return theme;
 };
@@ -307,7 +309,7 @@ describe('Surface', () => {
       let DynamicLightTheme: Theme;
 
       beforeEach(() => {
-        DynamicLightTheme = loadAndroidDynamicLightTheme();
+        DynamicLightTheme = loadAndroidDynamicTheme('DynamicLightTheme');
       });
 
       it('changes the background of a selected, elevated Chip at once', async () => {
@@ -362,6 +364,35 @@ describe('Surface', () => {
         );
         expect(banner).toHaveStyle({
           backgroundColor: LightTheme.colors.surfaceContainerLow,
+        });
+        expect(transitionOf(banner).transitionProperty).not.toContain(
+          'backgroundColor'
+        );
+      });
+    });
+
+    describe('when the theme switches from DynamicDarkTheme to DarkTheme', () => {
+      let DynamicDarkTheme: Theme;
+
+      beforeEach(() => {
+        DynamicDarkTheme = loadAndroidDynamicTheme('DynamicDarkTheme');
+      });
+
+      it('changes the background of a visible Banner at once', async () => {
+        const bannerWith = (theme: Theme) => (
+          <PaperProvider theme={theme}>
+            <Banner visible testID="banner">
+              Text
+            </Banner>
+          </PaperProvider>
+        );
+
+        await render(bannerWith(DynamicDarkTheme));
+
+        await screen.rerender(bannerWith(DarkTheme));
+        const banner = screen.getByTestId('banner');
+        expect(banner).toHaveStyle({
+          backgroundColor: DarkTheme.colors.surfaceContainerLow,
         });
         expect(transitionOf(banner).transitionProperty).not.toContain(
           'backgroundColor'
