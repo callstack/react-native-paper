@@ -290,7 +290,7 @@ The 6.x color scheme has new roles, and three 5.x roles were removed:
 | `surfaceDisabled`, `onSurfaceDisabled`                                                                                          | Removed: disabled states use `onSurface` at a lower opacity |
 | `backdrop`                                                                                                                      | Removed: the `Modal` overlay uses `scrim` at 32% opacity    |
 
-Components read the new roles: for example, a filled `TextInput` and the `Switch` track use `surfaceContainerHighest`, `Dialog` and `Searchbar` use `surfaceContainerHigh`, and the `BottomNavigation` bar uses `surfaceContainer`. `PaperProvider` fills a role your theme doesn't set from `LightTheme` or `DarkTheme`, without a warning, so in an app with its own 5.x color scheme these components take Paper's default colors. Regenerate your scheme with every role, for example with the [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/), or add the new roles to it.
+Components read the new roles: for example, a filled `TextInput` and the `Switch` track use `surfaceContainerHighest`, `Dialog` and `Searchbar` use `surfaceContainerHigh`, and `NavigationBar` uses `surfaceContainer`. `PaperProvider` fills a role your theme doesn't set from `LightTheme` or `DarkTheme`, without a warning, so in an app with its own 5.x color scheme these components take Paper's default colors. Regenerate your scheme with every role, for example with the [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/), or add the new roles to it.
 
 #### Color types
 
@@ -313,18 +313,20 @@ The `roundness` theme property was removed. Corner radii are now set in `theme.s
 
 In 5.x, each of these components multiplied `roundness` by a fixed number, and the 6.x defaults match the 5.x corners with the default `roundness` of 4. To port a custom `roundness`, set each role to your `roundness` times its multiplier:
 
-| Role             | Default | 5.x multiplier | Components                                          |
-| ---------------- | ------- | -------------- | --------------------------------------------------- |
-| `extraSmall`     | 4       | 1              | `Menu`, `Snackbar`, `Tooltip`                       |
-| `small`          | 8       | 2              | `Chip`                                              |
-| `medium`         | 12      | 3              | `Card`                                              |
-| `large`          | 16      | 4              | `FAB` and `FAB.Extended` at the default `size`      |
-| `largeIncreased` | 20      | 5              | `SegmentedButtons`                                  |
-| `extraLarge`     | 28      | 7              | `Dialog`, `Drawer.Item`, `Searchbar` (`mode="bar"`) |
+| Role             | Default | 5.x multiplier | Components                                     |
+| ---------------- | ------- | -------------- | ---------------------------------------------- |
+| `extraSmall`     | 4       | 1              | `Menu`, `Snackbar`, `Tooltip`                  |
+| `small`          | 8       | 2              | `Chip`                                         |
+| `medium`         | 12      | 3              | `Card`                                         |
+| `large`          | 16      | 4              | `FAB` and `FAB.Extended` at the default `size` |
+| `largeIncreased` | 20      | 5              | `SegmentedButtons`                             |
+| `extraLarge`     | 28      | 7              | `Dialog`, `Searchbar` (`mode="bar"`)           |
 
 `Button` (5.x multiplier 5) is a full pill by default and doesn't read a corner role. With `shape="square"` it reads the corner of its `size`, as listed in the Button section's [Style](#style) notes: `medium` at the default `small` size.
 
-`FAB` and `FAB.Extended` use the role of their `size`: `large` (16) by default, `largeIncreased` for `size="medium"` and `extraLarge` for `size="large"`. `TextInput` no longer follows the theme: its corners are always 4.
+`Drawer.Item` (5.x multiplier 7) doesn't read a corner role either: its active indicator is always a full pill, as in the Material 3 navigation drawer.
+
+`FAB` and `FAB.Extended` use the role of their `size`: `large` (16) by default, `largeIncreased` for `size="medium"` and `extraLarge` for `size="large"`. The multiplier comes from a 5.x `FAB`, with or without a `label`. A 5.x `AnimatedFAB`, which `FAB.Extended` also replaces, had a fixed corner of 16 and didn't follow `roundness`, so porting a custom `roundness` to `large` changes it. `TextInput` no longer follows the theme: its corners are always 4.
 
 A component's `theme` prop is merged deeply, so you can set only the role you need:
 
@@ -592,13 +594,19 @@ A `theme` set on a part is merged over the `theme` of the `Appbar`, so it takes 
     icon: ({ name, direction, ...props }) => (
       <Ionicons
         {...props}
-        name={name === 'arrow-left' ? 'arrow-back' : name}
+        name={
+          (name === 'arrow-left'
+            ? 'arrow-back'
+            : name) as React.ComponentProps<typeof Ionicons>['name']
+        }
         style={{ transform: [{ scaleX: direction === 'rtl' ? -1 : 1 }] }}
       />
     ),
   }}
 >
 ```
+
+Paper passes `name` as a `string`, so with an icon set that types `name` as its own glyph names, as Ionicons does, cast it as above. The cast only quiets TypeScript, so map every name Paper passes that your icon set calls differently, as for `arrow-left`.
 
 #### Bottom bar
 
@@ -694,14 +702,15 @@ e.g.:
 | `style` (the whole `BottomNavigation`, scenes and bar)                | wrap your scenes and the bar in your own `View` (`style` styles the bar) |
 | `animationEasing`                                                     | removed (the indicator uses M3 motion from the theme)                    |
 | `barStyle` with `Animated.Value`                                      | `style` with static styles only                                          |
-| `barTestID`, `${testID}-bar`                                          | `testID` on `NavigationBar`                                              |
+| `getColor`, `route.color`                                             | removed (they only colored the Material Design 2 shifting bar)           |
+| `${testID}-bar`, or `barTestID` in the 6.0 alphas                     | `testID` on `NavigationBar`                                              |
 | n/a                                                                   | new `variant` (`'stacked' \| 'horizontal'`) for the item layout          |
 
 The bar is 64dp tall instead of 80dp, which is the height of the M3 flexible navigation bar. If your app moves a `FAB` or a `Snackbar` up by the height of the bar, change that offset. The label of the active tab uses `secondary` instead of `onSurface`.
 
 ```diff
 + const scenes = { home: HomeScreen, settings: SettingsScreen };
-+ const ActiveScene = scenes[routes[index].key];
++ const ActiveScene = scenes[routes[index].key as keyof typeof scenes];
 +
 - <BottomNavigation
 -   navigationState={{ index, routes }}
@@ -719,7 +728,7 @@ The bar is 64dp tall instead of 80dp, which is the height of the M3 flexible nav
 
 This renders only the active route, so a screen unmounts when you leave its tab, unlike v5 which kept the visited screens mounted. If your app depends on that state, render `NavigationBar` as the [`tabBar` of React Navigation's bottom tabs](./navigation-bar#quick-example), which keeps screens mounted.
 
-`onTabPress` & `onTabLongPress` callbacks receive only pressed `route`. The v5 event object also carried `preventDefault()` & `defaultPrevented`, so code that reads them now throws `preventDefault is not a function`. The bar never navigates on its own, so navigator's own `tabPress` event decides whether press is handled:
+`onTabPress` & `onTabLongPress` callbacks receive only pressed `route`. The v5 event object also carried `preventDefault()` & `defaultPrevented`, so code that reads them now throws `preventDefault is not a function`. The bar never navigates on its own, so navigator's own `tabPress` event decides whether press is handled. The sample uses the `tabBar` props of React Navigation 7. React Navigation 8 doesn't pass `insets` and needs `data` on `tabPress`, see [Using NavigationBar with React Navigation](./navigation-bar#quick-example):
 
 ```diff
   tabBar={({ navigation, state, descriptors, insets }) => (
@@ -1125,7 +1134,7 @@ On Android, an open menu now also keeps the back press: it calls `onDismiss`, an
 
 ### RadioButton
 
-`RadioButton` renders one Material 3 circular radio control on every platform. The platform-specific components and their prop types are gone. On iOS checked controls no longer render a checkmark; they use the same ring-and-dot indicator as other platforms. `RadioButton` now also forwards `TouchableRipple` props (`accessible`, `onFocus`, `onBlur`, `borderless`, `rippleColor`, ...).
+`RadioButton` renders one Material 3 circular radio control on every platform. The platform-specific components and their prop types are gone. On iOS checked controls no longer render a checkmark; they use the same ring-and-dot indicator as other platforms. `RadioButton` now also forwards `TouchableRipple` props (`accessible`, `onFocus`, `onBlur`, `rippleColor`, ...). Its ripple is always borderless, so `borderless` has no effect.
 
 The control now occupies a 48×48dp layout box instead of 36×36dp, so rows containing it may become 12dp taller. The 20dp radio indicator is unchanged. `RadioButton.Item` rows grow from 52dp to 64dp.
 
@@ -1206,7 +1215,12 @@ On a vertical divider, set `width` instead:
 + <Divider startInset />
 ```
 
-`horizontalInset` works the same as before.
+`horizontalInset` still insets both edges by 16dp. Both insets are now `marginStart` and `marginEnd`, so to change one, set `marginStart` or `marginEnd` in `style`. On Android and iOS, a `marginLeft`, `marginRight` or `marginHorizontal` in `style` no longer overrides an inset, because the start and end margins take precedence there.
+
+```diff
+- <Divider horizontalInset style={{ marginLeft: 72 }} />
++ <Divider horizontalInset style={{ marginStart: 72 }} />
+```
 
 #### Orientation
 
@@ -1262,6 +1276,7 @@ The `Drawer` API is unchanged in Paper 6.x. No props were renamed, removed, or g
 
 - **Trailing padding.** `Drawer.Item` reserved 36dp between the drawer edge and its content on the trailing side, and 28dp on the leading side. Both are now 28dp, as the spec requires. The active indicator keeps its size. The label and the `right` content get 8dp more room.
 - **Active label weight.** The label of an active `Drawer.Item` now uses the prominent `labelLargeEmphasized` weight (700). Inactive labels are unchanged at 500.
+- **Indicator shape.** The active indicator of `Drawer.Item` is always a full pill. In 5.x its corner was 7 times `roundness`, and in the 6.0 alphas it read `theme.shapes.corner.extraLarge`, so a custom corner no longer changes it. With the default theme it looks the same.
 - **Section divider colour.** `Drawer.Section` drew its divider in a fixed grey that ignored the theme and was wrong in dark mode. It now uses `theme.colors.outlineVariant`, like every other `Divider`.
 - **Focus indicator.** `Drawer.Item` and `Drawer.CollapsedItem` gain a keyboard focus ring in `theme.colors.secondary`. It appears only on keyboard focus, not on press.
 - **Disabled state.** Disabled `Drawer.Item` and `Drawer.CollapsedItem` destinations are now dimmed to 38% opacity. In 5.x they looked the same as enabled ones.

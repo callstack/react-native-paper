@@ -13,7 +13,7 @@ Install [`@react-navigation/native`](https://reactnavigation.org/docs/getting-st
 
 ## Quick example
 
-Pass a `NavigationBar` to the navigator's `tabBar` prop. The bar reads navigation state and dispatches `tabPress` events back:
+Pass a `NavigationBar` to the navigator's `tabBar` prop. The bar reads navigation state and dispatches `tabPress` events back. This example is written for React Navigation 7. In React Navigation 8, the `tabPress` event needs `data` and `tabBarIcon` can also be an icon object instead of a function, as the [example app's version](https://github.com/callstack/react-native-paper/blob/main/example/src/Examples/NavigationBarReactNavigationExample.tsx) shows:
 
 ```tsx
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
