@@ -148,24 +148,28 @@ const IconButtonExample = () => {
               icon="star-outline"
               mode={colorMode}
               onPress={() => {}}
+              aria-label={`${colorMode} icon button`}
             />
             <IconButton
               icon="star-outline"
               mode={colorMode}
               selected={false}
               onPress={() => {}}
+              aria-label={`${colorMode} toggle off icon button`}
             />
             <IconButton
               icon="star"
               mode={colorMode}
               selected
               onPress={() => {}}
+              aria-label={`${colorMode} toggle on icon button`}
             />
             <IconButton
               icon="star-outline"
               mode={colorMode}
               disabled
               onPress={() => {}}
+              aria-label={`${colorMode} disabled icon button`}
             />
           </View>
         ))}
@@ -212,6 +216,7 @@ const IconButtonExample = () => {
             shape="round"
             selected={!!toggles.round}
             onPress={() => toggle('round')}
+            aria-label="Round icon button"
           />
           <IconButton
             icon={toggles.square ? 'heart' : 'heart-outline'}
@@ -219,6 +224,7 @@ const IconButtonExample = () => {
             shape="square"
             selected={!!toggles.square}
             onPress={() => toggle('square')}
+            aria-label="Square icon button"
           />
         </View>
         <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
@@ -232,18 +238,21 @@ const IconButtonExample = () => {
             icon="lock"
             iconColor={Palette.tertiary50}
             onPress={() => {}}
+            aria-label="Lock icon button"
           />
           <IconButton
             icon="heart"
             mode="filled"
             containerColor={Palette.tertiary60}
             onPress={() => {}}
+            aria-label="Heart icon button"
           />
           <IconButton
             icon="eye"
             mode="outlined"
             shape="square"
             onPress={() => {}}
+            aria-label="Eye icon button"
           />
         </View>
       </List.Section>
