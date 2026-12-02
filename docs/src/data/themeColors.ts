@@ -9,7 +9,7 @@ export const themeColors = {
       backgroundColor: 'theme.colors.surface',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   'Appbar.Action': {
@@ -30,11 +30,12 @@ export const themeColors = {
       backgroundColor: 'theme.colors.surface',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   Banner: {
     '-': {
+      backgroundColor: 'theme.colors.surfaceContainerLow',
       textColor: 'theme.colors.onSurface',
       'action textColor': 'theme.colors.primary',
     },
@@ -168,10 +169,15 @@ export const themeColors = {
     inactive: {
       'iconColor/textColor': 'theme.colors.onSurfaceVariant',
     },
+    focused: {
+      focusIndicatorColor: 'theme.colors.secondary',
+      'iconColor/textColor (inactive)': 'theme.colors.onSurface',
+    },
   },
   'Drawer.Section': {
     '-': {
       titleColor: 'theme.colors.onSurfaceVariant',
+      dividerColor: 'theme.colors.outlineVariant',
     },
   },
   FAB: {
@@ -290,7 +296,7 @@ export const themeColors = {
   },
   Menu: {
     '-': {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   'Menu.Item': {
@@ -316,11 +322,11 @@ export const themeColors = {
   },
   Searchbar: {
     '-': {
-      backgroundColor: 'theme.colors.elevation.level3',
-      placeholderTextColor: 'theme.colors.onSurface',
-      textColor: 'theme.colors.onSurfaceVariant',
+      backgroundColor: 'theme.colors.surfaceContainerHigh',
+      placeholderTextColor: 'theme.colors.onSurfaceVariant',
+      textColor: 'theme.colors.onSurface',
       selectionColor: 'theme.colors.primary',
-      iconColor: 'theme.colors.onSurfaceVariant',
+      iconColor: 'theme.colors.onSurface',
       trailingIconColor: 'theme.colors.onSurfaceVariant',
       dividerColor: 'theme.colors.outline',
     },

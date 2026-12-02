@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import {
+  Platform,
+  PlatformColor,
+  StyleSheet,
+  processColor,
+} from 'react-native';
 
 import {
   afterEach,
@@ -30,6 +35,7 @@ import {
   getIconButtonColor,
   resolveShapeToken,
 } from '../IconButton/utils';
+import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
 import * as rippleUtils from '../TouchableRipple/utils';
 
 const stateOpacity = tokens.md.sys.state.opacity;
@@ -834,6 +840,40 @@ describe('state layer', () => {
           .alpha(stateOpacity.pressed)
           .rgb()
           .string(),
+      })
+    );
+  });
+
+  // React Native 0.85 and older throw for a ripple color that isn't a number
+  // once processed, as a `PlatformColor` from the dynamic themes isn't.
+  it('falls back to the default ripple for a PlatformColor ripple color on Android with React Native 0.85', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.replaceProperty(TouchableRipple, 'supported', true);
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(34);
+    const constants = Platform.constants;
+    jest.spyOn(Platform, 'constants', 'get').mockReturnValue({
+      ...constants,
+      reactNativeVersion: {
+        major: 0,
+        minor: 85,
+        patch: 0,
+        prerelease: undefined,
+      },
+    });
+
+    await render(
+      <IconButton
+        icon="camera"
+        testID="icon-button"
+        rippleColor={PlatformColor('@android:color/system_accent1_600')}
+        onPress={() => {}}
+      />
+    );
+
+    expect(screen.getByTestId('icon-button')).toHaveProp(
+      'nativeForegroundAndroid',
+      expect.objectContaining({
+        color: processColor(theme.colors.stateLayerPressed),
       })
     );
   });
