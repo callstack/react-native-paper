@@ -118,8 +118,8 @@ export const screenshots = {
   },
   'RadioButton.Group': 'screenshots/radio-button-group-android.gif',
   Searchbar: {
-    bar: 'screenshots/searchbar.png',
-    view: 'screenshots/searchbar-view.png',
+    contained: 'screenshots/searchbar.png',
+    divided: 'screenshots/searchbar-view.png',
   },
   SegmentedButtons: {
     'single select': 'screenshots/segmented-button-single-select.png',
