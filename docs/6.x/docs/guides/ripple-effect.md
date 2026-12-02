@@ -22,6 +22,8 @@ The `rippleColor` prop of `TouchableRipple` sets the color of the ripple effect.
 </TouchableRipple>
 ```
 
+On Android with React Native 0.85 or older, the native ripple can't take a `PlatformColor`. A `rippleColor` that is one, such as any color of `DynamicLightTheme` and `DynamicDarkTheme`, is replaced by Paper's default ripple color, `theme.colors.stateLayerPressed`, without a warning. So on those versions, apps on the dynamic themes don't get a ripple in their system colors.
+
 ## Disable ripple effect in all components
 
 To disable the ripple effect in **all** of Paper's components set `rippleEffectEnabled: false` on the `settings` prop of `PaperProvider`.

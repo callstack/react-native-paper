@@ -13,6 +13,8 @@ Install [`@react-navigation/native`](https://reactnavigation.org/docs/getting-st
 
 ## Quick example
 
+This example is for React Navigation apps. Expo Router apps use the [Expo Router](#expo-router) variant below.
+
 Pass a `NavigationBar` to the navigator's `tabBar` prop. The bar reads navigation state and dispatches `tabPress` events back. This example is written for React Navigation 7. In React Navigation 8, the `tabPress` event needs `data` and `tabBarIcon` can also be an icon object instead of a function, as the [example app's version](https://github.com/callstack/react-native-paper/blob/main/example/src/Examples/NavigationBarReactNavigationExample.tsx) shows:
 
 ```tsx
@@ -84,6 +86,76 @@ function MyTabs() {
         }}
       />
     </Tab.Navigator>
+  );
+}
+```
+
+## Expo Router
+
+In Expo Router, pass the bar to the `tabBar` prop of `Tabs` from `expo-router/js-tabs`. Its `tabBar` gets `state`, `descriptors`, `emitter`, `navigateToTab` and `insets`, with no `navigation`, so the bar emits `tabPress` through `emitter` and calls `navigateToTab` unless a listener prevented it:
+
+```tsx
+import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
+import { Tabs } from 'expo-router/js-tabs';
+import { NavigationBar, PaperProvider } from 'react-native-paper';
+
+export default function TabLayout() {
+  return (
+    <PaperProvider>
+      <Tabs
+        tabBar={({ state, descriptors, emitter, navigateToTab, insets }) => (
+          <NavigationBar
+            navigationState={state}
+            safeAreaInsets={insets}
+            onTabPress={({ route }) => {
+              const event = emitter.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (!event.defaultPrevented) {
+                navigateToTab(route.key);
+              }
+            }}
+            renderIcon={({ route, focused, color }) =>
+              descriptors[route.key].options.tabBarIcon?.({
+                focused,
+                // Expo Router types this as a string; Paper's color can be a PlatformColor.
+                color: color as string,
+                size: 24,
+              }) ?? null
+            }
+            getLabelText={({ route }) => {
+              const { options } = descriptors[route.key];
+              return typeof options.tabBarLabel === 'string'
+                ? options.tabBarLabel
+                : typeof options.title === 'string'
+                  ? options.title
+                  : route.name;
+            }}
+          />
+        )}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: 'Home',
+            tabBarIcon: ({ color }) => (
+              <MaterialCommunityIcons name="home" color={color} size={26} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="settings"
+          options={{
+            title: 'Settings',
+            tabBarIcon: ({ color }) => (
+              <MaterialCommunityIcons name="cog" color={color} size={26} />
+            ),
+          }}
+        />
+      </Tabs>
+    </PaperProvider>
   );
 }
 ```

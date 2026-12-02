@@ -110,11 +110,11 @@ A theme usually contains the following properties:
   > Surfaces at elevation levels 1-5, such as a `Surface` without a `backgroundColor`, use neutral surface tones. Menus and banners use the `surfaceContainer` and `surfaceContainerLow` roles instead. The addition of a grade from 0-5 introduces tonal variation to the surface baseline.
   - `elevation` (`object`)
     - `level0` - transparent
-    - `level1` - 5% opacity
-    - `level2` - 8% opacity
-    - `level3` - 11% opacity
-    - `level4` - 12% opacity
-    - `level5` - 14% opacity
+    - `level1` - `neutral96` in light, `neutral10` in dark, as `surfaceContainerLow`
+    - `level2` - `neutral94` in light, `neutral12` in dark, as `surfaceContainer`
+    - `level3` - `neutral92` in light, `neutral17` in dark, as `surfaceContainerHigh`
+    - `level4` - `neutral92` in light, `neutral17` in dark, as `surfaceContainerHigh`
+    - `level5` - `neutral90` in light, `neutral22` in dark, as `surfaceContainerHighest`
 
   > Colors for disabled state
   - `surfaceDisabled`
@@ -256,7 +256,11 @@ export default function Main() {
 
 ### Sync dynamic colors with system colors
 
-React Native Paper provides built-in support for Android dynamic colors through `DynamicLightTheme` and `DynamicDarkTheme`. These themes use React Native's `PlatformColor` API to map all Material Design 3 color roles to Android system colors, so any changes the user makes to their system palette are automatically reflected in the app.
+React Native Paper provides built-in support for Android dynamic colors through `DynamicLightTheme` and `DynamicDarkTheme`. These themes use React Native's `PlatformColor` API to map the Material Design 3 color roles to Android system colors, so any changes the user makes to their system palette are automatically reflected in the app.
+
+On Android 12 and 13 (API 31 to 33), Android has no system color for some roles, so these keep the colors of `LightTheme` and `DarkTheme` there: `error`, `onError`, `errorContainer`, `onErrorContainer`, `background`, `surface`, `surfaceBright`, `surfaceDim`, `surfaceContainer` and `surfaceContainerHigh`, plus `surfaceContainerLow` in the light theme, and `surfaceContainerLowest` and `surfaceContainerHighest` in the dark theme. From Android 14 (API 34), these roles follow the system too.
+
+The dynamic themes also keep the `elevation` levels of `LightTheme` and `DarkTheme` on every Android version, since they aren't mapped to system colors. So a `Surface` without a `backgroundColor`, an elevated `Card` and your own styles that read `colors.elevation.level1` to `level5` don't follow the system palette. To give a surface the system colors, read the `surfaceContainer` roles instead, for example `surfaceContainerLow` for `level1` and `surfaceContainer` for `level2`.
 
 :::info
 Dynamic colors require Android 12 (API 31+). On older Android versions and all other platforms, these themes fall back to the default `LightTheme` / `DarkTheme`.
@@ -595,10 +599,7 @@ import { Button } from 'react-native-paper';
 
 export default function ButtonExample() {
   return (
-    <Button
-      shape="square"
-      theme={{ shapes: { corner: { medium: 15 } } }}
-    >
+    <Button shape="square" theme={{ shapes: { corner: { medium: 15 } } }}>
       Press me
     </Button>
   );

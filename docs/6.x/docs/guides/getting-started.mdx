@@ -21,6 +21,8 @@ React Native Paper 6.x is a prerelease published under the npm `alpha` tag, and 
 
 React Native Paper uses [react-native-safe-area-context](https://github.com/th3rdwave/react-native-safe-area-context) for handling safe area, [react-native-reanimated](https://docs.swmansion.com/react-native-reanimated/) and [react-native-worklets](https://docs.swmansion.com/react-native-worklets/) for animations.
 
+An app on the Community CLI with Expo modules installed (`npx install-expo-modules`) follows the Community CLI tab: it keeps its own `ios` and `android` folders and its Babel preset, so the Worklets Babel plugin, the pods and the icon font are set up there as for any Community CLI app. `npx expo install` works in such an app and installs the Reanimated, Worklets and safe area context versions of its Expo SDK, but the config plugin it adds for the icon package only takes effect with `npx expo prebuild`.
+
 <Tabs groupId="expo-vs-cli">
   <TabItem value="expo" label="Expo" default>
 
@@ -74,7 +76,14 @@ Minimum requirements:
 - `react-native-reanimated` **≥ 4.3.0** and `react-native-worklets` **≥ 0.8.1**, in the pair that supports your React Native version
 - `react-native-safe-area-context`: a version compatible with your React Native toolchain.
 
-Follow the [React Native Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started/).
+Follow the [React Native Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started/). Its Babel step adds the Worklets plugin to your `babel.config.js`, as the last plugin:
+
+```js
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: ['react-native-worklets/plugin'],
+};
+```
 
 If you're on a vanilla React Native project, you also need to install [@react-native-vector-icons/material-design-icons](https://github.com/oblador/react-native-vector-icons/tree/master/packages/material-design-icons).
 

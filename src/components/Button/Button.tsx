@@ -194,8 +194,9 @@ export type Props = Omit<ViewProps, 'style'> & {
    * Use this prop to apply custom height and width or to set a custom padding.
    *
    * The content takes `minHeight`, `paddingStart` and `paddingEnd` from `size`.
-   * To change them, set these same properties. On Android and iOS, `padding`
-   * and `paddingHorizontal` do not override them, and a `height` below
+   * To change them, set these same properties. On Android and iOS, `padding`,
+   * `paddingHorizontal`, `paddingLeft` and `paddingRight` do not override
+   * them, and on the web `paddingHorizontal` doesn't either. A `height` below
    * `minHeight` has no effect.
    */
   contentStyle?: StyleProp<ViewStyle>;

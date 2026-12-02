@@ -4,6 +4,10 @@ title: Migration from Paper 5.x to 6.x
 
 ## General changes
 
+### Requirements
+
+Paper 6 requires React 19 and React Native's New Architecture. Its components take `ref` as a regular prop, which React passes to function components from React 19 on, and Reanimated 4, which Paper now uses for its animations, supports only the New Architecture. Paper's peer dependencies still accept any version of `react` and `react-native`, so npm and Yarn don't warn on React 18 or on the old architecture: check both before you upgrade. An app on the old architecture stays on 5.x until it moves to the New Architecture. The minimum React Native version, and the Reanimated and Worklets versions for each, are in [Getting Started](./getting-started#installation).
+
 ### Animations
 
 React Native Paper 6 uses [Reanimated](https://docs.swmansion.com/react-native-reanimated/) for most animations instead of the built-in React Native `Animated` API. So make sure to install `react-native-reanimated` and `react-native-worklets`, then complete the Reanimated setup:
@@ -44,6 +48,10 @@ const MyComponent = () => {
   return <Card style={animatedStyle}>Button</Card>;
 };
 ```
+
+### Package format
+
+Paper 6 ships ES modules only. The CommonJS build (`lib/commonjs`) is gone, and so are the `react-native` and `source` fields that pointed Metro at `src`: the package's `main` is `lib/module/index.js` and its types are `lib/typescript/src/index.d.ts`. Metro and Expo need no change. Jest doesn't transform `node_modules` by default, so a test that imports Paper fails with `SyntaxError: Unexpected token 'export'` until Paper is in `transformIgnorePatterns`, as [Testing with Jest](./testing) shows. Deep imports such as `react-native-paper/lib/commonjs/...` no longer resolve: only what `react-native-paper` exports is public API.
 
 ### `PaperProvider` is required
 
@@ -122,6 +130,8 @@ The following component style props no longer support overriding their backgroun
 
 You can use the component's color prop where available, or override the corresponding theme colors. See the component sections below for details.
 
+`Appbar`, `Appbar.Header`, `Banner`, `Button`, `Card`, `Chip`, `Dialog`, `Searchbar`, `Snackbar` and the `contentStyle` of `Menu` render on `Surface`, so as with [Surface](#surface), TypeScript reports `backgroundColor` and the border radius keys only in a style object written inline in the prop. A style kept in a variable type checks, so search your app's styles for them too.
+
 Components no longer read values from the `style` prop to derive other styles, since this is not possible with animated styles. The affected props have been replaced with dedicated props:
 
 - `Appbar` and `Appbar.Header`: `backgroundColor` and the border radius props (`borderRadius`, `borderTopLeftRadius` etc.) replace `style.backgroundColor` and the border radius in `style`
@@ -187,6 +197,8 @@ These components used to also derive test IDs for internal, implementation-only 
 
 If you were relying on internal test IDs, update your tests not to rely on internal implementation details and only interact with elements or assert content your users can reach, e.g.: query by role, label, text etc., or `testID` props accepted by the component.
 
+Snapshots also change with the focus ring: `Checkbox.Item`, `RadioButton.Item`, `Switch` and `Drawer.CollapsedItem` render a ring overlay view even when they can't ring, `FAB` and `Switch` no longer render ring views of their own, and on web Paper's pressables carry `data-focus-ring` attributes and an inline `--rnp-focus-ring-color` style. Queries by role, label or text are unaffected.
+
 Some components now accept explicit `testID` props for their interactable elements:
 
 - `Chip`: `closeIconTestID` for the close icon button.
@@ -239,7 +251,9 @@ In JavaScript, the old names import as `undefined` without an error: spreading `
 
 Watch for `DarkTheme` in particular. 5.x had no `DarkTheme` export, so in a JavaScript app an import of it was `undefined` and Paper used its default theme instead. In 6.x the same import is the Material Design 3 dark theme, so the app can look different after the upgrade. React Navigation and `adaptNavigationTheme` also use the names `LightTheme`, `DarkTheme` and `DefaultTheme`, so when a file uses both, import Paper's themes under other names, e.g. `LightTheme as PaperLightTheme`.
 
-If your app builds its Android dynamic colors from another library's scheme, such as `@pchmn/expo-material3-theme` (`{ ...LightTheme, colors: theme.light }`), it still type checks, but the scheme has none of the `*Fixed` roles that 6.x adds (see [Color roles](#color-roles)), so those roles keep Paper's default colors instead of the system's. Paper 6 has its own Android dynamic themes, `DynamicLightTheme` and `DynamicDarkTheme`, which map those roles to the system colors too. Use them instead, and `isDynamicColorSupported` to pick your own theme on devices without dynamic colors. See [Sync dynamic colors with system colors](./theming#sync-dynamic-colors-with-system-colors).
+`adaptNavigationTheme` now maps React Navigation's `card` color to `surfaceContainer` instead of `elevation.level2`. With `LightTheme` and `DarkTheme` the color is the same; a custom theme that set `elevation.level2` to change the navigation cards sets `surfaceContainer` now.
+
+If your app builds its Android dynamic colors from another library's scheme, such as `@pchmn/expo-material3-theme` (`{ ...LightTheme, colors: theme.light }`), it still type checks, but the scheme has none of the `*Fixed` roles that 6.x adds (see [Color roles](#color-roles)), so those roles keep Paper's default colors instead of the system's. Paper 6 has its own Android dynamic themes, `DynamicLightTheme` and `DynamicDarkTheme`, which map those roles to the system colors too. Use them instead, and `isDynamicColorSupported` to pick your own theme on devices without dynamic colors. See [Sync dynamic colors with system colors](./theming#sync-dynamic-colors-with-system-colors). The dynamic themes keep the fixed `elevation` levels of `LightTheme` and `DarkTheme`, so a surface that should follow the system colors, such as one styled with `colors.elevation.level2`, reads a `surfaceContainer` role instead, as [Color roles](#color-roles) maps them.
 
 The theme types were renamed too:
 
@@ -247,6 +261,8 @@ The theme types were renamed too:
 - **`MD3Elevation`** → **`Elevation`**
 - **`MD3TypescaleKey`** → **`TypescaleKey`**
 - **`ThemeBase`** and **`MD2Theme`** were removed. Use `Theme` instead.
+
+The `shadow` and `overlay` style helpers were removed. Use `Surface`'s `elevation` prop for a shadow, and the `surfaceContainer*` color roles instead of an overlay color.
 
 `IconSource`, the type of icon props such as `IconButton`'s `icon`, isn't exported from the package root. You can get it from the root through `IconButtonProps`:
 
@@ -292,6 +308,20 @@ The 6.x color scheme has new roles, and three 5.x roles were removed:
 
 Components read the new roles: for example, a filled `TextInput` and the `Switch` track use `surfaceContainerHighest`, `Dialog` and `Searchbar` use `surfaceContainerHigh`, and `NavigationBar` uses `surfaceContainer`. `PaperProvider` fills a role your theme doesn't set from `LightTheme` or `DarkTheme`, without a warning, so in an app with its own 5.x color scheme these components take Paper's default colors. Regenerate your scheme with every role, for example with the [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/), or add the new roles to it.
 
+The default colors of `LightTheme` and `DarkTheme` changed slightly. `background` and `surface` are `neutral98` in light (`neutral99` in 5.x) and `neutral6` in dark (`neutral10`), and the `elevation` levels are neutral tones instead of tints of `primary` (`level2` is `neutral94` in light). Nothing changes in your code, but expect snapshot and screenshot diffs.
+
+A scheme exported for 5.x by an older Material Theme Builder has `elevation.level0` to `level5` but no container roles. Each level is closest to one of them, and in `LightTheme` and `DarkTheme` the two are the same color:
+
+| 5.x level | Closest 6.x role          |
+| --------- | ------------------------- |
+| `level1`  | `surfaceContainerLow`     |
+| `level2`  | `surfaceContainer`        |
+| `level3`  | `surfaceContainerHigh`    |
+| `level4`  | `surfaceContainerHigh`    |
+| `level5`  | `surfaceContainerHighest` |
+
+The other new surface roles have no 5.x level. In `LightTheme`, `surfaceContainerLowest` is white, `surfaceBright` is the same as `surface` and `surfaceDim` is darker. In `DarkTheme`, `surfaceContainerLowest` is a shade darker than `surface`, `surfaceDim` is the same as `surface` and `surfaceBright` is lighter. Set them the same way from your scheme's `surface`.
+
 #### Color types
 
 Theme colors are typed `ColorValue` instead of `string`, because the colors of `DynamicLightTheme` and `DynamicDarkTheme` are `PlatformColor` values. So passing one to a prop or a variable typed `string` fails with `TS2322`. Type your own props and variables as `ColorValue`:
@@ -322,7 +352,9 @@ In 5.x, each of these components multiplied `roundness` by a fixed number, and t
 | `largeIncreased` | 20      | 5              | `SegmentedButtons`                             |
 | `extraLarge`     | 28      | 7              | `Dialog`, `Searchbar` (`mode="bar"`)           |
 
-`Button` (5.x multiplier 5) is a full pill by default and doesn't read a corner role. With `shape="square"` it reads the corner of its `size`, as listed in the Button section's [Style](#style) notes: `medium` at the default `small` size.
+`Button` (5.x multiplier 5) is a full pill by default and doesn't read a corner role at rest. With `shape="square"` it reads the corner of its `size`, as listed in the Button section's [Style](#style) notes: `medium` at the default `small` size.
+
+While pressed, `Button` and `IconButton` morph to a corner role of their `size`, round or square: `small` at `extra-small` and `small`, `medium` at `medium`, and `large` at `large` and `extra-large`. `IconButton` with `shape="square"`, or a round one toggled on, reads `medium` at `extra-small` and `small`, `large` at `medium`, and `extraLarge` at `large` and `extra-large`. So porting a custom `roundness` to these roles changes their pressed and square corners too.
 
 `Drawer.Item` (5.x multiplier 7) doesn't read a corner role either: its active indicator is always a full pill, as in the Material 3 navigation drawer.
 
@@ -389,6 +421,8 @@ As with `roundness`, Paper ignores these keys, and TypeScript reports them in th
 +const fonts = configureFonts({ config: fontConfig });
 ```
 
+Two type styles now use the Material Design 3 letter spacing: `displayLarge` is -0.25 (0 in 5.x) and `bodyLarge` is 0.5 (0.15 in 5.x), so text in those variants can wrap differently.
+
 #### `ThemeProvider`
 
 `ThemeProvider` now merges its `theme` deeply onto the theme above it, as `PaperProvider` and a component's `theme` prop do, so a nested theme only needs the keys it changes. In 5.x it replaced the theme above it, so a partial theme made Paper's components throw when they rendered.
@@ -433,6 +467,10 @@ Keys inside data objects changed the same way: the `routes` of `NavigationBar` (
  ];
 ```
 
+### Touch targets
+
+`IconButton`, `Chip`, `SegmentedButtons` and `TextInput.Icon` now reach the 48dp minimum touch target through an invisible hit slop, without changing their layout or what they draw. A tap up to 4dp outside an `IconButton`, 8dp above or below a `Chip`, or 12dp around a `TextInput.Icon` now presses it. So controls placed closer together than that share the space between them, and the one that comes later in the tree takes the tap there: two rows of `SegmentedButtons` that touch, for example. Leave space between such controls, or pass your own `hitSlop`, which replaces the computed one. An ancestor with `overflow: 'hidden'` or a scroll view clips the slop.
+
 ### TouchableRipple without a press handler
 
 A `TouchableRipple`, and anything built on it, is no longer a disabled control when it has no touch handler. Without `onPress`, `onLongPress`, `onPressIn` or `onPressOut`, and without `disabled`, it renders a plain view: assistive tech doesn't announce it as disabled, it isn't a keyboard stop, and it never takes the press, so a `Pressable` around it gets it. On Android and iOS a wrapping `Pressable` already got the press, except around a read-only radio (see below). On web it's new for components with the `button` role, such as `Button`, `Chip`, `IconButton` and `FAB`, which used to stop the press. `DataTable.Title` works the same way.
@@ -468,7 +506,7 @@ In a disabled `TextInput`, every `TextInput.Icon` takes the disabled color, also
 
 Interactive components now draw the Material Design 3 keyboard focus indicator: a 3dp ring in `theme.colors.secondary`, 2dp outside the component. On web it shows when an element gets focus from the keyboard (`:focus-visible`), and on Android when it gets focus from a hardware keyboard or D-pad. Clicking or touching an element shows no ring. iOS shows no ring.
 
-`Snackbar` rings its action and close button in `theme.colors.inversePrimary`, the color of its action label, because `secondary` barely shows on its `inverseSurface` background. If a component's background is the ring color, such as an `Appbar` with a `secondary` background, the rings of the controls on it don't show: give those controls a `theme` with a contrasting `secondary`. `Appbar.Action`, `Appbar.BackAction` and `Appbar.Content` read the `theme` of the `Appbar` they are rendered in from context, and the actions get it inside a `Tooltip` or a `View` too, so you can give that `theme` to the `Appbar` instead of to each control. See [Parts read from the `Appbar`](#parts-read-from-the-appbar).
+`Snackbar` rings its action and close button in `theme.colors.inversePrimary`, the color of its action label, because `secondary` barely shows on its `inverseSurface` background. If a component's background is the ring color, such as an `Appbar` with a `secondary` background, the rings of the controls on it don't show: give those controls a `theme` with a contrasting `secondary`. `Appbar.Action`, `Appbar.BackAction` and `Appbar.Content` read the `theme` of the `Appbar` they are rendered in from context, and the actions get it inside a `Tooltip` or a `View` too, so you can give that `theme` to the `Appbar` instead of to each control. See [Parts read from the `Appbar`](#parts-read-from-the-appbar). A `theme` prop on `IconButton`, `TextInput.Icon`, `Menu.Item` or `DataTable.Row`, and the `theme` of an `Appbar` around `Appbar.Action` and `Appbar.BackAction`, now reaches the `TouchableRipple` inside them, so their ripple and disabled colors follow that theme too, not only the ring.
 
 Components that fill a clipping container or touch their neighbours draw the ring 3dp inside their edge instead: `List.Item`, `List.Accordion`, `Checkbox.Item`, `RadioButton.Item`, `Menu.Item`, the `FAB.Menu` items, `Drawer.Item`, the `NavigationBar` tabs, `DataTable.Row`, `DataTable.Cell`, `DataTable.Title` and `SegmentedButtons`. `Drawer.CollapsedItem` draws it around its icon and label, 2dp clear of the active indicator. `FAB` and `Switch` draw this ring instead of their own, and `Checkbox` keeps its circular ring around the state layer.
 
@@ -494,7 +532,7 @@ On web, `Button`, `Card`, the `Chip` body, `FAB`, `FAB.Extended` and the `FAB.Me
 
 ### Libraries built on Paper
 
-Libraries built on Paper may not support 6.x yet. For example, `react-native-paper-dates` 0.24.1 still uses `HelperText`, the 5.x theme exports and `theme.roundness`, so its `DatePickerInput` crashes when it shows a validation error.
+Libraries built on Paper may not support 6.x yet. For example, `react-native-paper-dates` 0.24.2 still uses `HelperText`, the 5.x theme exports and `theme.roundness`, so its `DatePickerInput`, and `DatePickerModal` in its type-in mode, crash when they show a validation error.
 
 A library that reads `theme.animation.scale` to turn its own animations off should read `useReduceMotion()` instead. The 6.x theme has no `animation` key, so `theme.animation.scale` throws.
 
@@ -763,6 +801,8 @@ The `style` prop does not accept `Animated.Value` or `Animated.AnimatedInterpola
 
 `NavigationBar` also does not set a default `testID`. If your tests looked up `bottom-navigation-bar` (or its `-container` / `-content` / `-content-wrapper` children), pass a `testID` explicitly.
 
+The `react-native-paper/react-navigation` entry point is removed, with `createMaterialBottomTabNavigator` and its `MaterialBottomTab*` types (deprecated since 5.14.0). Use `@react-navigation/bottom-tabs` with `NavigationBar` as its `tabBar`, as [Using NavigationBar with React Navigation](./navigation-bar#quick-example) shows.
+
 ### Surface
 
 - The `elevation` prop no longer accepts a React Native `Animated.Value`. Any `elevation` changes are animated automatically.
@@ -822,6 +862,8 @@ TypeScript reports `backgroundColor` and the border radius keys only in a style 
 +</Modal>
 ```
 
+`Modal` renders in the portal host that `PaperProvider` includes, so it needs a `PaperProvider` above it, as [`PaperProvider` is required](#paperprovider-is-required) explains. Its content also no longer sees React context provided between `PaperProvider` and the `Modal`, such as a Redux or React Query provider, a navigation context, or a `RadioButton.Group` that wraps the `Modal` instead of sitting inside its content. `Portal` passes on only Paper's own theme, settings, direction and reduce motion. Put such providers above `PaperProvider`, as [Usage](./getting-started#usage) shows, or render a `Portal.Host` inside them. The same applies to `Dialog`.
+
 - The `contentContainerStyle` prop no longer configures the background color or any border radius property. We have added new props for these:
   - `contentBackgroundColor`
   - `contentBorderRadius`
@@ -856,6 +898,8 @@ The modal content now has the `dialog` role, so it needs an accessible name. You
 ```
 
 The overlay behind the content is now hidden from assistive technology. Instead, when the modal is `dismissable`, screen reader users can dismiss it with a visually hidden button inside the dialog.
+
+While a modal is open, the rest of the app and any portal content below it are hidden from assistive technology (`aria-hidden`, and `inert` on web), so screen readers stay in the modal. React Native Testing Library skips hidden elements by default, so a test that queries the screen behind an open `Modal` or `Dialog` stops finding it: close the modal first, or pass `{ includeHiddenElements: true }`.
 
 The `overlayAccessibilityLabel` prop was renamed to `dismissAccessibilityLabel`, which is used for the button's accessibility label:
 
@@ -1138,6 +1182,8 @@ On Android, an open menu now also keeps the back press: it calls `onDismiss`, an
 
 The control now occupies a 48×48dp layout box instead of 36×36dp, so rows containing it may become 12dp taller. The 20dp radio indicator is unchanged. `RadioButton.Item` rows grow from 52dp to 64dp.
 
+`RadioButton.Item` now caps its label at 1.5 times its font size by default (`labelMaxFontSizeMultiplier` is `1.5`), as `Checkbox.Item` already did. In 5.x the label followed the system font size without a cap. To keep that, pass `labelMaxFontSizeMultiplier={0}`.
+
 #### Interaction state colors
 
 Interaction states are now painted as a Material Design 3 state layer on every platform, so the tint follows the spec: hover & focus fill a flat 40dp layer behind the indicator with `primary` when checked and `onSurface` when not, and press inverts the two. An `error` radio stays on `error` throughout and `color`/`uncheckedColor` replace the role they already override on the ring, so custom radio no longer picks up `primary` halo. The platform ripple is turned off to make room for it; passing `rippleColor` on any platform, `background` on Android or `underlayColor` on iOS turns it back on and disables the built-in press. Setting `rippleEffectEnabled: false` on the `settings` prop of `PaperProvider` still suppresses both.
@@ -1234,11 +1280,11 @@ The misspelled `traileringIcon` props have been renamed:
 
 ### Divider
 
-| v5 | v6 |
-| --- | --- |
-| `leftInset` | `startInset` |
-| `bold` | removed, dividers are 1dp thick by default |
-| - | `orientation="vertical"` |
+| v5          | v6                                         |
+| ----------- | ------------------------------------------ |
+| `leftInset` | `startInset`                               |
+| `bold`      | removed, dividers are 1dp thick by default |
+| -           | `orientation="vertical"`                   |
 
 #### Thickness
 
@@ -1328,7 +1374,7 @@ On web, the hover layer is now a CSS background image. It paints on top of a `ba
 
 ### Drawer
 
-The `Drawer` API is unchanged in Paper 6.x. No props were renamed, removed, or given new defaults. `Drawer.Item`, `Drawer.CollapsedItem` and `Drawer.Section` were realigned with the current Material Design 3 navigation drawer spec, so their appearance changes:
+The `Drawer` API is unchanged in Paper 6.x, except that `Drawer.Item` and `Drawer.CollapsedItem` take `aria-label` instead of `accessibilityLabel`. Both still accept `accessibilityLabel`, since they take React Native's view props, but it labels their outer view instead of the destination, as [Accessibility props](#accessibility-props) explains. No other props were renamed, removed, or given new defaults. `Drawer.Item`, `Drawer.CollapsedItem` and `Drawer.Section` were realigned with the current Material Design 3 navigation drawer spec, so their appearance changes:
 
 - **Trailing padding.** `Drawer.Item` reserved 36dp between the drawer edge and its content on the trailing side, and 28dp on the leading side. Both are now 28dp, as the spec requires. The active indicator keeps its size. The label and the `right` content get 8dp more room.
 - **Active label weight.** The label of an active `Drawer.Item` now uses the prominent `labelLargeEmphasized` weight (700). Inactive labels are unchanged at 500.
@@ -1371,6 +1417,18 @@ import { TextInput, type TextInputProps } from 'react-native-paper';
 - **`TextInput.Affix`** → **`prefix` / `suffix`**, or **`TextInput.Icon`**, or **`startAccessory` / `endAccessory`**
 
 `startAccessory` and `endAccessory` follow the writing direction. In RTL, `startAccessory` sits on the right on every platform, while v5's `left` stayed on the left on web.
+
+To keep an accessory in a helper outside the JSX, type its props with `TextInputAccessoryProps`, which the package exports:
+
+```tsx
+import { TextInput, type TextInputAccessoryProps } from 'react-native-paper';
+
+const renderSearchButton = (props: TextInputAccessoryProps) => (
+  <TextInput.Icon {...props} icon="magnify" />
+);
+
+<TextInput label="Search" endAccessory={renderSearchButton} />;
+```
 
 ```tsx
 // Before (v5)
@@ -1467,6 +1525,8 @@ const [value, setValue] = React.useState('');
   supportingText={hasError ? 'Enter a valid email' : undefined}
 />
 ```
+
+`HelperText`'s `type` moves to the field. `type="error"` becomes `error` on the `TextInput`, which also draws the error outline and icon and announces the message. `type="info"` becomes `supportingText` alone.
 
 `supportingText` has no `visible` prop: it shows whenever you pass it, whatever `error` is, so pass the message only while it applies. The field then grows by a line when the message appears, where a hidden 5.x `HelperText` kept its height. An empty string doesn't keep that line either.
 
@@ -1592,6 +1652,17 @@ In 5.x, `TextInput` applied `height` and the text styles to the input, and the r
 </View>
 ```
 
+Keep `height` off that `View`: it doesn't resize the field, so a field taller than the `View` spills over the content below it, supporting text included. On the input, a 5.x `height` makes the field taller than in 5.x, because the field adds padding around the input: 8dp above, and 8dp below an `outlined` input or 11dp below a `filled` one. So `height: 60` makes a 76dp outlined field or a 79dp filled one. Drop the `height` to get the default 56dp field, or set the input's `height` to the field height less that padding, e.g. `height: 44` for a 60dp outlined field:
+
+```diff
+-<TextInput mode="outlined" label="Email" style={{ height: 60 }} />
++<TextInput variant="outlined" label="Email" style={{ height: 44 }} />
+```
+
+The 8dp padding and the 56dp minimum grow with the system font size, and a `height` you set on the input doesn't, so at a larger font size the field can end up taller than the height you aimed for.
+
+`minHeight` and `maxHeight` go on the input in `style` too, and the field adds the same padding to them. On Android and iOS a `multiline` field grows with its text up to `maxHeight` and then scrolls, as in 5.x. On the web it keeps its height and scrolls.
+
 ### Button
 
 `Button` is modernized to Material Design 3 Expressive. The button modes were
@@ -1665,6 +1736,7 @@ a plain button. It is ignored on `mode="text"`, which MD3 gives no toggle.
 
 #### Removed props
 
+- **`color`**, deprecated in 5.x → `buttonColor` for the container of a `filled`, `tonal` or `elevated` button, and `textColor` for the label of a `text` or `outlined` one.
 - **`uppercase`** → `labelStyle={{ textTransform: 'uppercase' }}`.
 - **`compact`** → `size="extra-small"`. This also changes the height:
   `extra-small` is **32dp** tall, while `compact` only reduced the horizontal
@@ -2089,7 +2161,7 @@ To map any other 5.x number, pass it as `iconSize` and pick the `size` whose con
 
 An `IconButton` with a touch handler reaches the 48dp minimum target through hit slop, without changing what is drawn. This applies to `extra-small` and `small`, whose containers are smaller than 48dp. Pass `hitSlop` to override it, or `hitSlop={0}` to opt out. A disabled button, or one with no touch handler, gets no extra target.
 
-The hit slop is worked out from the container of the named `size`, not from the size the button is laid out at. A button made smaller through `style`, such as `style={{ width: 30, height: 30 }}` on the default `small`, still gets 4dp on each side, a 38dp target, so pass its own `hitSlop`: `hitSlop={9}` for a 30dp button.
+The hit slop is worked out from the container of the named `size`, not from the size the button is laid out at. A button made smaller through `style`, such as `style={{ width: 30, height: 30 }}` on the default `small`, still gets 4dp on each side, a 38dp target, so pass its own `hitSlop`: `hitSlop={9}` for a 30dp button. An `outlined` button that isn't selected needs 1dp more, because its touchable sits inside the outline: `hitSlop={10}` for a 30dp outlined button.
 
 #### `Appbar.Action` and `Appbar.BackAction`
 
@@ -2171,11 +2243,7 @@ For `tonal`, toggle-on draws `secondary` with an `onSecondary` icon, and toggle-
 <Card.Title
   title="Card title"
   right={(props) => (
-    <IconButton
-      icon="dots-vertical"
-      iconSize={props.size}
-      onPress={onPress}
-    />
+    <IconButton icon="dots-vertical" iconSize={props.size} onPress={onPress} />
   )}
 />
 ```
@@ -2349,6 +2417,20 @@ screen.getByTestId('compose', { includeHiddenElements: true });
 ```
 
 ### Checkbox
+
+`Checkbox` renders one Material 3 checkbox on every platform. The platform-specific components and their prop types are gone, and on iOS a checkbox now draws the box, where 5.x drew only a checkmark, and nothing at all when unchecked.
+
+| v5                                         | v6                                                        |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `Checkbox.Android`, `Checkbox.IOS`         | `Checkbox`                                                |
+| `CheckboxAndroidProps`, `CheckboxIOSProps` | `CheckboxProps`                                           |
+| `Checkbox.Item` `mode="android" \| "ios"`  | `mode` removed; `Checkbox.Item` always renders `Checkbox` |
+| n/a                                        | new `error` (uses `theme.colors.error`)                   |
+
+```diff
+- <Checkbox.Android status="checked" onPress={toggle} />
++ <Checkbox status="checked" onPress={toggle} />
+```
 
 #### Interaction states
 
