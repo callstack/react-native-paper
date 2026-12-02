@@ -507,7 +507,6 @@ const Searchbar = ({
         })}
       {!isContained && showDivider && (
         <Divider
-          bold
           style={[
             styles.divider,
             {

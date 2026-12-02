@@ -78,7 +78,7 @@ Follow the [React Native Reanimated installation guide](https://docs.swmansion.c
 
 If you're on a vanilla React Native project, you also need to install [@react-native-vector-icons/material-design-icons](https://github.com/oblador/react-native-vector-icons/tree/master/packages/material-design-icons).
 
-Specifically, the `MaterialDesignIcons` icon pack needs to be included in the project because some components use those icons internally, such as `AppBar.BackAction` on Android.
+Specifically, the `MaterialDesignIcons` icon pack needs to be included in the project because some components use those icons internally, such as `Searchbar` and `Snackbar`, even when you set a custom `icon` in `PaperProvider`'s `settings`.
 
 ```bash npm2yarn
 npm install @react-native-vector-icons/material-design-icons
@@ -102,6 +102,8 @@ If you don't want to install vector icons, leave the package out. Components the
 </Tabs>
 
 ### Reanimated and Worklets versions
+
+Expo apps use the versions their Expo SDK includes, as the Expo tab above explains, so this table is for apps that manage these versions themselves, such as Community CLI apps.
 
 Each Reanimated release supports a few React Native versions and needs a matching Worklets version. The newest pair for each React Native version:
 

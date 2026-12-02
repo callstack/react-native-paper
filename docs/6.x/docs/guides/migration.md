@@ -6,7 +6,10 @@ title: Migration from Paper 5.x to 6.x
 
 ### Animations
 
-React Native Paper 6 uses [Reanimated](https://docs.swmansion.com/react-native-reanimated/) for most animations instead of the built-in React Native `Animated` API. So make sure to install the `react-native-reanimated` and `react-native-worklets` pair that matches your React Native version, as listed in [Reanimated and Worklets versions](./getting-started#reanimated-and-worklets-versions), then complete the Reanimated setup. See the [getting started guide](./getting-started) for Expo and Community CLI instructions.
+React Native Paper 6 uses [Reanimated](https://docs.swmansion.com/react-native-reanimated/) for most animations instead of the built-in React Native `Animated` API. So make sure to install `react-native-reanimated` and `react-native-worklets`, then complete the Reanimated setup:
+
+- In an Expo app, follow the Expo tab under [Installation](./getting-started#installation): upgrade to Expo SDK 56 or later, the first SDK whose versions meet Paper's minimums, then install both with `npx expo install`.
+- In a Community CLI app, install the pair that matches your React Native version, as listed in [Reanimated and Worklets versions](./getting-started#reanimated-and-worklets-versions).
 
 The following props now accept animated styles returned from `useAnimatedStyle`. They no longer accept `Animated.Value` or `Animated.AnimatedInterpolation` where these were previously supported:
 
@@ -123,9 +126,11 @@ Components no longer read values from the `style` prop to derive other styles, s
 
 - `Appbar` and `Appbar.Header`: `backgroundColor` and the border radius props (`borderRadius`, `borderTopLeftRadius` etc.) replace `style.backgroundColor` and the border radius in `style`
 - `Avatar.Icon`, `Avatar.Image` and `Avatar.Text`: `backgroundColor` replaces `style.backgroundColor`
+- `Banner`: `backgroundColor` replaces `style.backgroundColor`
 - `Button`: `iconSize` replaces `labelStyle.fontSize` for the size of the icon and the loading indicator
 - `Button`: `textColor` replaces `labelStyle.color` for the color of the icon and the loading indicator
 - `Card`: `borderColor` replaces `style.borderColor` for the outline color
+- `Menu`: `backgroundColor` replaces `contentStyle.backgroundColor`
 
 `Tooltip` no longer reads positioning styles from the wrapped element. Apply them to a parent `View` wrapping the `Tooltip`, see [Tooltip](#tooltip).
 
@@ -161,8 +166,7 @@ Hardcoded default test IDs have been removed for the components listed below:
 - `AnimatedFAB`: `animated-fab`
 - `Appbar.Content`: `appbar-content`
 - `Appbar.Header`: `appbar-header`
-- `BottomNavigation`: `bottom-navigation`
-- `BottomNavigation.Bar`: `bottom-navigation-bar`
+- `BottomNavigation` and `BottomNavigation.Bar`: `bottom-navigation` and `bottom-navigation-bar`. Both components are removed, see [BottomNavigation](#bottomnavigation).
 - `Button`: `button`
 - `Card`: `card`
 - `Chip`: `chip`
@@ -185,7 +189,6 @@ If you were relying on internal test IDs, update your tests not to rely on inter
 
 Some components now accept explicit `testID` props for their interactable elements:
 
-- `BottomNavigation`: `barTestID` for the internal `BottomNavigation.Bar`, replacing the previous `${testID}-bar` derivation.
 - `Chip`: `closeIconTestID` for the close icon button.
 - `Dialog` and `Modal`: `overlayTestID` for the overlay displayed behind the content.
 - `Menu`: `overlayTestID` for the overlay displayed behind the menu.
@@ -287,7 +290,7 @@ The 6.x color scheme has new roles, and three 5.x roles were removed:
 | `surfaceDisabled`, `onSurfaceDisabled`                                                                                          | Removed: disabled states use `onSurface` at a lower opacity |
 | `backdrop`                                                                                                                      | Removed: the `Modal` overlay uses `scrim` at 32% opacity    |
 
-Components read the new roles: for example, a filled `TextInput` and the `Switch` track use `surfaceContainerHighest`, `Dialog` and `Searchbar` use `surfaceContainerHigh`, and the `BottomNavigation` bar uses `surfaceContainer`. `PaperProvider` fills a role your theme doesn't set from `LightTheme` or `DarkTheme`, without a warning, so in an app with its own 5.x color scheme these components take Paper's default colors. Regenerate your scheme with every role, for example with the [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/), or add the new roles to it.
+Components read the new roles: for example, a filled `TextInput` and the `Switch` track use `surfaceContainerHighest`, `Dialog` and `Searchbar` use `surfaceContainerHigh`, and `NavigationBar` uses `surfaceContainer`. `PaperProvider` fills a role your theme doesn't set from `LightTheme` or `DarkTheme`, without a warning, so in an app with its own 5.x color scheme these components take Paper's default colors. Regenerate your scheme with every role, for example with the [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/), or add the new roles to it.
 
 #### Color types
 
@@ -310,18 +313,20 @@ The `roundness` theme property was removed. Corner radii are now set in `theme.s
 
 In 5.x, each of these components multiplied `roundness` by a fixed number, and the 6.x defaults match the 5.x corners with the default `roundness` of 4. To port a custom `roundness`, set each role to your `roundness` times its multiplier:
 
-| Role             | Default | 5.x multiplier | Components                                          |
-| ---------------- | ------- | -------------- | --------------------------------------------------- |
-| `extraSmall`     | 4       | 1              | `Menu`, `Snackbar`, `Tooltip`                       |
-| `small`          | 8       | 2              | `Chip`                                              |
-| `medium`         | 12      | 3              | `Card`                                              |
-| `large`          | 16      | 4              | `FAB` and `FAB.Extended` at the default `size`      |
-| `largeIncreased` | 20      | 5              | `SegmentedButtons`                                  |
-| `extraLarge`     | 28      | 7              | `Dialog`, `Drawer.Item`, `Searchbar` (`mode="bar"`) |
+| Role             | Default | 5.x multiplier | Components                                     |
+| ---------------- | ------- | -------------- | ---------------------------------------------- |
+| `extraSmall`     | 4       | 1              | `Menu`, `Snackbar`, `Tooltip`                  |
+| `small`          | 8       | 2              | `Chip`                                         |
+| `medium`         | 12      | 3              | `Card`                                         |
+| `large`          | 16      | 4              | `FAB` and `FAB.Extended` at the default `size` |
+| `largeIncreased` | 20      | 5              | `SegmentedButtons`                             |
+| `extraLarge`     | 28      | 7              | `Dialog`, `Searchbar` (`mode="bar"`)           |
 
 `Button` (5.x multiplier 5) is a full pill by default and doesn't read a corner role. With `shape="square"` it reads the corner of its `size`, as listed in the Button section's [Style](#style) notes: `medium` at the default `small` size.
 
-`FAB` and `FAB.Extended` use the role of their `size`: `large` (16) by default, `largeIncreased` for `size="medium"` and `extraLarge` for `size="large"`. `TextInput` no longer follows the theme: its corners are always 4.
+`Drawer.Item` (5.x multiplier 7) doesn't read a corner role either: its active indicator is always a full pill, as in the Material 3 navigation drawer.
+
+`FAB` and `FAB.Extended` use the role of their `size`: `large` (16) by default, `largeIncreased` for `size="medium"` and `extraLarge` for `size="large"`. The multiplier comes from a 5.x `FAB`, with or without a `label`. A 5.x `AnimatedFAB`, which `FAB.Extended` also replaces, had a fixed corner of 16 and didn't follow `roundness`, so porting a custom `roundness` to `large` changes it. `TextInput` no longer follows the theme: its corners are always 4.
 
 A component's `theme` prop is merged deeply, so you can set only the role you need:
 
@@ -412,7 +417,7 @@ Components now use React Native's `aria-*` props and `role` instead of the `acce
 
 Props that label a part of a component keep their names, e.g. `closeIconAccessibilityLabel` on `Chip` and `dismissAccessibilityLabel` on `Modal`.
 
-Keys inside data objects changed the same way: the `routes` of `BottomNavigation` and the `buttons` of `SegmentedButtons` now take `'aria-label'`. The old `accessibilityLabel` key is ignored, and TypeScript doesn't report it in `routes`.
+Keys inside data objects changed the same way: the `routes` of `NavigationBar` (`BottomNavigation` in 5.x) and the `buttons` of `SegmentedButtons` now take `'aria-label'`. The old `accessibilityLabel` key is ignored, and TypeScript doesn't report it in `routes`.
 
 ```diff
  <Checkbox.Item
@@ -446,7 +451,7 @@ On web, an `IconButton` or icon-only `FAB` labelled with `aria-label`, with no h
 
 `hitSlop` applies only to a touchable that can be pressed. Without a handler, or with `disabled`, a touchable takes no touches outside its bounds, so it doesn't take them from its neighbors.
 
-`RadioButton`, `RadioButton.Android`, `RadioButton.IOS` and `RadioButton.Item` with no press handler and no `RadioButton.Group` no longer take the press. They stay read-only radios, a row around them gets the press, and on web they're no longer a tab stop.
+`RadioButton` and `RadioButton.Item` with no press handler and no `RadioButton.Group` no longer take the press. They stay read-only radios, a row around them gets the press, and on web they're no longer a tab stop.
 
 To have something look and announce disabled, pass `disabled`, which keeps the control and its role. Pass it to switch interactivity off at runtime too, instead of removing `onPress`. A touchable renders another element whenever it goes between having a handler or `disabled` and having neither, so its children remount and lose their state and focus. That includes toggling `disabled` on a touchable with no handler. `FAB.Menu` does this for its trigger: a trigger without `onPress` is a disabled button while the menu is closed, so it keeps its element when the menu opens.
 
@@ -465,7 +470,7 @@ Interactive components now draw the Material Design 3 keyboard focus indicator: 
 
 `Snackbar` rings its action and close button in `theme.colors.inversePrimary`, the color of its action label, because `secondary` barely shows on its `inverseSurface` background. If a component's background is the ring color, such as an `Appbar` with a `secondary` background, the rings of the controls on it don't show: give those controls a `theme` with a contrasting `secondary`. `Appbar.Action`, `Appbar.BackAction` and `Appbar.Content` read the `theme` of the `Appbar` they are rendered in from context, and the actions get it inside a `Tooltip` or a `View` too, so you can give that `theme` to the `Appbar` instead of to each control. See [Parts read from the `Appbar`](#parts-read-from-the-appbar).
 
-Components that fill a clipping container or touch their neighbours draw the ring 3dp inside their edge instead: `List.Item`, `List.Accordion`, `Checkbox.Item`, `RadioButton.Item`, `Menu.Item`, the `FAB.Menu` items, `Drawer.Item`, the `BottomNavigation` tabs, `DataTable.Row`, `DataTable.Cell`, `DataTable.Title` and `SegmentedButtons`. `Drawer.CollapsedItem` draws it around its icon and label, 2dp clear of the active indicator. `FAB` and `Switch` draw this ring instead of their own, and `Checkbox` keeps its circular ring around the state layer.
+Components that fill a clipping container or touch their neighbours draw the ring 3dp inside their edge instead: `List.Item`, `List.Accordion`, `Checkbox.Item`, `RadioButton.Item`, `Menu.Item`, the `FAB.Menu` items, `Drawer.Item`, the `NavigationBar` tabs, `DataTable.Row`, `DataTable.Cell`, `DataTable.Title` and `SegmentedButtons`. `Drawer.CollapsedItem` draws it around its icon and label, 2dp clear of the active indicator. `FAB` and `Switch` draw this ring instead of their own, and `Checkbox` keeps its circular ring around the state layer.
 
 A `TouchableRipple`, and every component built on it, rings only while it can be pressed. A disabled one shows no ring. One with no touch handler and no `disabled` is the plain view described in [TouchableRipple without a press handler](#touchableripple-without-a-press-handler): it isn't a keyboard stop, so it never rings. This applies to `TouchableRipple` only: a `Drawer.CollapsedItem` without `onPress` is still a keyboard stop and rings. A `Switch` without `onValueChange` is read-only, so it isn't a keyboard stop and never rings, as [Switches without `onValueChange`](#switches-without-onvaluechange) explains.
 
@@ -575,6 +580,34 @@ A `theme` set on a part is merged over the `theme` of the `Appbar`, so it takes 
 </Appbar.Header>
 ```
 
+#### Back icon
+
+`Appbar.BackAction` now renders its icon through the `icon` in `PaperProvider`'s `settings`. On Android and web it always does, and on iOS only when you set a custom `icon`, otherwise the bundled chevron is kept. A custom renderer now receives `name: 'arrow-left'` and a `direction` for it, so make sure your icon set handles that name and mirrors it when `direction` is `'rtl'`.
+
+```tsx
+// Before (v5): Appbar.BackAction ignored settings.icon
+<PaperProvider settings={{ icon: (props) => <Ionicons {...props} /> }}>
+
+// After (v6): it receives 'arrow-left', which Ionicons calls 'arrow-back'
+<PaperProvider
+  settings={{
+    icon: ({ name, direction, ...props }) => (
+      <Ionicons
+        {...props}
+        name={
+          (name === 'arrow-left'
+            ? 'arrow-back'
+            : name) as React.ComponentProps<typeof Ionicons>['name']
+        }
+        style={{ transform: [{ scaleX: direction === 'rtl' ? -1 : 1 }] }}
+      />
+    ),
+  }}
+>
+```
+
+Paper passes `name` as a `string`, so with an icon set that types `name` as its own glyph names, as Ionicons does, cast it as above. The cast only quiets TypeScript, so map every name Paper passes that your icon set calls differently, as for `arrow-left`.
+
 #### Bottom bar
 
 Using `Appbar` as a bottom bar is deprecated. Material Design 3 moves the bottom bar to toolbars. It continues to work in 6.x, and will be replaced by the `Toolbar` component once it is available.
@@ -611,6 +644,22 @@ e.g.:
 
 Showing and hiding use the `standardDecelerate` and `standardAccelerate` easing curves instead of ease-in-out.
 
+The banner background is now `theme.colors.surfaceContainerLow` by default and no longer depends on the `elevation` prop, which only controls the shadow. If you customized `theme.colors.elevation.level1` to change the banner background, customize `theme.colors.surfaceContainerLow` instead. With `LightTheme` and `DarkTheme`, the rendered color at the default `elevation` of `1` is unchanged. A banner with `elevation={0}` is no longer transparent. With `DynamicLightTheme` and `DynamicDarkTheme` on Android 14 and newer, the banner now uses the system surface color. On Android 12 and 13, only the `DynamicDarkTheme` banner does. To change the background of a single banner, use the new `backgroundColor` prop.
+
+```diff
+const theme = {
+  ...LightTheme,
+  colors: {
+    ...LightTheme.colors,
+-   elevation: {
+-     ...LightTheme.colors.elevation,
+-     level1: '#ffd8e4',
+-   },
++   surfaceContainerLow: '#ffd8e4',
+  },
+};
+```
+
 ### DataTable
 
 - `DataTable.Title` text has a letter spacing of 0.5, and its sort icon rotates with the `standard` easing curve instead of ease-in-out.
@@ -636,6 +685,83 @@ e.g.:
 +   </Tooltip>
 + </View>
 ```
+
+### BottomNavigation
+
+`BottomNavigation` has been removed. Paper no longer ships a component that owns your tab scenes; the Material 3 navigation bar is now `NavigationBar`, a standalone bar you render next to your own navigator (React Navigation, or your own state).
+
+| v5                                                                    | v6                                                                       |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `BottomNavigation`, `BottomNavigation.Bar`                            | `NavigationBar`                                                          |
+| `BottomNavigationProps`, `BottomNavigationRoute`                      | `NavigationBarProps`, `NavigationBarRoute`                               |
+| `BottomNavigation.SceneMap`, `renderScene`, `onIndexChange`           | render the active scene yourself, alongside the bar                      |
+| `getLazy`, `route.lazy`                                               | removed (the bar no longer owns the scenes)                              |
+| `sceneAnimationEnabled`, `sceneAnimationType`, `sceneAnimationEasing` | removed with the scene container                                         |
+| `shifting`                                                            | removed (including the active-icon shift and inactive-label transitions) |
+| `barStyle`                                                            | `style`                                                                  |
+| `style` (the whole `BottomNavigation`, scenes and bar)                | wrap your scenes and the bar in your own `View` (`style` styles the bar) |
+| `animationEasing`                                                     | removed (the indicator uses M3 motion from the theme)                    |
+| `barStyle` with `Animated.Value`                                      | `style` with static styles only                                          |
+| `getColor`, `route.color`                                             | removed (they only colored the Material Design 2 shifting bar)           |
+| `${testID}-bar`, or `barTestID` in the 6.0 alphas                     | `testID` on `NavigationBar`                                              |
+| n/a                                                                   | new `variant` (`'stacked' \| 'horizontal'`) for the item layout          |
+
+The bar is 64dp tall instead of 80dp, which is the height of the M3 flexible navigation bar. If your app moves a `FAB` or a `Snackbar` up by the height of the bar, change that offset. The label of the active tab uses `secondary` instead of `onSurface`.
+
+```diff
++ const scenes = { home: HomeScreen, settings: SettingsScreen };
++ const ActiveScene = scenes[routes[index].key as keyof typeof scenes];
++
+- <BottomNavigation
+-   navigationState={{ index, routes }}
+-   onIndexChange={setIndex}
+-   renderScene={BottomNavigation.SceneMap(scenes)}
+- />
++ <>
++   <ActiveScene />
++   <NavigationBar
++     navigationState={{ index, routes }}
++     onTabPress={({ route }) => setIndex(routes.findIndex((r) => r.key === route.key))}
++   />
++ </>
+```
+
+This renders only the active route, so a screen unmounts when you leave its tab, unlike v5 which kept the visited screens mounted. If your app depends on that state, render `NavigationBar` as the [`tabBar` of React Navigation's bottom tabs](./navigation-bar#quick-example), which keeps screens mounted.
+
+`onTabPress` & `onTabLongPress` callbacks receive only pressed `route`. The v5 event object also carried `preventDefault()` & `defaultPrevented`, so code that reads them now throws `preventDefault is not a function`. The bar never navigates on its own, so navigator's own `tabPress` event decides whether press is handled. The sample uses the `tabBar` props of React Navigation 7. React Navigation 8 doesn't pass `insets` and needs `data` on `tabPress`, see [Using NavigationBar with React Navigation](./navigation-bar#quick-example):
+
+```diff
+  tabBar={({ navigation, state, descriptors, insets }) => (
+    <NavigationBar
+      navigationState={state}
+      safeAreaInsets={insets}
+-     onTabPress={({ route, preventDefault }) => {
++     onTabPress={({ route }) => {
+        const event = navigation.emit({
+          type: 'tabPress',
+          target: route.key,
+          canPreventDefault: true,
+        });
+
+-       if (event.defaultPrevented) {
+-         preventDefault();
+-       } else {
++       if (!event.defaultPrevented) {
+          navigation.dispatch({
+            ...CommonActions.navigate(route.name, route.params),
+            target: state.key,
+          });
+        }
+      }}
+    />
+  )}
+```
+
+The `animationEasing` prop is gone along with animation it configured. Active indicator now follows the motion from theme (`theme.motion`) and honors reduce motion preference.
+
+The `style` prop does not accept `Animated.Value` or `Animated.AnimatedInterpolation`. Pass static styles.
+
+`NavigationBar` also does not set a default `testID`. If your tests looked up `bottom-navigation-bar` (or its `-container` / `-content` / `-content-wrapper` children), pass a `testID` explicitly.
 
 ### Surface
 
@@ -972,6 +1098,22 @@ If your 5.x style set its own `gap`, drop `columnGap` from the copied style or s
 
 ### Menu
 
+The menu background is now `theme.colors.surfaceContainer` by default, following the Material Design 3 spec, and no longer depends on the `elevation` prop, which only controls the shadow. If you customized `theme.colors.elevation.level2` to change the menu background, customize `theme.colors.surfaceContainer` instead. With `LightTheme` and `DarkTheme`, the rendered color at the default `elevation` of `2` is unchanged. A menu with `elevation={0}` is no longer transparent. With `DynamicLightTheme` and `DynamicDarkTheme` on Android 14 and newer, the menu now uses the system surface color. To change the background of a single menu, use the new `backgroundColor` prop.
+
+```diff
+const theme = {
+  ...LightTheme,
+  colors: {
+    ...LightTheme.colors,
+-   elevation: {
+-     ...LightTheme.colors.elevation,
+-     level2: '#ffd8e4',
+-   },
++   surfaceContainer: '#ffd8e4',
+  },
+};
+```
+
 The `overlayAccessibilityLabel` prop was renamed to `dismissAccessibilityLabel`:
 
 ```diff
@@ -989,6 +1131,28 @@ The `overlayAccessibilityLabel` prop was renamed to `dismissAccessibilityLabel`:
 On web, a menu now closes on the Escape key when it is pressed down, instead of when it is released. Back and Escape dismiss only the topmost overlay, so a menu opened from a `Modal` or `Dialog` closes first and leaves the modal open.
 
 On Android, an open menu now also keeps the back press: it calls `onDismiss`, and the screen behind no longer goes back. Previously the press reached that screen as well. Without an `onDismiss`, the menu leaves the press to whatever is underneath, so pass one to close the menu on back.
+
+### RadioButton
+
+`RadioButton` renders one Material 3 circular radio control on every platform. The platform-specific components and their prop types are gone. On iOS checked controls no longer render a checkmark; they use the same ring-and-dot indicator as other platforms. `RadioButton` now also forwards `TouchableRipple` props (`accessible`, `onFocus`, `onBlur`, `rippleColor`, ...). Its ripple is always borderless, so `borderless` has no effect.
+
+The control now occupies a 48×48dp layout box instead of 36×36dp, so rows containing it may become 12dp taller. The 20dp radio indicator is unchanged. `RadioButton.Item` rows grow from 52dp to 64dp.
+
+#### Interaction state colors
+
+Interaction states are now painted as a Material Design 3 state layer on every platform, so the tint follows the spec: hover & focus fill a flat 40dp layer behind the indicator with `primary` when checked and `onSurface` when not, and press inverts the two. An `error` radio stays on `error` throughout and `color`/`uncheckedColor` replace the role they already override on the ring, so custom radio no longer picks up `primary` halo. The platform ripple is turned off to make room for it; passing `rippleColor` on any platform, `background` on Android or `underlayColor` on iOS turns it back on and disables the built-in press. Setting `rippleEffectEnabled: false` on the `settings` prop of `PaperProvider` still suppresses both.
+
+| v5                                               | v6                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------ |
+| `RadioButton.Android`, `RadioButton.IOS`         | `RadioButton`                                                            |
+| `RadioButtonAndroidProps`, `RadioButtonIOSProps` | `RadioButtonProps`                                                       |
+| `RadioButton.Item` `mode="android" \| "ios"`     | `mode` removed; `RadioButton.Item` always renders `RadioButton`          |
+| n/a                                              | new `error` (uses `theme.colors.error`) and `style` (touch-target style) |
+
+```diff
+- <RadioButton.IOS value="first" status="checked" onPress={select} />
++ <RadioButton value="first" status="checked" onPress={select} />
+```
 
 ### Searchbar
 
@@ -1065,6 +1229,86 @@ The misspelled `traileringIcon` props have been renamed:
 />
 ```
 
+### Divider
+
+| v5 | v6 |
+| --- | --- |
+| `leftInset` | `startInset` |
+| `bold` | removed, dividers are 1dp thick by default |
+| - | `orientation="vertical"` |
+
+#### Thickness
+
+Dividers are 1dp thick now, which is what the Material Design 3 spec asks for. In v5 the default was `StyleSheet.hairlineWidth`, thinner than 1dp on most screens, and `bold` was the only way to get a full 1dp line. The `bold` prop is gone.
+
+```diff
+- <Divider bold />
++ <Divider />
+```
+
+If you want the hairline back, set it in `style`:
+
+```diff
+- <Divider />
++ <Divider style={{ height: StyleSheet.hairlineWidth }} />
+```
+
+On a vertical divider, set `width` instead:
+
+```tsx
+<Divider orientation="vertical" style={{ width: StyleSheet.hairlineWidth }} />
+```
+
+#### Inset
+
+`leftInset` set `marginLeft`, so in RTL the inset stayed on the left instead of moving to the leading edge. Use `startInset` instead. It insets the leading edge and follows the writing direction.
+
+```diff
+- <Divider leftInset />
++ <Divider startInset />
+```
+
+`horizontalInset` still insets both edges by 16dp. Both insets are now `marginStart` and `marginEnd`, so to change one, set `marginStart` or `marginEnd` in `style`. On Android and iOS, a `marginLeft`, `marginRight` or `marginHorizontal` in `style` no longer overrides an inset, because the start and end margins take precedence there.
+
+```diff
+- <Divider horizontalInset style={{ marginLeft: 72 }} />
++ <Divider horizontalInset style={{ marginStart: 72 }} />
+```
+
+#### Orientation
+
+Dividers can be vertical now. A vertical divider is 1dp wide and stretches to the height of its parent, so the parent has to lay its children out in a row.
+
+```tsx
+<View style={{ flexDirection: 'row' }}>
+  <Text>Lemon</Text>
+  <Divider orientation="vertical" />
+  <Text>Mango</Text>
+</View>
+```
+
+`startInset` and `horizontalInset` apply to horizontal dividers only. To space a vertical divider, use `style`:
+
+```tsx
+<Divider orientation="vertical" style={{ marginVertical: 16 }} />
+```
+
+#### Accessibility
+
+Dividers are decorative, so screen readers skip them and they stay out of the focus order. If a divider means something on its own, opt back in:
+
+```diff
+- <Divider />
++ <Divider accessible aria-hidden={false} role="separator" />
+```
+
+This also affects tests: `aria-hidden` excludes the divider from `getByTestId` and similar queries by default. Pass `{ includeHiddenElements: true }` to the query, or opt the divider into the accessibility tree as shown above.
+
+```diff
+- getByTestId('divider')
++ getByTestId('divider', { includeHiddenElements: true })
+```
+
 ### Chip
 
 The close button (`onClose`) now fills the trailing 34dp column reserved for it, instead of only the 26x18 area around its icon, and its touch target extends to 48dp in height. Taps in that column that used to activate the chip's `onPress` now activate `onClose`.
@@ -1085,6 +1329,7 @@ The `Drawer` API is unchanged in Paper 6.x. No props were renamed, removed, or g
 
 - **Trailing padding.** `Drawer.Item` reserved 36dp between the drawer edge and its content on the trailing side, and 28dp on the leading side. Both are now 28dp, as the spec requires. The active indicator keeps its size. The label and the `right` content get 8dp more room.
 - **Active label weight.** The label of an active `Drawer.Item` now uses the prominent `labelLargeEmphasized` weight (700). Inactive labels are unchanged at 500.
+- **Indicator shape.** The active indicator of `Drawer.Item` is always a full pill. In 5.x its corner was 7 times `roundness`, and in the 6.0 alphas it read `theme.shapes.corner.extraLarge`, so a custom corner no longer changes it. With the default theme it looks the same.
 - **Section divider colour.** `Drawer.Section` drew its divider in a fixed grey that ignored the theme and was wrong in dark mode. It now uses `theme.colors.outlineVariant`, like every other `Divider`.
 - **Focus indicator.** `Drawer.Item` and `Drawer.CollapsedItem` gain a keyboard focus ring in `theme.colors.secondary`. It appears only on keyboard focus, not on press.
 - **Disabled state.** Disabled `Drawer.Item` and `Drawer.CollapsedItem` destinations are now dimmed to 38% opacity. In 5.x they looked the same as enabled ones.
@@ -1644,7 +1889,65 @@ The `style` prop of `Card.Cover` is now typed as a `View` style. Image style pro
 
 ### List
 
+#### Size and typography
+
+`List.Item` and `List.Accordion` now use the Material Design 3 list sizes and the typography of the theme:
+
+- Rows are 56dp tall with one line, 72dp with two lines and, on Android and iOS, 88dp with three lines.
+- On Android and iOS, a three-line row has 12dp of vertical padding instead of 8dp. On web, it keeps 8dp, because React Native Web doesn't report how many lines the description wraps to.
+- The space after the trailing element is 16dp instead of 24dp.
+- The title uses the `bodyLarge` font of the theme instead of `fontSize` 16. The description uses `bodyMedium` instead of `fontSize` 14.
+
+To keep the 24dp trailing space of 5.x, set it in `style`:
+
+```diff
+-<List.Item title="Inbox" />
++<List.Item title="Inbox" style={{ paddingRight: 24 }} />
+```
+
+#### `List.Item`
+
+`List.Item` has new `leading` and `trailing` props. They take an element, not a render function, and `List.Icon` in them gets the icon color of the row. The `left` and `right` props of `List.Item` are deprecated and will be removed in 7.0. `List.Accordion` keeps `left` and `right`.
+
+```diff
+<List.Item
+  title="Inbox"
+- left={props => <List.Icon {...props} icon="inbox" />}
++ leading={<List.Icon icon="inbox" />}
+/>
+```
+
+A `List.Item` with `onPress` now has the `button` role, so screen readers announce it as a button. If your tests find elements with `getByRole('button')`, these rows now match too.
+
+`List.Item` and `List.Accordion` have a new `selected` prop. A selected row uses `secondaryContainer` for its background and `onSecondaryContainer` for its title, description and icons. Screen readers announce it as selected. On web, `aria-selected` is not valid on the `button` role, so a row with that role uses `aria-pressed` instead. If you highlighted a row with your own `style` and `titleStyle`, you can use `selected` instead:
+
+```diff
+<List.Item
+  title="Inbox"
+- style={{ backgroundColor: theme.colors.secondaryContainer }}
+- titleStyle={{ color: theme.colors.onSecondaryContainer }}
++ selected
+/>
+```
+
+A disabled `List.Item` now looks disabled. In 5.x, `disabled` only stopped presses. The title, description and the icons in `leading` and `trailing` are `onSurface`, and the row content is at 38% opacity. A selected, disabled row has an `onSurface` background at 38% opacity instead of `secondaryContainer`. `List.Accordion` has a new `disabled` prop that works the same way and also stops the accordion from expanding or collapsing.
+
 #### `List.Accordion`
+
+The header keeps its colors when the accordion expands. In 5.x, the title and the `left` icon turned `primary`. The header background is `surface` instead of `background`, and the chevron is `onSurface` instead of `onSurfaceVariant`. The chevron rotates instead of switching to `chevron-up`.
+
+To keep the `primary` title of an expanded accordion, set it in `titleStyle`:
+
+```diff
+<List.Accordion
+  title="Inbox"
+  expanded={expanded}
+  onPress={() => setExpanded(!expanded)}
++ titleStyle={expanded ? { color: theme.colors.primary } : undefined}
+>
+```
+
+The content now animates its height when the accordion expands or collapses. It stays mounted until the collapse animation ends, so it unmounts later than in 5.x.
 
 An accordion with a `left` element now indents only its `List.Item` children. Anything else you put inside keeps its own padding, so indent it yourself to line it up with the items.
 
@@ -1665,6 +1968,10 @@ An accordion with a `left` element now indents only its `List.Item` children. An
 ```
 
 `theme` set on `List.Accordion` no longer reaches its children either. Pass it to the child that needs the override.
+
+#### `List.Image`
+
+`List.Image` with `variant="video"` now has a vertical margin, so a row with a video thumbnail is 88dp tall for one, two or three lines.
 
 ### IconButton
 
@@ -2177,7 +2484,7 @@ const TertiarySwitch = ({
 
 `Icon`'s `source` prop is typed as `IconSource` instead of `any`, so a value that isn't an icon name, an image source or a render function, such as a boolean or `undefined`, is now a type error. `Icon` still renders nothing for those values.
 
-If you pass a field that can be `undefined`, such as an optional `focusedIcon` on a route in `BottomNavigation`'s `renderIcon`, check it first:
+If you pass a field that can be `undefined`, such as an optional `focusedIcon` on a route in `NavigationBar`'s `renderIcon`, check it first:
 
 ```diff
 -renderIcon={({ route, color }) => (

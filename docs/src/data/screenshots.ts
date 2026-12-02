@@ -19,8 +19,6 @@ export const screenshots = {
     dot: 'screenshots/badge-3.png',
   },
   Banner: 'screenshots/banner.gif',
-  BottomNavigation: 'screenshots/bottom-navigation.gif',
-  'BottomNavigation.Bar': 'screenshots/bottom-navigation-tabs.jpg',
   Button: {
     filled: 'screenshots/button-3.png',
     tonal: 'screenshots/button-5.png',
@@ -112,26 +110,13 @@ export const screenshots = {
   },
   'Menu.Item': 'screenshots/menu-item.png',
   Modal: 'screenshots/modal.gif',
+  NavigationBar: 'screenshots/navigation-bar.png',
   ProgressBar: 'screenshots/progress-bar.png',
   RadioButton: {
-    'Android (enabled)': 'screenshots/radio-enabled.android.png',
-    'Android (disabled)': 'screenshots/radio-disabled.android.png',
-    'iOS (enabled)': 'screenshots/radio-enabled.ios.png',
-    'iOS (disabled)': 'screenshots/radio-disabled.ios.png',
-  },
-  'RadioButton.Android': {
     enabled: 'screenshots/radio-enabled.android.png',
     disabled: 'screenshots/radio-disabled.android.png',
   },
-  'RadioButton.Group': {
-    Android: 'screenshots/radio-button-group-android.gif',
-    iOS: 'screenshots/radio-button-group-ios.gif',
-  },
-  'RadioButton.IOS': {
-    enabled: 'screenshots/radio-enabled.ios.png',
-    disabled: 'screenshots/radio-disabled.ios.png',
-  },
-  'RadioButton.Item': 'screenshots/radio-item.ios.png',
+  'RadioButton.Group': 'screenshots/radio-button-group-android.gif',
   Searchbar: {
     contained: 'screenshots/searchbar.png',
     divided: 'screenshots/searchbar-view.png',
