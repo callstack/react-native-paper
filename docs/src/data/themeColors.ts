@@ -9,7 +9,7 @@ export const themeColors = {
       backgroundColor: 'theme.colors.surface',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   'Appbar.Action': {
@@ -30,7 +30,7 @@ export const themeColors = {
       backgroundColor: 'theme.colors.surface',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   Banner: {

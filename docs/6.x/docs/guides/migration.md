@@ -239,7 +239,7 @@ In JavaScript, the old names import as `undefined` without an error: spreading `
 
 Watch for `DarkTheme` in particular. 5.x had no `DarkTheme` export, so in a JavaScript app an import of it was `undefined` and Paper used its default theme instead. In 6.x the same import is the Material Design 3 dark theme, so the app can look different after the upgrade. React Navigation and `adaptNavigationTheme` also use the names `LightTheme`, `DarkTheme` and `DefaultTheme`, so when a file uses both, import Paper's themes under other names, e.g. `LightTheme as PaperLightTheme`.
 
-If your app builds its Android dynamic colors from another library's scheme, such as `@pchmn/expo-material3-theme` (`{ ...LightTheme, colors: theme.light }`), it still type checks, but the scheme has none of the `*Fixed` roles that 6.x adds (see [Color roles](#color-roles)), so those roles keep Paper's default colors instead of the system's. Paper 6 has its own Android dynamic themes, `DynamicLightTheme` and `DynamicDarkTheme`, which map those roles to the system colors too. Use them instead, and `isDynamicColorSupported` to pick your own theme on devices without dynamic colors. See [Sync dynamic colors with system colors](./theming#sync-dynamic-colors-with-system-colors).
+If your app builds its Android dynamic colors from another library's scheme, such as `@pchmn/expo-material3-theme` (`{ ...LightTheme, colors: theme.light }`), it still type checks, but the scheme has none of the `*Fixed` roles that 6.x adds (see [Color roles](#color-roles)), so those roles keep Paper's default colors instead of the system's. Paper 6 has its own Android dynamic themes, `DynamicLightTheme` and `DynamicDarkTheme`, which map those roles to the system colors too. Use them instead, and `isDynamicColorSupported` to pick your own theme on devices without dynamic colors. See [Sync dynamic colors with system colors](./theming#sync-dynamic-colors-with-system-colors). The dynamic themes keep the fixed `elevation` levels of `LightTheme` and `DarkTheme`, so a surface that should follow the system colors, such as one styled with `colors.elevation.level2`, reads a `surfaceContainer` role instead, as [Color roles](#color-roles) maps them.
 
 The theme types were renamed too:
 
@@ -291,6 +291,18 @@ The 6.x color scheme has new roles, and three 5.x roles were removed:
 | `backdrop`                                                                                                                      | Removed: the `Modal` overlay uses `scrim` at 32% opacity    |
 
 Components read the new roles: for example, a filled `TextInput` and the `Switch` track use `surfaceContainerHighest`, `Dialog` and `Searchbar` use `surfaceContainerHigh`, and `NavigationBar` uses `surfaceContainer`. `PaperProvider` fills a role your theme doesn't set from `LightTheme` or `DarkTheme`, without a warning, so in an app with its own 5.x color scheme these components take Paper's default colors. Regenerate your scheme with every role, for example with the [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/), or add the new roles to it.
+
+A scheme exported for 5.x by an older Material Theme Builder has `elevation.level0` to `level5` but no container roles. Each level is closest to one of them, and in `LightTheme` and `DarkTheme` the two are the same color:
+
+| 5.x level | Closest 6.x role          |
+| --------- | ------------------------- |
+| `level1`  | `surfaceContainerLow`     |
+| `level2`  | `surfaceContainer`        |
+| `level3`  | `surfaceContainerHigh`    |
+| `level4`  | `surfaceContainerHigh`    |
+| `level5`  | `surfaceContainerHighest` |
+
+The other new surface roles have no 5.x level. In `LightTheme`, `surfaceContainerLowest` is white, `surfaceBright` is the same as `surface` and `surfaceDim` is darker. In `DarkTheme`, `surfaceContainerLowest` is a shade darker than `surface`, `surfaceDim` is the same as `surface` and `surfaceBright` is lighter. Set them the same way from your scheme's `surface`.
 
 #### Color types
 
