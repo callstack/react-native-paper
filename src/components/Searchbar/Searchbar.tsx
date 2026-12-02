@@ -159,7 +159,8 @@ export type Props = Omit<TextInputProps, 'style'> & {
    */
   trailingIcon?: IconSource;
   /**
-   * Custom color for the right trailing icon, default will be derived from theme
+   * Custom color for the right trailing icon and the clear icon, default will
+   * be derived from theme
    */
   trailingIconColor?: ColorValue;
   /**
@@ -478,7 +479,11 @@ const Searchbar = ({
           <IconButton
             borderless
             aria-label={clearAccessibilityLabel}
-            iconColor={value ? trailingIconColor : 'rgba(255, 255, 255, 0)'}
+            iconColor={
+              value
+                ? customTrailingIconColor || trailingIconColor
+                : 'rgba(255, 255, 255, 0)'
+            }
             onPress={handleClearPress}
             icon={
               clearIcon ||

@@ -228,6 +228,13 @@ it('uses the custom trailing icon color', async () => {
   ).toHaveStyle({ color: 'purple' });
 });
 
+it('uses the custom trailing icon color for the clear icon', async () => {
+  await render(<Searchbar value="query" trailingIconColor="purple" />);
+  expect(
+    screen.getByText('close', { includeHiddenElements: true })
+  ).toHaveStyle({ color: 'purple' });
+});
+
 it('applies layout styles to the outermost element', async () => {
   await render(
     <Searchbar
