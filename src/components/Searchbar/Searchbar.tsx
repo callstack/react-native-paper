@@ -48,14 +48,17 @@ const SURFACE_SHADOW_TRANSITION_PROPERTIES: SurfaceTransitionProperty[] =
   });
 
 /**
- * Reanimated can't animate `PlatformColor` or `DynamicColorIOS`, so like
- * `Surface` only a string background color is transitioned.
+ * Reanimated can't animate `PlatformColor` or `DynamicColorIOS`, and a
+ * transition starts from the previous render's color, so like `Surface` the
+ * background transitions only between two string colors.
  */
 function getSurfaceTransitionProperties(
+  previousBackgroundColor: ColorValue,
   backgroundColor: ColorValue
 ): SurfaceTransitionProperty[] {
   return [
-    ...(typeof backgroundColor === 'string'
+    ...(typeof previousBackgroundColor === 'string' &&
+    typeof backgroundColor === 'string'
       ? (['backgroundColor'] as const)
       : []),
     ...SURFACE_SHADOW_TRANSITION_PROPERTIES,
@@ -309,6 +312,10 @@ const Searchbar = ({
     cursorColor,
     dividerColor,
   } = React.useMemo(() => getSearchbarColors(theme), [theme]);
+  const previousContainerColor = React.useRef(containerColor);
+  React.useEffect(() => {
+    previousContainerColor.current = containerColor;
+  });
   const iconColor = customIconColor || leadingIconColor;
 
   const font = getSearchbarInputFont(theme);
@@ -385,7 +392,10 @@ const Searchbar = ({
       ...(Platform.OS === 'web'
         ? (['marginInline'] as SurfaceTransitionProperty[])
         : []),
-      ...getSurfaceTransitionProperties(containerColor),
+      ...getSurfaceTransitionProperties(
+        previousContainerColor.current,
+        containerColor
+      ),
     ],
     transitionTimingFunction: cubicBezier(...theme.motion.easing.standard),
   };

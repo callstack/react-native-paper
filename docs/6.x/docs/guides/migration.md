@@ -1190,6 +1190,9 @@ the 5.x colors, pass them through `inputStyle`, `placeholderTextColor` and
 />
 ```
 
+`iconColor` now tints only the leading icon. The clear icon follows
+`trailingIconColor`, so pass that as well to keep a custom 5.x tint on it.
+
 The default `contained` mode adds 24dp horizontal margins and animates them to
 12dp while focused. To keep a full-width Searchbar, provide a margin for that
 axis; it replaces the built-in margin and disables the focus animation:

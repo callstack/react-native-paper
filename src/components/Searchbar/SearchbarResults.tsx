@@ -114,4 +114,6 @@ const styles = StyleSheet.create({
   },
 });
 
+SearchbarResults.displayName = 'Searchbar.Results';
+
 export default SearchbarResults;

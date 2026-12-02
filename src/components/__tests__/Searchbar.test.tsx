@@ -1,21 +1,23 @@
-import {
-  Platform,
-  PlatformColor,
-  Pressable,
-  StyleSheet,
-  Text,
-} from 'react-native';
-import type { ViewStyle } from 'react-native';
+import { Platform, PlatformColor, Pressable, Text, View } from 'react-native';
+import type { ColorValue, ViewStyle } from 'react-native';
 
-import { expect, it, jest } from '@jest/globals';
-import { fireEvent, userEvent } from '@testing-library/react-native';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
+import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import {
   getAnimatedStyle,
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { render, screen } from '../../test-utils';
+import PaperProvider from '../../core/PaperProvider';
+import { render, screen, transitionOf } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
 import * as Avatar from '../Avatar/Avatar';
 import Searchbar from '../Searchbar';
@@ -363,12 +365,8 @@ it('shrinks its horizontal margin while the input is focused', async () => {
   });
 });
 
-// Reanimated's Jest setup keeps CSS transition props off `style`, on the host
-// view's `jestInlineStyle` prop, and `getAnimatedStyle` can't read this view's
-// nested style arrays.
 const getTransitionProperty = () =>
-  // eslint-disable-next-line no-restricted-syntax -- see the comment above.
-  StyleSheet.flatten(screen.root?.props.jestInlineStyle)?.transitionProperty;
+  transitionOf(screen.root).transitionProperty;
 
 it('transitions a string container color along with the focus margin', async () => {
   await render(<Searchbar value="" />);
@@ -392,6 +390,31 @@ it('does not transition a PlatformColor container color', async () => {
   expect(getTransitionProperty()).not.toContain('backgroundColor');
 });
 
+describe('switching the container color', () => {
+  const searchbarWith = (surfaceContainerHigh: ColorValue) => (
+    <Searchbar value="" theme={{ colors: { surfaceContainerHigh } }} />
+  );
+
+  it('changes a PlatformColor container color to a string one at once, then transitions the next change', async () => {
+    await render(searchbarWith(PlatformColor('?attr/colorSurface')));
+
+    await screen.rerender(searchbarWith('red'));
+    expect(getTransitionProperty()).toContain('marginHorizontal');
+    expect(getTransitionProperty()).not.toContain('backgroundColor');
+
+    await screen.rerender(searchbarWith('blue'));
+    expect(getTransitionProperty()).toContain('backgroundColor');
+  });
+
+  it('changes a string container color to a PlatformColor at once', async () => {
+    await render(searchbarWith('red'));
+
+    await screen.rerender(searchbarWith(PlatformColor('?attr/colorSurface')));
+    expect(getTransitionProperty()).toContain('marginHorizontal');
+    expect(getTransitionProperty()).not.toContain('backgroundColor');
+  });
+});
+
 it('keeps a custom horizontal margin instead of animating it', async () => {
   await render(<Searchbar value="" style={{ marginHorizontal: 40 }} />);
 
@@ -412,4 +435,188 @@ it('names its search icon as an image on web when it has no onIconPress', async 
   } finally {
     jest.restoreAllMocks();
   }
+});
+
+describe('with reduce motion', () => {
+  // `PaperProvider` renders views of its own around the Searchbar, so the bar
+  // is found from its input instead of being the root.
+  const getBar = () => screen.getByRole('searchbox').parent;
+
+  const makeSearchbar = (reduceMotion: 'on' | 'off') => (
+    <PaperProvider reduceMotion={reduceMotion}>
+      <Searchbar value="" />
+    </PaperProvider>
+  );
+
+  it.each([
+    { reduceMotion: 'off', duration: LightTheme.motion.duration.medium2 },
+    { reduceMotion: 'on', duration: 0 },
+  ] as const)(
+    'shrinks its margin on focus in $duration ms when reduceMotion is "$reduceMotion"',
+    async ({ reduceMotion, duration }) => {
+      await render(makeSearchbar(reduceMotion));
+
+      await fireEvent(screen.getByRole('searchbox'), 'focus');
+
+      expect(getBar()).toHaveStyle({
+        marginHorizontal: SearchbarTokens.marginFocused,
+      });
+      expect(transitionOf(getBar()).transitionDuration).toBe(duration);
+    }
+  );
+
+  it('stops animating, but keeps its margin, when reduce motion turns on while focused', async () => {
+    const { rerender } = await render(makeSearchbar('off'));
+    await fireEvent(screen.getByRole('searchbox'), 'focus');
+
+    await rerender(makeSearchbar('on'));
+
+    expect(getBar()).toHaveStyle({
+      marginHorizontal: SearchbarTokens.marginFocused,
+    });
+    expect(transitionOf(getBar()).transitionDuration).toBe(0);
+
+    await fireEvent(screen.getByRole('searchbox'), 'blur');
+
+    expect(getBar()).toHaveStyle({
+      marginHorizontal: SearchbarTokens.marginUnfocused,
+    });
+  });
+});
+
+describe('focus on web', () => {
+  // The native test renderer has no DOM: a plain `Node` class stands in for
+  // DOM nodes, and the bar's View mock gets the `contains` and `focusout`
+  // listener API that react-native-web's DOM node has.
+  class FakeNode {}
+  const insideNode = new FakeNode();
+  const otherInsideNode = new FakeNode();
+  const outsideNode = new FakeNode();
+  let focusOutListener: ((event: { relatedTarget: unknown }) => void) | null;
+
+  const viewMethods = [
+    'contains',
+    'addEventListener',
+    'removeEventListener',
+  ] as const;
+  const originalNode = Object.getOwnPropertyDescriptor(globalThis, 'Node');
+  const originalViewMethods = viewMethods.map((key) =>
+    Object.getOwnPropertyDescriptor(View.prototype, key)
+  );
+
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    focusOutListener = null;
+    Object.defineProperty(globalThis, 'Node', {
+      configurable: true,
+      value: FakeNode,
+    });
+    Object.defineProperty(View.prototype, 'contains', {
+      configurable: true,
+      value: (node: unknown) => node === insideNode || node === otherInsideNode,
+    });
+    Object.defineProperty(View.prototype, 'addEventListener', {
+      configurable: true,
+      value: (type: string, listener: typeof focusOutListener) => {
+        if (type === 'focusout') {
+          focusOutListener = listener;
+        }
+      },
+    });
+    Object.defineProperty(View.prototype, 'removeEventListener', {
+      configurable: true,
+      value: (type: string, listener: typeof focusOutListener) => {
+        if (type === 'focusout' && focusOutListener === listener) {
+          focusOutListener = null;
+        }
+      },
+    });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    const restore = [
+      [globalThis, 'Node', originalNode],
+      ...viewMethods.map(
+        (key, index) =>
+          [View.prototype, key, originalViewMethods[index]] as const
+      ),
+    ] as const;
+    for (const [target, key, descriptor] of restore) {
+      if (descriptor) {
+        Object.defineProperty(target, key, descriptor);
+      } else {
+        Reflect.deleteProperty(target, key);
+      }
+    }
+  });
+
+  const focusOut = async (relatedTarget: unknown) => {
+    if (!focusOutListener) {
+      throw new Error('Expected the bar to listen for focusout');
+    }
+    const listener = focusOutListener;
+    await act(() => {
+      listener({ relatedTarget });
+    });
+  };
+
+  it('stays expanded while focus moves between its own controls, and collapses once it leaves', async () => {
+    await render(<Searchbar value="query" />);
+    const input = screen.getByRole('searchbox');
+
+    await fireEvent(input, 'focus');
+    await fireEvent(input, 'blur', { relatedTarget: insideNode });
+    expect(screen.root).toHaveStyle({
+      marginHorizontal: SearchbarTokens.marginFocused,
+    });
+
+    await focusOut(otherInsideNode);
+    expect(screen.root).toHaveStyle({
+      marginHorizontal: SearchbarTokens.marginFocused,
+    });
+
+    await focusOut(outsideNode);
+    expect(screen.root).toHaveStyle({
+      marginHorizontal: SearchbarTokens.marginUnfocused,
+    });
+    expect(focusOutListener).toBeNull();
+  });
+
+  it('collapses at once when focus leaves the input for outside the bar', async () => {
+    await render(<Searchbar value="query" />);
+    const input = screen.getByRole('searchbox');
+
+    await fireEvent(input, 'focus');
+    await fireEvent(input, 'blur', { relatedTarget: outsideNode });
+
+    expect(screen.root).toHaveStyle({
+      marginHorizontal: SearchbarTokens.marginUnfocused,
+    });
+    expect(focusOutListener).toBeNull();
+  });
+
+  it('collapses at once when the blur event names no next target', async () => {
+    await render(<Searchbar value="query" />);
+    const input = screen.getByRole('searchbox');
+
+    await fireEvent(input, 'focus');
+    await fireEvent(input, 'blur', { relatedTarget: null });
+
+    expect(screen.root).toHaveStyle({
+      marginHorizontal: SearchbarTokens.marginUnfocused,
+    });
+  });
+});
+
+it('collapses on blur on native, where focus never moves to its own controls', async () => {
+  await render(<Searchbar value="query" />);
+  const input = screen.getByRole('searchbox');
+
+  await fireEvent(input, 'focus');
+  await fireEvent(input, 'blur', { relatedTarget: {} });
+
+  expect(screen.root).toHaveStyle({
+    marginHorizontal: SearchbarTokens.marginUnfocused,
+  });
 });
