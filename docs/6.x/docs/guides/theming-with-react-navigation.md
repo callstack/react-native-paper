@@ -31,6 +31,8 @@ const { LightTheme: NavigationLightTheme, DarkTheme: NavigationDarkTheme } =
   });
 ```
 
+`adaptNavigationTheme` maps React Navigation's `card` color to `surfaceContainer`. In 5.x it used `elevation.level2`: with `LightTheme` and `DarkTheme` the color is the same, but a custom theme that set `elevation.level2` to change the navigation cards sets `surfaceContainer` now.
+
 Library exports also Material Design 3 themes in both modes:
 
 ```js
