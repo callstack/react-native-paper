@@ -122,6 +122,8 @@ The following component style props no longer support overriding their backgroun
 
 You can use the component's color prop where available, or override the corresponding theme colors. See the component sections below for details.
 
+`Appbar`, `Appbar.Header`, `Banner`, `Button`, `Card`, `Chip`, `Dialog`, `Searchbar`, `Snackbar` and the `contentStyle` of `Menu` render on `Surface`, so as with [Surface](#surface), TypeScript reports `backgroundColor` and the border radius keys only in a style object written inline in the prop. A style kept in a variable type checks, so search your app's styles for them too.
+
 Components no longer read values from the `style` prop to derive other styles, since this is not possible with animated styles. The affected props have been replaced with dedicated props:
 
 - `Appbar` and `Appbar.Header`: `backgroundColor` and the border radius props (`borderRadius`, `borderTopLeftRadius` etc.) replace `style.backgroundColor` and the border radius in `style`
@@ -334,7 +336,9 @@ In 5.x, each of these components multiplied `roundness` by a fixed number, and t
 | `largeIncreased` | 20      | 5              | `SegmentedButtons`                             |
 | `extraLarge`     | 28      | 7              | `Dialog`, `Searchbar` (`mode="bar"`)           |
 
-`Button` (5.x multiplier 5) is a full pill by default and doesn't read a corner role. With `shape="square"` it reads the corner of its `size`, as listed in the Button section's [Style](#style) notes: `medium` at the default `small` size.
+`Button` (5.x multiplier 5) is a full pill by default and doesn't read a corner role at rest. With `shape="square"` it reads the corner of its `size`, as listed in the Button section's [Style](#style) notes: `medium` at the default `small` size.
+
+While pressed, `Button` and `IconButton` morph to a corner role of their `size`, round or square: `small` at `extra-small` and `small`, `medium` at `medium`, and `large` at `large` and `extra-large`. `IconButton` with `shape="square"`, or a round one toggled on, reads `medium` at `extra-small` and `small`, `large` at `medium`, and `extraLarge` at `large` and `extra-large`. So porting a custom `roundness` to these roles changes their pressed and square corners too.
 
 `Drawer.Item` (5.x multiplier 7) doesn't read a corner role either: its active indicator is always a full pill, as in the Material 3 navigation drawer.
 
@@ -506,7 +510,7 @@ On web, `Button`, `Card`, the `Chip` body, `FAB`, `FAB.Extended` and the `FAB.Me
 
 ### Libraries built on Paper
 
-Libraries built on Paper may not support 6.x yet. For example, `react-native-paper-dates` 0.24.1 still uses `HelperText`, the 5.x theme exports and `theme.roundness`, so its `DatePickerInput` crashes when it shows a validation error.
+Libraries built on Paper may not support 6.x yet. For example, `react-native-paper-dates` 0.24.2 still uses `HelperText`, the 5.x theme exports and `theme.roundness`, so its `DatePickerInput`, and `DatePickerModal` in its type-in mode, crash when they show a validation error.
 
 A library that reads `theme.animation.scale` to turn its own animations off should read `useReduceMotion()` instead. The 6.x theme has no `animation` key, so `theme.animation.scale` throws.
 
@@ -1150,6 +1154,8 @@ On Android, an open menu now also keeps the back press: it calls `onDismiss`, an
 
 The control now occupies a 48×48dp layout box instead of 36×36dp, so rows containing it may become 12dp taller. The 20dp radio indicator is unchanged. `RadioButton.Item` rows grow from 52dp to 64dp.
 
+`RadioButton.Item` now caps its label at 1.5 times its font size by default (`labelMaxFontSizeMultiplier` is `1.5`), as `Checkbox.Item` already did. In 5.x the label followed the system font size without a cap. To keep that, pass `labelMaxFontSizeMultiplier={0}`.
+
 #### Interaction state colors
 
 Interaction states are now painted as a Material Design 3 state layer on every platform, so the tint follows the spec: hover & focus fill a flat 40dp layer behind the indicator with `primary` when checked and `onSurface` when not, and press inverts the two. An `error` radio stays on `error` throughout and `color`/`uncheckedColor` replace the role they already override on the ring, so custom radio no longer picks up `primary` halo. The platform ripple is turned off to make room for it; passing `rippleColor` on any platform, `background` on Android or `underlayColor` on iOS turns it back on and disables the built-in press. Setting `rippleEffectEnabled: false` on the `settings` prop of `PaperProvider` still suppresses both.
@@ -1284,7 +1290,7 @@ On web, the hover layer is now a CSS background image. It paints on top of a `ba
 
 ### Drawer
 
-The `Drawer` API is unchanged in Paper 6.x. No props were renamed, removed, or given new defaults. `Drawer.Item`, `Drawer.CollapsedItem` and `Drawer.Section` were realigned with the current Material Design 3 navigation drawer spec, so their appearance changes:
+The `Drawer` API is unchanged in Paper 6.x, except that `Drawer.Item` and `Drawer.CollapsedItem` take `aria-label` instead of `accessibilityLabel`. Both still accept `accessibilityLabel`, since they take React Native's view props, but it labels their outer view instead of the destination, as [Accessibility props](#accessibility-props) explains. No other props were renamed, removed, or given new defaults. `Drawer.Item`, `Drawer.CollapsedItem` and `Drawer.Section` were realigned with the current Material Design 3 navigation drawer spec, so their appearance changes:
 
 - **Trailing padding.** `Drawer.Item` reserved 36dp between the drawer edge and its content on the trailing side, and 28dp on the leading side. Both are now 28dp, as the spec requires. The active indicator keeps its size. The label and the `right` content get 8dp more room.
 - **Active label weight.** The label of an active `Drawer.Item` now uses the prominent `labelLargeEmphasized` weight (700). Inactive labels are unchanged at 500.
@@ -1327,6 +1333,18 @@ import { TextInput, type TextInputProps } from 'react-native-paper';
 - **`TextInput.Affix`** → **`prefix` / `suffix`**, or **`TextInput.Icon`**, or **`startAccessory` / `endAccessory`**
 
 `startAccessory` and `endAccessory` follow the writing direction. In RTL, `startAccessory` sits on the right on every platform, while v5's `left` stayed on the left on web.
+
+To keep an accessory in a helper outside the JSX, type its props with `TextInputAccessoryProps`, which the package exports:
+
+```tsx
+import { TextInput, type TextInputAccessoryProps } from 'react-native-paper';
+
+const renderSearchButton = (props: TextInputAccessoryProps) => (
+  <TextInput.Icon {...props} icon="magnify" />
+);
+
+<TextInput label="Search" endAccessory={renderSearchButton} />;
+```
 
 ```tsx
 // Before (v5)
@@ -1423,6 +1441,8 @@ const [value, setValue] = React.useState('');
   supportingText={hasError ? 'Enter a valid email' : undefined}
 />
 ```
+
+`HelperText`'s `type` moves to the field. `type="error"` becomes `error` on the `TextInput`, which also draws the error outline and icon and announces the message. `type="info"` becomes `supportingText` alone.
 
 `supportingText` has no `visible` prop: it shows whenever you pass it, whatever `error` is, so pass the message only while it applies. The field then grows by a line when the message appears, where a hidden 5.x `HelperText` kept its height. An empty string doesn't keep that line either.
 
@@ -1547,6 +1567,17 @@ In 5.x, `TextInput` applied `height` and the text styles to the input, and the r
   <TextInput label="Email" />
 </View>
 ```
+
+Keep `height` off that `View`: it doesn't resize the field, so a field taller than the `View` spills over the content below it, supporting text included. On the input, a 5.x `height` makes the field taller than in 5.x, because the field adds padding around the input: 8dp above, and 8dp below an `outlined` input or 11dp below a `filled` one. So `height: 60` makes a 76dp outlined field or a 79dp filled one. Drop the `height` to get the default 56dp field, or set the input's `height` to the field height less that padding, e.g. `height: 44` for a 60dp outlined field:
+
+```diff
+-<TextInput mode="outlined" label="Email" style={{ height: 60 }} />
++<TextInput variant="outlined" label="Email" style={{ height: 44 }} />
+```
+
+The 8dp padding and the 56dp minimum grow with the system font size, and a `height` you set on the input doesn't, so at a larger font size the field can end up taller than the height you aimed for.
+
+`minHeight` and `maxHeight` go on the input in `style` too, and the field adds the same padding to them. On Android and iOS a `multiline` field grows with its text up to `maxHeight` and then scrolls, as in 5.x. On the web it keeps its height and scrolls.
 
 ### Button
 
@@ -2045,7 +2076,7 @@ To map any other 5.x number, pass it as `iconSize` and pick the `size` whose con
 
 An `IconButton` with a touch handler reaches the 48dp minimum target through hit slop, without changing what is drawn. This applies to `extra-small` and `small`, whose containers are smaller than 48dp. Pass `hitSlop` to override it, or `hitSlop={0}` to opt out. A disabled button, or one with no touch handler, gets no extra target.
 
-The hit slop is worked out from the container of the named `size`, not from the size the button is laid out at. A button made smaller through `style`, such as `style={{ width: 30, height: 30 }}` on the default `small`, still gets 4dp on each side, a 38dp target, so pass its own `hitSlop`: `hitSlop={9}` for a 30dp button.
+The hit slop is worked out from the container of the named `size`, not from the size the button is laid out at. A button made smaller through `style`, such as `style={{ width: 30, height: 30 }}` on the default `small`, still gets 4dp on each side, a 38dp target, so pass its own `hitSlop`: `hitSlop={9}` for a 30dp button. An `outlined` button that isn't selected needs 1dp more, because its touchable sits inside the outline: `hitSlop={10}` for a 30dp outlined button.
 
 #### `Appbar.Action` and `Appbar.BackAction`
 
