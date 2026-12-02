@@ -12,6 +12,9 @@ export const ReduceMotionContext = React.createContext<boolean>(false);
  * reported by `AccessibilityInfo`. Outside a `PaperProvider` it is `false`.
  * Paper's own components read it too: when it is `true`, all their transitions,
  * opacity and color included, jump to the end state instead of animating.
+ * `TouchableRipple` on the web is an exception: it doesn't read this value, so
+ * its ripple still spreads and fades, and its 150ms `background-color`
+ * transition still eases a `backgroundColor` change from `style`.
  *
  * Use it to keep your own components in line with the user's choice. Reduce
  * motion is about movement, so when it is `true`, skip animations that slide,
