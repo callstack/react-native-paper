@@ -1224,11 +1224,11 @@ The misspelled `traileringIcon` props have been renamed:
 
 ### Divider
 
-| v5 | v6 |
-| --- | --- |
-| `leftInset` | `startInset` |
-| `bold` | removed, dividers are 1dp thick by default |
-| - | `orientation="vertical"` |
+| v5          | v6                                         |
+| ----------- | ------------------------------------------ |
+| `leftInset` | `startInset`                               |
+| `bold`      | removed, dividers are 1dp thick by default |
+| -           | `orientation="vertical"`                   |
 
 #### Thickness
 
@@ -2187,11 +2187,7 @@ For `tonal`, toggle-on draws `secondary` with an `onSecondary` icon, and toggle-
 <Card.Title
   title="Card title"
   right={(props) => (
-    <IconButton
-      icon="dots-vertical"
-      iconSize={props.size}
-      onPress={onPress}
-    />
+    <IconButton icon="dots-vertical" iconSize={props.size} onPress={onPress} />
   )}
 />
 ```
