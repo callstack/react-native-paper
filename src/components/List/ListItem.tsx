@@ -11,9 +11,18 @@ import type {
 
 import { ListAccordionContext } from './ListAccordionContext';
 import { ListItemContext } from './ListItemContext';
+import ListSelectedDisabledLayer from './ListSelectedDisabledLayer';
 import { ListTokens } from './tokens';
-import { useMultilineDescription } from './useMultilineDescription';
-import { ListRowContext, getLeftStyles, getRightStyles } from './utils';
+import {
+  ListRowContext,
+  getAccessoryStyles,
+  getListColors,
+  getRowContainerStyles,
+  getRowContentStyle,
+  getSelectedContainerColor,
+  getSelectedStateProps,
+  useListRow,
+} from './utils';
 import type { Style } from './utils';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
@@ -61,16 +70,23 @@ export type Props = Omit<
   trailing?: React.ReactNode;
   /**
    * Callback which returns a React element to display on the left side.
+   * @deprecated Use `leading` instead. `left` will be removed in 7.0.
    */
   left?: (props: { color: ColorValue; style: Style }) => React.ReactNode;
   /**
    * Callback which returns a React element to display on the right side.
+   * @deprecated Use `trailing` instead. `right` will be removed in 7.0.
    */
   right?: (props: { color: ColorValue; style?: Style }) => React.ReactNode;
   /**
    * Whether to highlight the list item as selected.
    */
   selected?: boolean;
+  /**
+   * Whether the list item is disabled. A disabled item does not respond to
+   * presses, and its content is shown at 38% opacity.
+   */
+  disabled?: boolean;
   /**
    * Function to execute on press.
    */
@@ -83,7 +99,7 @@ export type Props = Omit<
    * Style that is passed to the root TouchableRipple container.
    */
   style?: StyleProp<ViewStyle>;
-  ref?: React.Ref<View>;
+  ref?: React.Ref<React.ComponentRef<typeof View>>;
   /**
    * Style that is passed to the outermost container that wraps the entire content, including left and right items and both title and description.
    */
@@ -148,7 +164,7 @@ export type Props = Omit<
  *   <List.Item
  *     title="First Item"
  *     description="Item description"
- *     left={props => <List.Icon {...props} icon="folder" />}
+ *     leading={<List.Icon icon="folder" />}
  *   />
  * );
  *
@@ -165,6 +181,7 @@ const ListItem = ({
   title,
   description,
   selected,
+  disabled,
   onPress,
   theme: themeOverrides,
   style,
@@ -184,19 +201,21 @@ const ListItem = ({
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
   const { hasLeft } = React.useContext(ListAccordionContext);
-  const shouldIndent = hasLeft && !left && !right;
-  const {
-    isMultiline: isDescriptionMultiline,
-    contentRef,
-    descriptionProps,
-  } = useMultilineDescription(Boolean(description));
+  const shouldIndent = hasLeft && !left && !right && !leading && !trailing;
+  const { isDescriptionMultiline, contentRef, descriptionProps, rowContext } =
+    useListRow(!!description);
 
-  const backgroundColor = selected
-    ? theme.colors[ListTokens.selectedContainerColor]
-    : undefined;
-  const titleColor = selected
-    ? theme.colors[ListTokens.selectedContentColor]
-    : theme.colors[ListTokens.headlineColor];
+  const backgroundColor = getSelectedContainerColor({
+    theme,
+    selected,
+    disabled,
+  });
+  const {
+    titleColor,
+    descriptionColor,
+    leadingIconColor: leadingColor,
+    trailingIconColor: trailingColor,
+  } = getListColors({ theme, selected, disabled });
 
   const renderDescription = (
     descriptionColor: ColorValue,
@@ -248,37 +267,20 @@ const ListItem = ({
     );
   };
 
-  const descriptionColor = selected
-    ? theme.colors[ListTokens.selectedContentColor]
-    : theme.colors[ListTokens.supportingTextColor];
-
-  const rowContext = React.useMemo(
-    () => ({
-      verticalPadding: isDescriptionMultiline
-        ? ListTokens.threeLineVerticalPadding
-        : ListTokens.verticalPadding,
-    }),
-    [isDescriptionMultiline]
-  );
-
-  const leadingColor = selected
-    ? theme.colors[ListTokens.selectedContentColor]
-    : theme.colors[ListTokens.leadingIconColor];
-  const trailingColor = selected
-    ? theme.colors[ListTokens.selectedContentColor]
-    : theme.colors[ListTokens.trailingIconColor];
-
   const leadingContext = React.useMemo(
-    () => ({ color: leadingColor }),
+    () => ({ color: leadingColor, slot: 'leading' as const }),
     [leadingColor]
   );
   const trailingContext = React.useMemo(
-    () => ({ color: trailingColor }),
+    () => ({ color: trailingColor, slot: 'trailing' as const }),
     [trailingColor]
   );
 
   const renderLeading = () => {
-    const accessoryStyle = getLeftStyles(isDescriptionMultiline, description);
+    const accessoryStyle = getAccessoryStyles(
+      isDescriptionMultiline,
+      description
+    );
 
     if (leading) {
       return (
@@ -292,7 +294,10 @@ const ListItem = ({
   };
 
   const renderTrailing = () => {
-    const accessoryStyle = getRightStyles(isDescriptionMultiline, description);
+    const accessoryStyle = getAccessoryStyles(
+      isDescriptionMultiline,
+      description
+    );
 
     if (trailing) {
       return (
@@ -307,25 +312,42 @@ const ListItem = ({
       : null;
   };
 
+  // A caller's own `role` or `accessibilityRole` wins, and the selected state
+  // follows it. React Native gives `role` precedence over `accessibilityRole`,
+  // so a default `role` would hide the caller's `accessibilityRole`.
+  const role =
+    rest.role ?? (onPress && !rest.accessibilityRole ? 'button' : undefined);
+
   return (
     <ListRowContext.Provider value={rowContext}>
       <TouchableRipple
+        // Before `rest`, so a caller's own value wins
+        focusRing="inward"
+        role={role}
+        {...getSelectedStateProps({
+          selected,
+          role: role ?? rest.accessibilityRole,
+        })}
+        aria-disabled={disabled}
         {...rest}
         ref={ref}
         style={[
-          styles.container,
-          description ? styles.containerTwoLine : styles.containerOneLine,
-          isDescriptionMultiline && styles.containerThreeLine,
+          getRowContainerStyles(!!description, isDescriptionMultiline),
           shouldIndent && styles.indent,
           { backgroundColor },
           style,
         ]}
         onPress={onPress}
-        aria-selected={selected}
+        disabled={disabled}
         theme={theme}
         testID={testID}
       >
-        <View style={[styles.row, containerStyle]}>
+        {selected && disabled ? (
+          <ListSelectedDisabledLayer theme={theme} />
+        ) : null}
+        <View
+          style={[styles.row, getRowContentStyle(disabled), containerStyle]}
+        >
           {renderLeading()}
           <View
             ref={contentRef}
@@ -347,20 +369,6 @@ const ListItem = ({
 ListItem.displayName = 'List.Item';
 
 const styles = StyleSheet.create({
-  container: {
-    paddingVertical: ListTokens.verticalPadding,
-    paddingRight: ListTokens.trailingSpace,
-    justifyContent: 'center',
-  },
-  containerOneLine: {
-    minHeight: ListTokens.oneLineContainerHeight,
-  },
-  containerTwoLine: {
-    minHeight: ListTokens.twoLineContainerHeight,
-  },
-  containerThreeLine: {
-    paddingVertical: ListTokens.threeLineVerticalPadding,
-  },
   indent: {
     paddingLeft: 40,
   },

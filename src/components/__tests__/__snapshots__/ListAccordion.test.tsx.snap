@@ -46,15 +46,17 @@ exports[`renders expanded accordion 1`] = `
             "overflow": "hidden",
           },
           [
-            {
-              "justifyContent": "center",
-              "paddingRight": 16,
-              "paddingVertical": 8,
-            },
-            {
-              "minHeight": 56,
-            },
-            false,
+            [
+              {
+                "justifyContent": "center",
+                "paddingRight": 16,
+                "paddingVertical": 8,
+              },
+              {
+                "minHeight": 56,
+              },
+              false,
+            ],
             undefined,
           ],
         ]
@@ -67,6 +69,7 @@ exports[`renders expanded accordion 1`] = `
             {
               "flexDirection": "row",
             },
+            null,
             undefined,
           ]
         }
@@ -176,76 +179,55 @@ exports[`renders expanded accordion 1`] = `
   </View>
   <View
     collapsable={false}
-    entering={[Function]}
-    exiting={[Function]}
     style={
       [
+        false,
         {
-          "overflow": "hidden",
+          "height": "auto",
+          "opacity": 1,
         },
       ]
     }
   >
     <View
-      accessibilityState={
-        {
-          "busy": undefined,
-          "checked": undefined,
-          "disabled": true,
-          "expanded": undefined,
-          "selected": undefined,
-        }
-      }
-      accessibilityValue={
-        {
-          "max": undefined,
-          "min": undefined,
-          "now": undefined,
-          "text": undefined,
-        }
-      }
-      accessible={true}
       collapsable={false}
-      focusable={true}
-      onBlur={[Function]}
-      onClick={[Function]}
-      onFocus={[Function]}
-      onResponderGrant={[Function]}
-      onResponderMove={[Function]}
-      onResponderRelease={[Function]}
-      onResponderTerminate={[Function]}
-      onResponderTerminationRequest={[Function]}
-      onStartShouldSetResponder={[Function]}
+      onLayout={[Function]}
       style={
         [
-          false,
-          [
-            {
-              "justifyContent": "center",
-              "paddingRight": 16,
-              "paddingVertical": 8,
-            },
-            {
-              "minHeight": 56,
-            },
-            false,
-            false,
-            {
-              "backgroundColor": undefined,
-            },
-            undefined,
-          ],
+          {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "position": "relative",
+          },
         ]
       }
     >
       <View
+        accessible={true}
         style={
           [
-            {
-              "flexDirection": "row",
-              "width": "100%",
-            },
-            undefined,
+            false,
+            [
+              [
+                {
+                  "justifyContent": "center",
+                  "paddingRight": 16,
+                  "paddingVertical": 8,
+                },
+                {
+                  "minHeight": 56,
+                },
+                false,
+              ],
+              false,
+              {
+                "backgroundColor": undefined,
+              },
+              undefined,
+            ],
           ]
         }
       >
@@ -253,49 +235,62 @@ exports[`renders expanded accordion 1`] = `
           style={
             [
               {
-                "paddingLeft": 16,
+                "flexDirection": "row",
+                "width": "100%",
               },
-              {
-                "flexGrow": 1,
-                "flexShrink": 1,
-                "justifyContent": "center",
-              },
+              null,
               undefined,
             ]
           }
         >
-          <Text
-            numberOfLines={1}
-            selectable={false}
+          <View
             style={
               [
                 {
-                  "textAlign": "left",
+                  "paddingLeft": 16,
                 },
                 {
-                  "color": "rgba(29, 27, 32, 1)",
-                  "writingDirection": "ltr",
+                  "flexGrow": 1,
+                  "flexShrink": 1,
+                  "justifyContent": "center",
                 },
-                [
-                  {
-                    "fontFamily": "System",
-                    "fontSize": 16,
-                    "fontWeight": "400",
-                    "letterSpacing": 0.5,
-                    "lineHeight": 24,
-                  },
-                  [
-                    {
-                      "color": "rgba(29, 27, 32, 1)",
-                    },
-                    undefined,
-                  ],
-                ],
+                undefined,
               ]
             }
           >
-            List item 1
-          </Text>
+            <Text
+              numberOfLines={1}
+              selectable={false}
+              style={
+                [
+                  {
+                    "textAlign": "left",
+                  },
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                    "writingDirection": "ltr",
+                  },
+                  [
+                    {
+                      "fontFamily": "System",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "letterSpacing": 0.5,
+                      "lineHeight": 24,
+                    },
+                    [
+                      {
+                        "color": "rgba(29, 27, 32, 1)",
+                      },
+                      undefined,
+                    ],
+                  ],
+                ]
+              }
+            >
+              List item 1
+            </Text>
+          </View>
         </View>
       </View>
     </View>
@@ -349,15 +344,17 @@ exports[`renders list accordion with children 1`] = `
             "overflow": "hidden",
           },
           [
-            {
-              "justifyContent": "center",
-              "paddingRight": 16,
-              "paddingVertical": 8,
-            },
-            {
-              "minHeight": 56,
-            },
-            false,
+            [
+              {
+                "justifyContent": "center",
+                "paddingRight": 16,
+                "paddingVertical": 8,
+              },
+              {
+                "minHeight": 56,
+              },
+              false,
+            ],
             undefined,
           ],
         ]
@@ -370,6 +367,7 @@ exports[`renders list accordion with children 1`] = `
             {
               "flexDirection": "row",
             },
+            null,
             undefined,
           ]
         }
@@ -573,15 +571,17 @@ exports[`renders list accordion with custom title and description styles 1`] = `
             "overflow": "hidden",
           },
           [
-            {
-              "justifyContent": "center",
-              "paddingRight": 16,
-              "paddingVertical": 8,
-            },
-            {
-              "minHeight": 72,
-            },
-            false,
+            [
+              {
+                "justifyContent": "center",
+                "paddingRight": 16,
+                "paddingVertical": 8,
+              },
+              {
+                "minHeight": 72,
+              },
+              false,
+            ],
             undefined,
           ],
         ]
@@ -594,6 +594,7 @@ exports[`renders list accordion with custom title and description styles 1`] = `
             {
               "flexDirection": "row",
             },
+            null,
             undefined,
           ]
         }
@@ -787,15 +788,17 @@ exports[`renders list accordion with left items 1`] = `
             "overflow": "hidden",
           },
           [
-            {
-              "justifyContent": "center",
-              "paddingRight": 16,
-              "paddingVertical": 8,
-            },
-            {
-              "minHeight": 56,
-            },
-            false,
+            [
+              {
+                "justifyContent": "center",
+                "paddingRight": 16,
+                "paddingVertical": 8,
+              },
+              {
+                "minHeight": 56,
+              },
+              false,
+            ],
             undefined,
           ],
         ]
@@ -808,6 +811,7 @@ exports[`renders list accordion with left items 1`] = `
             {
               "flexDirection": "row",
             },
+            null,
             undefined,
           ]
         }
@@ -1011,15 +1015,17 @@ exports[`renders multiline list accordion 1`] = `
             "overflow": "hidden",
           },
           [
-            {
-              "justifyContent": "center",
-              "paddingRight": 16,
-              "paddingVertical": 8,
-            },
-            {
-              "minHeight": 72,
-            },
-            false,
+            [
+              {
+                "justifyContent": "center",
+                "paddingRight": 16,
+                "paddingVertical": 8,
+              },
+              {
+                "minHeight": 72,
+              },
+              false,
+            ],
             undefined,
           ],
         ]
@@ -1032,6 +1038,7 @@ exports[`renders multiline list accordion 1`] = `
             {
               "flexDirection": "row",
             },
+            null,
             undefined,
           ]
         }

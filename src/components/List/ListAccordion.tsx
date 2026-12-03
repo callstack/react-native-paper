@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import type {
   ColorValue,
   GestureResponderEvent,
+  LayoutChangeEvent,
   PressableAndroidRippleConfig,
   StyleProp,
   TextStyle,
@@ -16,26 +17,36 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
+  type CSSStyle,
 } from 'react-native-reanimated';
-import type {
-  EntryAnimationsValues,
-  ExitAnimationsValues,
-} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { ListAccordionContext } from './ListAccordionContext';
 import { ListAccordionGroupContext } from './ListAccordionGroup';
+import ListSelectedDisabledLayer from './ListSelectedDisabledLayer';
 import { ListTokens } from './tokens';
-import { useMultilineDescription } from './useMultilineDescription';
 import type { Style } from './utils';
-import { ListRowContext, getAccordionColors, getLeftStyles } from './utils';
+import {
+  ListRowContext,
+  getAccessoryStyles,
+  getListColors,
+  getRowContainerStyles,
+  getRowContentStyle,
+  getSelectedContainerColor,
+  getSelectedStateProps,
+  useListRow,
+} from './utils';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
+import { getTransition } from '../../theme/tokens/sys/motion';
 import type { ThemeProp } from '../../theme/types';
 import MaterialCommunityIcon from '../MaterialCommunityIcon';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
+
+type ContentPhase = 'collapsed' | 'expanding' | 'expanded' | 'collapsing';
 
 export type Props = {
   /**
@@ -64,6 +75,11 @@ export type Props = {
    * Whether to highlight the accordion as selected.
    */
   selected?: boolean;
+  /**
+   * Whether the accordion is disabled. A disabled accordion does not expand or
+   * collapse on press, and its header content is shown at 38% opacity.
+   */
+  disabled?: boolean;
   /**
    * Function to execute on press.
    */
@@ -209,6 +225,7 @@ const ListAccordion = ({
   delayLongPress,
   expanded: expandedProp,
   selected,
+  disabled,
   'aria-label': ariaLabel,
   pointerEvents = 'none',
   titleMaxFontSizeMultiplier,
@@ -220,11 +237,8 @@ const ListAccordion = ({
   const [expanded, setExpanded] = React.useState<boolean>(
     expandedProp || false
   );
-  const {
-    isMultiline: isDescriptionMultiline,
-    contentRef,
-    descriptionProps,
-  } = useMultilineDescription(Boolean(description));
+  const { isDescriptionMultiline, contentRef, descriptionProps, rowContext } =
+    useListRow(!!description);
 
   const handlePressAction = (e: GestureResponderEvent) => {
     onPress?.(e);
@@ -266,64 +280,92 @@ const ListAccordion = ({
     ]
   );
 
-  const chevronProgress = useSharedValue(isExpanded ? 1 : 0);
+  const chevronStyle: CSSStyle<ViewStyle> = {
+    transform: [{ rotate: isExpanded ? '180deg' : '0deg' }],
+    ...getTransition<ViewStyle>(
+      theme,
+      ['transform'],
+      'medium2',
+      'emphasized',
+      reduceMotion
+    ),
+  };
+
+  const [contentPhase, setContentPhase] = React.useState<ContentPhase>(
+    isExpanded ? 'expanded' : 'collapsed'
+  );
+  // A shared value, so a nested accordion that animates does not re-render
+  // this one on every frame
+  const contentHeight = useSharedValue(0);
+
+  if (
+    isExpanded &&
+    (contentPhase === 'collapsed' || contentPhase === 'collapsing')
+  ) {
+    setContentPhase('expanding');
+  } else if (
+    !isExpanded &&
+    (contentPhase === 'expanded' || contentPhase === 'expanding')
+  ) {
+    setContentPhase('collapsing');
+  }
+
+  const contentProgress = useSharedValue(isExpanded ? 1 : 0);
 
   React.useEffect(() => {
-    chevronProgress.value = withTiming(isExpanded ? 1 : 0, timingConfig);
-  }, [isExpanded, chevronProgress, timingConfig]);
+    const finishTransition = (finished: boolean) => {
+      if (!finished) {
+        return;
+      }
 
-  const chevronStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${chevronProgress.value * 180}deg` }],
+      setContentPhase((phase) => {
+        if (isExpanded && phase === 'expanding') {
+          return 'expanded';
+        }
+
+        if (!isExpanded && phase === 'collapsing') {
+          return 'collapsed';
+        }
+
+        return phase;
+      });
+    };
+
+    contentProgress.value = withTiming(
+      isExpanded ? 1 : 0,
+      timingConfig,
+      (finished) => scheduleOnRN(finishTransition, finished ?? false)
+    );
+  }, [isExpanded, contentProgress, timingConfig]);
+
+  const contentTransitionStyle = useAnimatedStyle(() => ({
+    height:
+      contentPhase === 'expanded'
+        ? 'auto'
+        : contentProgress.value * contentHeight.value,
+    opacity: contentProgress.value,
   }));
 
-  const expandAnimation = React.useCallback(
-    (values: EntryAnimationsValues) => {
-      'worklet';
-      return {
-        initialValues: { height: 0, opacity: 0 },
-        animations: {
-          height: withTiming(values.targetHeight, timingConfig),
-          opacity: withTiming(1, timingConfig),
-        },
-      };
-    },
-    [timingConfig]
-  );
+  // While it animates, the content is measured out of the layout flow, where
+  // its height isn't limited to the wrapper's. It leaves the flow in the same
+  // frame as the wrapper's height changes from `auto` to a number: switched
+  // in a regular style, it would leave a frame earlier, and the wrapper would
+  // shrink to nothing for that frame when a collapse starts.
+  const contentMeasureStyle = useAnimatedStyle(() => ({
+    position: contentPhase === 'expanded' ? 'relative' : 'absolute',
+  }));
 
-  const collapseAnimation = React.useCallback(
-    (values: ExitAnimationsValues) => {
-      'worklet';
-      return {
-        initialValues: { height: values.currentHeight, opacity: 1 },
-        animations: {
-          height: withTiming(0, timingConfig),
-          opacity: withTiming(0, timingConfig),
-        },
-      };
-    },
-    [timingConfig]
-  );
+  const onContentLayout = (event: LayoutChangeEvent) => {
+    contentHeight.value = event.nativeEvent.layout.height;
+  };
 
-  const {
-    descriptionColor,
-    titleTextColor,
-    leadingIconColor,
-    trailingIconColor,
-  } = getAccordionColors({ theme, selected });
+  const { titleColor, descriptionColor, leadingIconColor, expandIconColor } =
+    getListColors({ theme, selected, disabled });
 
   const handlePress =
     groupContext && id !== undefined
       ? () => groupContext.onAccordionPress(id)
       : handlePressAction;
-
-  const rowContext = React.useMemo(
-    () => ({
-      verticalPadding: isDescriptionMultiline
-        ? ListTokens.threeLineVerticalPadding
-        : ListTokens.verticalPadding,
-    }),
-    [isDescriptionMultiline]
-  );
 
   const hasLeft = left != null;
   const accordionContext = React.useMemo(() => ({ hasLeft }), [hasLeft]);
@@ -332,25 +374,31 @@ const ListAccordion = ({
     <View>
       <View
         style={{
-          backgroundColor: selected
-            ? theme.colors[ListTokens.selectedContainerColor]
-            : theme.colors[ListTokens.containerColor],
+          backgroundColor:
+            getSelectedContainerColor({ theme, selected, disabled }) ??
+            theme.colors[ListTokens.containerColor],
         }}
       >
+        {selected && disabled ? (
+          <ListSelectedDisabledLayer theme={theme} />
+        ) : null}
         <ListRowContext.Provider value={rowContext}>
           <TouchableRipple
             style={[
-              styles.container,
-              description ? styles.containerTwoLine : styles.containerOneLine,
-              isDescriptionMultiline && styles.containerThreeLine,
+              getRowContainerStyles(!!description, isDescriptionMultiline),
               style,
             ]}
+            // A full-width row, like List.Item: an outward ring would run into
+            // the rows around it.
+            focusRing="inward"
             onPress={handlePress}
+            disabled={disabled}
             onLongPress={onLongPress}
             delayLongPress={delayLongPress}
             role="button"
             aria-expanded={isExpanded}
-            aria-selected={selected}
+            {...getSelectedStateProps({ selected, role: 'button' })}
+            aria-disabled={disabled}
             aria-label={ariaLabel}
             testID={testID}
             theme={theme}
@@ -359,13 +407,16 @@ const ListAccordion = ({
             hitSlop={hitSlop}
           >
             <View
-              style={[styles.row, containerStyle]}
+              style={[styles.row, getRowContentStyle(disabled), containerStyle]}
               pointerEvents={pointerEvents}
             >
               {left
                 ? left({
                     color: leadingIconColor,
-                    style: getLeftStyles(isDescriptionMultiline, description),
+                    style: getAccessoryStyles(
+                      isDescriptionMultiline,
+                      description
+                    ),
                   })
                 : null}
               <View
@@ -379,7 +430,7 @@ const ListAccordion = ({
                   numberOfLines={titleNumberOfLines}
                   style={[
                     {
-                      color: titleTextColor,
+                      color: titleColor,
                     },
                     titleStyle,
                   ]}
@@ -415,7 +466,7 @@ const ListAccordion = ({
                   <Animated.View style={chevronStyle}>
                     <MaterialCommunityIcon
                       name="chevron-down"
-                      color={trailingIconColor}
+                      color={expandIconColor}
                       size={24}
                       direction={direction}
                     />
@@ -427,15 +478,23 @@ const ListAccordion = ({
         </ListRowContext.Provider>
       </View>
 
-      {isExpanded ? (
+      {contentPhase !== 'collapsed' ? (
         <Animated.View
-          entering={expandAnimation}
-          exiting={collapseAnimation}
-          style={styles.expandedContent}
+          style={[
+            // Clip only while animating, so shadows and badges in the
+            // expanded content are not cut off
+            contentPhase !== 'expanded' && styles.transitioningClip,
+            contentTransitionStyle,
+          ]}
         >
-          <ListAccordionContext.Provider value={accordionContext}>
-            {children}
-          </ListAccordionContext.Provider>
+          <Animated.View
+            onLayout={onContentLayout}
+            style={[styles.measuredContent, contentMeasureStyle]}
+          >
+            <ListAccordionContext.Provider value={accordionContext}>
+              {children}
+            </ListAccordionContext.Provider>
+          </Animated.View>
         </Animated.View>
       ) : null}
     </View>
@@ -445,20 +504,6 @@ const ListAccordion = ({
 ListAccordion.displayName = 'List.Accordion';
 
 const styles = StyleSheet.create({
-  container: {
-    paddingVertical: ListTokens.verticalPadding,
-    paddingRight: ListTokens.trailingSpace,
-    justifyContent: 'center',
-  },
-  containerOneLine: {
-    minHeight: ListTokens.oneLineContainerHeight,
-  },
-  containerTwoLine: {
-    minHeight: ListTokens.twoLineContainerHeight,
-  },
-  containerThreeLine: {
-    paddingVertical: ListTokens.threeLineVerticalPadding,
-  },
   row: {
     flexDirection: 'row',
   },
@@ -469,8 +514,14 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingLeft: ListTokens.leadingSpace,
   },
-  expandedContent: {
+  transitioningClip: {
     overflow: 'hidden',
+  },
+  // Offsets for when `contentMeasureStyle` positions the content absolutely
+  measuredContent: {
+    top: 0,
+    left: 0,
+    right: 0,
   },
   content: {
     flex: 1,

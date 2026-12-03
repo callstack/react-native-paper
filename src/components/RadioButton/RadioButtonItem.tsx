@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { StyleSheet, View } from 'react-native';
 import type {
   GestureResponderEvent,
@@ -8,14 +9,13 @@ import type {
 } from 'react-native';
 
 import RadioButton from './RadioButton';
-import RadioButtonAndroid from './RadioButtonAndroid';
 import { RadioButtonContext } from './RadioButtonGroup';
-import type { RadioButtonContextType } from './RadioButtonGroup';
-import RadioButtonIOS from './RadioButtonIOS';
 import { handlePress, isChecked } from './utils';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp, TypescaleKey } from '../../theme/types';
 import { getStateLayer } from '../../theme/utils/state';
+import { useFocusRing } from '../../utils/useFocusRing';
+import { useSpaceKeyPress } from '../../utils/useSpaceKeyPress';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
@@ -39,7 +39,9 @@ export type Props = {
    */
   background?: PressableAndroidRippleConfig;
   /**
-   * Function to execute on press.
+   * Function to execute on press. Without it, and outside a
+   * `RadioButton.Group`, the row is read only: it can't be pressed, and a press
+   * goes to its parent.
    */
   onPress?: (e: GestureResponderEvent) => void;
   /**
@@ -62,6 +64,11 @@ export type Props = {
    * Status of radio button.
    */
   status?: 'checked' | 'unchecked';
+  /**
+   * Whether the radio button is in an error state. When true, the control
+   * uses `theme.colors.error`.
+   */
+  error?: boolean;
   /**
    * Additional styles for container View.
    */
@@ -99,11 +106,6 @@ export type Props = {
    * testID to be used on tests.
    */
   testID?: string;
-  /**
-   * Whether `<RadioButton.Android />` or `<RadioButton.IOS />` should be used.
-   * Left undefined `<RadioButton />` will be used.
-   */
-  mode?: 'android' | 'ios';
   /**
    * Radio button control position.
    */
@@ -147,17 +149,18 @@ const RadioButtonItem = ({
   color,
   uncheckedColor,
   status,
+  error,
   theme: themeOverrides,
   background,
   'aria-label': ariaLabel = label,
   testID,
-  mode,
   position = 'trailing',
   labelVariant = 'bodyLarge',
-  labelMaxFontSizeMultiplier,
+  labelMaxFontSizeMultiplier = 1.5,
   hitSlop,
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
+  const context = React.useContext(RadioButtonContext);
   const radioButtonProps = {
     value,
     disabled,
@@ -165,17 +168,20 @@ const RadioButtonItem = ({
     color,
     theme,
     uncheckedColor,
+    error,
   };
   const isLeading = position === 'leading';
-  let radioButton: any;
-
-  if (mode === 'android') {
-    radioButton = <RadioButtonAndroid {...radioButtonProps} />;
-  } else if (mode === 'ios') {
-    radioButton = <RadioButtonIOS {...radioButtonProps} />;
-  } else {
-    radioButton = <RadioButton {...radioButtonProps} />;
-  }
+  // The outer TouchableRipple is the interactable element + a11y radio; the
+  // inner control is purely visual, so exclude it from the a11y tree to
+  // avoid duplicate `checked` states.
+  const radioButton = (
+    <RadioButton
+      {...radioButtonProps}
+      accessible={false}
+      focusable={false}
+      tabIndex={-1}
+    />
+  );
 
   const textAlign = isLeading ? 'right' : 'left';
 
@@ -184,51 +190,88 @@ const RadioButtonItem = ({
     textAlign,
   };
 
-  return (
-    <RadioButtonContext.Consumer>
-      {(context: RadioButtonContextType | null) => {
-        const checked =
-          isChecked({
-            contextValue: context?.value,
-            status,
+  const checked =
+    isChecked({
+      contextValue: context?.value,
+      status,
+      value,
+    }) === 'checked';
+
+  // Rows stack edge to edge, so the ring is inward. It goes on a childless
+  // overlay painted last (`'descendant'`): drawn on the row itself, it would
+  // sit under the content view, and a background set through `style` would
+  // hide it. Off whenever the row can't be pressed, as on TouchableRipple.
+  const { target: focusTarget, ring: focusRing } = useFocusRing(
+    disabled || !(onPress || context?.onValueChange || onLongPress),
+    theme.colors.secondary,
+    'inward',
+    'descendant'
+  );
+
+  const handleRowPress =
+    onPress || context?.onValueChange
+      ? (event: GestureResponderEvent) =>
+          handlePress({
+            onPress,
+            onValueChange: context?.onValueChange,
             value,
-          }) === 'checked';
-        return (
-          <TouchableRipple
-            onPress={(event) =>
-              handlePress({
-                onPress: onPress,
-                onValueChange: context?.onValueChange,
-                value,
-                event,
-              })
-            }
-            onLongPress={onLongPress}
-            aria-label={ariaLabel}
-            role="radio"
-            aria-checked={checked}
-            aria-disabled={disabled}
-            testID={testID}
-            disabled={disabled}
-            background={background}
-            theme={theme}
-            hitSlop={hitSlop}
-          >
-            <View style={[styles.container, style]} pointerEvents="none">
-              {isLeading && radioButton}
-              <Text
-                variant={labelVariant}
-                style={[styles.label, computedStyle, labelStyle]}
-                maxFontSizeMultiplier={labelMaxFontSizeMultiplier}
-              >
-                {label}
-              </Text>
-              {!isLeading && radioButton}
-            </View>
-          </TouchableRipple>
-        );
+            event,
+          })
+      : undefined;
+
+  // The row is the focusable radio, so it takes the Space key itself.
+  const { keyHandlers: spaceKeyHandlers, onBlur: handleSpaceKeyBlur } =
+    useSpaceKeyPress({ onPress: disabled ? undefined : handleRowPress });
+
+  return (
+    <TouchableRipple
+      focusRing="none"
+      onFocus={focusTarget.onFocus}
+      onBlur={(e) => {
+        handleSpaceKeyBlur(e);
+        focusTarget.onBlur?.();
       }}
-    </RadioButtonContext.Consumer>
+      {...spaceKeyHandlers}
+      {...focusTarget.dataSetProps}
+      style={focusTarget.style}
+      // A row with nothing to call (no `onPress` and no `RadioButton.Group`)
+      // is read only and gets no handler, so it never takes a press meant for
+      // its parent. A live row is turned off with `disabled`, which keeps the
+      // same element instead of remounting it.
+      onPress={handleRowPress}
+      onLongPress={onLongPress}
+      aria-label={ariaLabel}
+      role="radio"
+      aria-checked={checked}
+      aria-disabled={disabled}
+      testID={testID}
+      disabled={disabled}
+      background={background}
+      theme={theme}
+      hitSlop={hitSlop}
+    >
+      <View
+        style={[styles.container, style]}
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+      >
+        {isLeading && radioButton}
+        <Text
+          variant={labelVariant}
+          testID={testID ? `${testID}-text` : undefined}
+          style={[styles.label, computedStyle, labelStyle]}
+          maxFontSizeMultiplier={labelMaxFontSizeMultiplier}
+        >
+          {label}
+        </Text>
+        {!isLeading && radioButton}
+      </View>
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, ...focusRing.style]}
+        {...focusRing.dataSetProps}
+      />
+    </TouchableRipple>
   );
 };
 

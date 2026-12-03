@@ -80,13 +80,14 @@ Once we have finished implementing the components, we can run the app and check 
 To navigate from `HomeScreen` to `DetailsScreen` we can use the navigation object provided by `Stack.Screen` component. Every component rendered by `Stack.Screen` has an access to the navigation object via props. Let's modify our `HomeScreen` component:
 
 ```js
+import { StyleSheet, Text, View } from 'react-native';
 import { Button } from 'react-native-paper';
 
 function HomeScreen({ navigation }) {
   return (
     <View style={style.container}>
       <Text>Home Screen</Text>
-      <Button mode="contained" onPress={() => navigation.navigate('Details')}>
+      <Button mode="filled" onPress={() => navigation.navigate('Details')}>
         Go to details
       </Button>
     </View>
@@ -282,5 +283,3 @@ Final result:
 <img src="/react-native-paper/screenshots/react-navigation-appBar4.gif" width="300" />
 
 That's all we need! We have app bar that contains everything we need to navigate through screens and access an additional menu on the main screen. As you can see, with Material design `Appbar` provided by `react-native-paper` used together with `react-navigation` we can easily create an app that looks and works great.
-
-Grab the Expo [snack](https://snack.expo.dev/@react-native-paper/integrate-appbar-with-react-navigation) if you want to check the whole code!

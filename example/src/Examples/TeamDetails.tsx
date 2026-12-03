@@ -1,6 +1,5 @@
 import * as React from 'react';
 import {
-  Easing,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -11,7 +10,7 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import {
   Appbar,
-  BottomNavigation,
+  NavigationBar,
   Card,
   Button,
   Text,
@@ -96,7 +95,7 @@ const News = () => {
               <Button mode="outlined" onPress={() => {}}>
                 Share
               </Button>
-              <Button mode="contained" onPress={() => {}}>
+              <Button mode="filled" onPress={() => {}}>
                 Read more
               </Button>
             </Card.Actions>
@@ -117,7 +116,7 @@ const News = () => {
               <Button mode="outlined" onPress={() => {}}>
                 Share
               </Button>
-              <Button mode="contained" onPress={() => {}}>
+              <Button mode="filled" onPress={() => {}}>
                 Read more
               </Button>
             </Card.Actions>
@@ -219,20 +218,21 @@ const ThemeBasedOnSourceColor = () => {
           <Appbar.BackAction onPress={() => navigation.goBack()} />
           <Appbar.Content title={headerTitle} />
         </Appbar.Header>
-        <BottomNavigation
+        <View style={styles.scene}>
+          {routes[index].key === 'news' && <News />}
+          {routes[index].key === 'results' && <Results />}
+          {routes[index].key === 'roster' && <Roster />}
+        </View>
+        <NavigationBar
           safeAreaInsets={{ bottom: insets.bottom }}
           navigationState={{ index, routes }}
-          onIndexChange={setIndex}
+          onTabPress={({ route }) => {
+            const nextIndex = routes.findIndex(
+              (tabRoute) => tabRoute.key === route.key
+            );
+            if (nextIndex !== -1 && nextIndex !== index) setIndex(nextIndex);
+          }}
           labelMaxFontSizeMultiplier={2}
-          renderScene={BottomNavigation.SceneMap({
-            news: News,
-            results: Results,
-            roster: Roster,
-          })}
-          sceneAnimationEnabled
-          sceneAnimationType={'opacity'}
-          sceneAnimationEasing={Easing.ease}
-          getLazy={({ route }) => route.key !== 'album'}
         />
       </View>
     </PaperProvider>
@@ -245,6 +245,9 @@ export default ThemeBasedOnSourceColor;
 
 const styles = StyleSheet.create({
   screen: {
+    flex: 1,
+  },
+  scene: {
     flex: 1,
   },
   winner: {

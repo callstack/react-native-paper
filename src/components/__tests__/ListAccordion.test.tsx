@@ -1,14 +1,18 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { fireEvent, render, screen } from '../../test-utils';
+import { act, fireEvent, render, screen, userEvent } from '../../test-utils';
 import { red500 } from '../../theme/colors';
 import { LightTheme } from '../../theme/schemes';
 import ListAccordion from '../List/ListAccordion';
 import ListAccordionGroup from '../List/ListAccordionGroup';
 import ListIcon from '../List/ListIcon';
 import ListItem from '../List/ListItem';
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 const styles = StyleSheet.create({
   coloring: {
@@ -121,6 +125,73 @@ it('does not indent expanded accordion children when the accordion has no left i
   });
 });
 
+it.each([
+  ['the leading slot', { leading: <ListIcon icon="star" /> }],
+  ['the trailing slot', { trailing: <ListIcon icon="star" /> }],
+])(
+  'does not indent expanded accordion children that use %s',
+  async (_label, slots) => {
+    await render(
+      <ListAccordion
+        left={(props) => <ListIcon {...props} icon="folder" />}
+        title="Accordion with indented children"
+        expanded
+      >
+        <ListItem title="Child item" testID="accordion-child" {...slots} />
+      </ListAccordion>
+    );
+
+    expect(screen.getByTestId('accordion-child')).not.toHaveStyle({
+      paddingLeft: 40,
+    });
+  }
+);
+
+it('keeps the content on screen until the collapse animation ends', async () => {
+  await render(
+    <ListAccordion title="Accordion item 1">
+      <ListItem title="List item 1" />
+    </ListAccordion>
+  );
+
+  expect(screen.queryByText('List item 1')).not.toBeOnTheScreen();
+
+  await userEvent.press(screen.getByText('Accordion item 1'));
+
+  expect(screen.getByText('List item 1')).toBeOnTheScreen();
+
+  await userEvent.press(screen.getByText('Accordion item 1'));
+
+  expect(screen.getByText('List item 1')).toBeOnTheScreen();
+
+  await act(() => {
+    jest.runAllTimers();
+  });
+
+  expect(screen.queryByText('List item 1')).not.toBeOnTheScreen();
+});
+
+it('clips the content only while it animates', async () => {
+  await render(
+    <ListAccordion title="Accordion item 1">
+      <ListItem title="List item 1" testID="accordion-child" />
+    </ListAccordion>
+  );
+
+  await userEvent.press(screen.getByText('Accordion item 1'));
+
+  // The child sits in a measuring view inside the animated wrapper
+  const getWrapper = () => screen.getByTestId('accordion-child').parent?.parent;
+
+  expect(getWrapper()).toHaveStyle({ overflow: 'hidden' });
+
+  await act(() => {
+    jest.runAllTimers();
+  });
+
+  expect(getWrapper()).not.toHaveStyle({ overflow: 'hidden' });
+});
+
 describe('ListAccordion', () => {
   it('should not throw an error when id={0}', async () => {
     const ListAccordionTest = () => (
@@ -132,6 +203,22 @@ describe('ListAccordion', () => {
     );
 
     await expect(render(<ListAccordionTest />)).resolves.toBeDefined();
+  });
+
+  it('expands the accordion with id={0} when it is the controlled expandedId', async () => {
+    await render(
+      <ListAccordionGroup expandedId={0} onAccordionPress={() => {}}>
+        <ListAccordion title="First accordion" id={0}>
+          <ListItem title="First accordion item" />
+        </ListAccordion>
+        <ListAccordion title="Second accordion" id={1}>
+          <ListItem title="Second accordion item" />
+        </ListAccordion>
+      </ListAccordionGroup>
+    );
+
+    expect(screen.getByText('First accordion item')).toBeOnTheScreen();
+    expect(screen.queryByText('Second accordion item')).not.toBeOnTheScreen();
   });
 
   it('should throw an error when id={""}', async () => {
@@ -237,7 +324,7 @@ describe('ListAccordion', () => {
     });
   });
 
-  it('renders a selected accordion on the primary container', async () => {
+  it('renders a selected accordion on the secondary container', async () => {
     await render(
       <ListAccordion title="Accordion item 1" description="Supporting" selected>
         <ListItem title="List item 1" />
@@ -245,10 +332,105 @@ describe('ListAccordion', () => {
     );
 
     expect(screen.getByText('Accordion item 1')).toHaveStyle({
-      color: LightTheme.colors.onPrimaryContainer,
+      color: LightTheme.colors.onSecondaryContainer,
     });
     expect(screen.getByText('Supporting')).toHaveStyle({
-      color: LightTheme.colors.onPrimaryContainer,
+      color: LightTheme.colors.onSecondaryContainer,
     });
+  });
+
+  // The name is a regex because the icon mock renders the glyph name as text
+  it('announces the expanded state to screen readers', async () => {
+    await render(
+      <ListAccordion title="Accordion item 1">
+        <ListItem title="List item 1" />
+      </ListAccordion>
+    );
+
+    const header = screen.getByRole('button', { name: /^Accordion item 1/ });
+
+    expect(header).toBeCollapsed();
+
+    await userEvent.press(header);
+
+    expect(
+      screen.getByRole('button', { name: /^Accordion item 1/ })
+    ).toBeExpanded();
+  });
+
+  it('announces a selected accordion to screen readers', async () => {
+    await render(
+      <ListAccordion title="Accordion item 1" selected>
+        <ListItem title="List item 1" />
+      </ListAccordion>
+    );
+
+    expect(
+      screen.getByRole('button', { name: /^Accordion item 1/ })
+    ).toBeSelected();
+  });
+
+  it('announces a selected accordion with aria-pressed on web', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    await render(
+      <ListAccordion title="Accordion item 1" selected>
+        <ListItem title="List item 1" />
+      </ListAccordion>
+    );
+
+    const header = screen.getByRole('button', { name: /^Accordion item 1/ });
+
+    expect(header).toHaveProp('aria-pressed', true);
+    expect(header).not.toBeSelected();
+  });
+
+  it('renders a disabled accordion header in onSurface at 38% opacity', async () => {
+    await render(
+      <ListAccordion
+        title="Accordion item 1"
+        description="Supporting"
+        left={(props) => <ListIcon {...props} icon="folder" />}
+        selected
+        disabled
+      >
+        <ListItem title="List item 1" />
+      </ListAccordion>
+    );
+
+    for (const text of ['Accordion item 1', 'Supporting']) {
+      expect(screen.getByText(text)).toHaveStyle({
+        color: LightTheme.colors.onSurface,
+      });
+    }
+    for (const icon of ['folder', 'chevron-down']) {
+      expect(
+        screen.getByText(icon, { includeHiddenElements: true })
+      ).toHaveStyle({ color: LightTheme.colors.onSurface });
+    }
+    // The name also holds the glyph name the icon mock renders
+    expect(
+      screen.getByRole('button', { name: /Accordion item 1/ }).children[0]
+    ).toHaveStyle({ opacity: 0.38 });
+  });
+
+  it('does not expand a disabled accordion and announces it as disabled', async () => {
+    const onPress = jest.fn();
+    await render(
+      <ListAccordion title="Accordion item 1" onPress={onPress} disabled>
+        <ListItem title="List item 1" />
+      </ListAccordion>
+    );
+
+    const header = screen.getByRole('button', { name: /^Accordion item 1/ });
+
+    expect(header).toBeDisabled();
+
+    await userEvent.press(header);
+
+    expect(onPress).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: /^Accordion item 1/ })
+    ).toBeCollapsed();
+    expect(screen.queryByText('List item 1')).not.toBeOnTheScreen();
   });
 });

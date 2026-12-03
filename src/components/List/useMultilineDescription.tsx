@@ -3,7 +3,7 @@ import type { TextProps, View } from 'react-native';
 
 type MultilineDescription = {
   isMultiline: boolean;
-  contentRef: React.RefObject<View | null>;
+  contentRef: React.RefObject<React.ComponentRef<typeof View> | null>;
   descriptionProps: Pick<TextProps, 'onTextLayout'>;
 };
 
@@ -18,7 +18,7 @@ const LINE_TOLERANCE_PX = 1;
 export const useMultilineDescription = (
   hasDescription: boolean
 ): MultilineDescription => {
-  const contentRef = React.useRef<View>(null);
+  const contentRef = React.useRef<React.ComponentRef<typeof View>>(null);
   const [isMultiline, setIsMultiline] = React.useState(false);
 
   React.useLayoutEffect(() => {
