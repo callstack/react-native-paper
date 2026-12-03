@@ -25,7 +25,7 @@ export type Props = ViewProps & {
    */
   progress?: number;
   /**
-   * Color of the progress bar. The background color will be calculated based on this but you can change it by passing `backgroundColor` to `style` prop.
+   * Color of the progress bar. The track behind it stays `theme.colors.surfaceVariant`, whatever `color` is; pass `backgroundColor` in `style` to change it.
    */
   color?: string;
   /**
@@ -56,6 +56,8 @@ const INDETERMINATE_MAX_WIDTH = 0.6;
 
 /**
  * Progress bar is an indicator used to present progress of some activity in the app.
+ *
+ * Pass `aria-label` to name the indicator for assistive technology, e.g. `aria-label="Upload progress"`.
  *
  * ## Usage
  * ```js

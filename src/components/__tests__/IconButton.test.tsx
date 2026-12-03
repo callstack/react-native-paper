@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import {
+  Platform,
+  PlatformColor,
+  StyleSheet,
+  processColor,
+} from 'react-native';
 
 import {
   afterEach,
@@ -12,7 +17,13 @@ import {
 import color from 'color';
 
 import PaperProvider from '../../core/PaperProvider';
-import { fireEvent, render, screen, userEvent } from '../../test-utils';
+import {
+  fireEvent,
+  render,
+  screen,
+  transitionOf,
+  userEvent,
+} from '../../test-utils';
 import { pink500 } from '../../theme/colors';
 import { LightTheme } from '../../theme/schemes';
 import { tokens } from '../../theme/tokens';
@@ -24,6 +35,7 @@ import {
   getIconButtonColor,
   resolveShapeToken,
 } from '../IconButton/utils';
+import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
 import * as rippleUtils from '../TouchableRipple/utils';
 
 const stateOpacity = tokens.md.sys.state.opacity;
@@ -831,6 +843,40 @@ describe('state layer', () => {
       })
     );
   });
+
+  // React Native 0.85 and older throw for a ripple color that isn't a number
+  // once processed, as a `PlatformColor` from the dynamic themes isn't.
+  it('falls back to the default ripple for a PlatformColor ripple color on Android with React Native 0.85', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.replaceProperty(TouchableRipple, 'supported', true);
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(34);
+    const constants = Platform.constants;
+    jest.spyOn(Platform, 'constants', 'get').mockReturnValue({
+      ...constants,
+      reactNativeVersion: {
+        major: 0,
+        minor: 85,
+        patch: 0,
+        prerelease: undefined,
+      },
+    });
+
+    await render(
+      <IconButton
+        icon="camera"
+        testID="icon-button"
+        rippleColor={PlatformColor('@android:color/system_accent1_600')}
+        onPress={() => {}}
+      />
+    );
+
+    expect(screen.getByTestId('icon-button')).toHaveProp(
+      'nativeForegroundAndroid',
+      expect.objectContaining({
+        color: processColor(theme.colors.stateLayerPressed),
+      })
+    );
+  });
 });
 
 describe('shape morph', () => {
@@ -846,9 +892,7 @@ describe('shape morph', () => {
       throw new Error('Expected the touchable to be wrapped in the clip view.');
     }
 
-    // Reanimated's Jest setup keeps CSS transitions out of `style`.
-    // eslint-disable-next-line no-restricted-syntax
-    return StyleSheet.flatten(clip.props.jestInlineStyle).transitionDuration;
+    return transitionOf(clip).transitionDuration;
   };
 
   it('runs on the fast spatial spring', async () => {
@@ -867,6 +911,56 @@ describe('shape morph', () => {
     );
 
     expect(transitionDuration()).toBe(0);
+  });
+
+  it('morphs the touchable inside the outline in step with the outline', async () => {
+    const { pressedRadius, outlineWidth } = getDimensions({
+      theme,
+      size: 'extra-large',
+    });
+
+    await render(
+      <IconButton
+        icon="camera"
+        mode="outlined"
+        size="extra-large"
+        testID="icon-button"
+        onPress={() => {}}
+      />
+    );
+    const touchable = screen.getByTestId('icon-button');
+    const clip = touchable.parent;
+
+    if (!clip) {
+      throw new Error('Expected the touchable to be wrapped in the clip view.');
+    }
+
+    expect(transitionOf(touchable)).toEqual(transitionOf(clip));
+
+    await fireEvent(touchable, 'pressIn');
+
+    expect(transitionOf(touchable)).toEqual(transitionOf(clip));
+    expect(clip).toHaveStyle({ borderRadius: pressedRadius });
+    expect(touchable).toHaveStyle({
+      borderRadius: pressedRadius - outlineWidth,
+    });
+  });
+
+  it('snaps the touchable corner too under reduce motion', async () => {
+    await render(
+      <PaperProvider reduceMotion="on">
+        <IconButton
+          icon="camera"
+          mode="outlined"
+          testID="icon-button"
+          onPress={() => {}}
+        />
+      </PaperProvider>
+    );
+
+    expect(
+      transitionOf(screen.getByTestId('icon-button')).transitionDuration
+    ).toBe(0);
   });
 });
 
