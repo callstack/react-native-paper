@@ -14,7 +14,7 @@ import {
   ROW_MIN_HEIGHT,
   ROW_VERTICAL_PADDING,
 } from './tokens';
-import { composeRowLabel } from './utils';
+import { composeRowLabel, getScreenReaderUnitProps } from './utils';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
 import hasTouchHandler from '../../utils/hasTouchHandler';
@@ -168,6 +168,12 @@ const DataTableRow = ({
 
   const rowIsFocusUnit = collectsCells && describable;
 
+  // A cell holds something the row can't describe, such as a Checkbox, so the
+  // keyboard reaches the row's action through it.
+  const holdsControl = collectsCells && cells.size > 0 && !describable;
+  // Cells register after the first render, so until then it is not known.
+  const cellsKnown = !collectsCells || cells.size > 0;
+
   const label =
     ariaLabel ??
     (rowIsFocusUnit
@@ -199,11 +205,23 @@ const DataTableRow = ({
         index == null ? undefined : index + 1 + (table?.hasHeader ? 1 : 0),
     }),
     // Left unset, `Pressable` defaults it to `true`, which would swallow
-    // whatever an interactive row holds.
-    accessible: accessible ?? rowIsFocusUnit,
+    // whatever an interactive row holds. A static row has nothing to activate,
+    // so it is a screen reader stop without being a keyboard stop.
+    ...(accessible !== undefined
+      ? { accessible }
+      : interactive
+        ? { accessible: rowIsFocusUnit }
+        : (getScreenReaderUnitProps(rowIsFocusUnit) ?? { accessible: false })),
     'aria-label': label,
     ...(Platform.OS === 'web' && interactive
       ? { tabIndex: -1 as const }
+      : null),
+    // Same on Android. Android orders keyboard focus by position, and a row
+    // focusable around its own control gets skipped in right-to-left layouts.
+    // It stays unfocusable until the cells are known: React Native turning
+    // `focusable` back off leaves the view focusable.
+    ...(Platform.OS === 'android' && interactive
+      ? { focusable: cellsKnown && !holdsControl }
       : null),
   };
 

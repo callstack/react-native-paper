@@ -16,6 +16,7 @@ import {
   getElementLabel,
   getExplicitLabel,
   getNodeText,
+  getScreenReaderUnitProps,
 } from './utils';
 import hasTouchHandler from '../../utils/hasTouchHandler';
 import webAriaProps from '../../utils/webAriaProps';
@@ -202,7 +203,9 @@ const DataTableCell = ({
     ...webAriaProps({
       'aria-colindex': resolved.index == null ? undefined : resolved.index + 1,
     }),
-    accessible: accessible ?? (cellIsFocusUnit || undefined),
+    ...(accessible === undefined
+      ? getScreenReaderUnitProps(cellIsFocusUnit)
+      : { accessible }),
     'aria-label': label,
   };
 

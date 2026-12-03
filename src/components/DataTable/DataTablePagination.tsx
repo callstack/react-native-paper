@@ -352,7 +352,9 @@ const DataTablePagination = ({
     ? { role: 'group' as const, 'aria-label': labels.container }
     : null;
 
-  const textIsFocusUnit = isWeb ? undefined : true;
+  // TalkBack reads a text on its own already, and on Android `accessible`
+  // would also make it a keyboard stop with nothing to activate.
+  const textIsFocusUnit = Platform.OS === 'ios' ? true : undefined;
 
   return (
     <View {...regionProps} {...rest} style={[styles.container, style]}>

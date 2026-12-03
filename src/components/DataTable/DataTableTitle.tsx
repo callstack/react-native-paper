@@ -354,11 +354,12 @@ const DataTableTitle = ({
         onFocus={onFocus}
         onBlur={onBlur}
         // Drops an activatable role a caller passed, since nothing answers to
-        // it. `accessible` goes in as `false` when the title left it unset, so
-        // a title holding its own controls stays out of the way.
+        // it. A text-only title goes in with `accessible` unset, so it is one
+        // screen reader stop that Android's keyboard focus skips. A title
+        // holding its own controls goes in as `false` and stays out of the way.
         {...getNonControlA11yProps({
           ...structuralProps,
-          accessible: structuralProps.accessible ?? false,
+          accessible: structuralProps.accessible ? undefined : false,
           ...viewProps,
         })}
         style={containerStyle}

@@ -2,7 +2,14 @@ import * as React from 'react';
 import { Platform, Pressable, useWindowDimensions } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
 import { userEvent } from '@testing-library/react-native';
 import { getAnimatedStyle } from 'react-native-reanimated';
 
@@ -568,6 +575,39 @@ describe('DataTable.Title', () => {
     // Otherwise the header's text is absorbed by whatever ancestor happens to
     // be focusable, and the columns are read as one run-on stop.
     expect(screen.getByTestId('plain')).toHaveProp('accessible', true);
+  });
+
+  it('keeps an unsortable column header out of the Android keyboard order', async () => {
+    Platform.OS = 'android';
+
+    await render(
+      <DataTable.Header>
+        <DataTable.Title testID="plain">Fat (g)</DataTable.Title>
+      </DataTable.Header>
+    );
+
+    // On Android `accessible` also makes a view keyboard focusable, so a
+    // hardware keyboard would stop on a header with nothing to activate.
+    // TalkBack still reads it as one stop.
+    const title = screen.getByTestId('plain');
+    expect(title).toHaveProp('accessible', false);
+    expect(title).toHaveProp('screenReaderFocusable', true);
+  });
+
+  it('keeps a sortable column header in the Android keyboard order', async () => {
+    Platform.OS = 'android';
+
+    await render(
+      <DataTable.Header>
+        <DataTable.Title onPress={() => {}} sortDirection="ascending">
+          Dessert
+        </DataTable.Title>
+      </DataTable.Header>
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Dessert, sorted ascending' })
+    ).toHaveProp('accessible', true);
   });
 
   it('renders element content outside a text container', async () => {
@@ -1324,6 +1364,86 @@ describe('DataTable snapshots', () => {
     ).toJSON();
 
     expect(tree).toMatchSnapshot();
+  });
+});
+
+describe('DataTable Android keyboard order', () => {
+  // On Android `accessible` also makes a view keyboard focusable, so a
+  // hardware keyboard would stop on parts with nothing to activate.
+  // `screenReaderFocusable` keeps each one TalkBack stop while keys skip it.
+  beforeEach(() => {
+    Platform.OS = 'android';
+  });
+
+  it('keeps a read-only row out of it', async () => {
+    await render(<Table />);
+
+    const row = screen.getByLabelText(
+      'Dessert, Frozen yogurt, Calories, 159, row 3 of 6'
+    );
+    expect(row).toHaveProp('role', 'row');
+    expect(row).not.toHaveProp('accessible', true);
+    expect(row).toHaveProp('screenReaderFocusable', true);
+  });
+
+  it('keeps a read-only cell out of it', async () => {
+    await render(<Table nativeFocusMode="cell" />);
+
+    const cell = screen.getByLabelText('Dessert, Frozen yogurt');
+    expect(cell).toHaveProp('role', 'cell');
+    expect(cell).not.toHaveProp('accessible', true);
+    expect(cell).toHaveProp('screenReaderFocusable', true);
+  });
+
+  it('keeps a pressable row in it', async () => {
+    await render(
+      <DataTable>
+        <DataTable.Row onPress={() => {}} testID="row">
+          <DataTable.Cell>Frozen yogurt</DataTable.Cell>
+        </DataTable.Row>
+      </DataTable>
+    );
+
+    expect(screen.getByTestId('row')).toHaveProp('accessible', true);
+    expect(screen.getByTestId('row')).not.toHaveProp('focusable', false);
+  });
+
+  it('reaches a pressable row holding a control through the control', async () => {
+    await render(
+      <DataTable>
+        <DataTable.Row onPress={() => {}} testID="row">
+          <DataTable.Cell>
+            <Checkbox status="checked" testID="pick" aria-label="Pick" />
+          </DataTable.Cell>
+          <DataTable.Cell>Frozen yogurt</DataTable.Cell>
+        </DataTable.Row>
+      </DataTable>
+    );
+
+    // A focusable row around a focusable control is skipped by keyboard focus
+    // in right-to-left layouts, as Android orders focus by position.
+    expect(screen.getByTestId('row')).toHaveProp('focusable', false);
+  });
+
+  it('keeps the pagination texts out of it', async () => {
+    await render(
+      <DataTable.Pagination
+        page={0}
+        numberOfPages={3}
+        onPageChange={() => {}}
+        label="1-2 of 6"
+        numberOfItemsPerPageList={[2, 4]}
+        numberOfItemsPerPage={2}
+        onItemsPerPageChange={() => {}}
+        selectPageDropdownLabel="Rows per page"
+      />
+    );
+
+    expect(screen.getByText('1-2 of 6')).not.toHaveProp('accessible', true);
+    expect(screen.getByText('Rows per page')).not.toHaveProp(
+      'accessible',
+      true
+    );
   });
 });
 
