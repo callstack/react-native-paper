@@ -225,7 +225,6 @@ it.each(['ios', 'android'] as const)(
       'Double tap to edit, Keep it short, Characters entered 2 of 20'
     );
     expect(input).not.toHaveProp('aria-describedby');
-    expect(screen.queryByText('Keep it short')).toBeNull();
     expect(screen.queryByText('2/20')).toBeNull();
     for (const text of ['Keep it short', '2/20']) {
       expect(
@@ -235,32 +234,123 @@ it.each(['ios', 'android'] as const)(
   }
 );
 
-it.each(['ios', 'android'] as const)(
-  'reads the placeholder of an empty labelled field from the hint on %s',
-  async (platform) => {
+// Hints are optional on iOS (Speak Hints), so VoiceOver users can still reach
+// the supporting text as the element after the field.
+it.each<['ios' | 'android', boolean]>([
+  ['ios', true],
+  ['android', false],
+])(
+  'exposes the supporting text and error as text on %s: %s',
+  async (platform, exposed) => {
     jest.replaceProperty(Platform, 'OS', platform);
+    const { rerender } = await render(
+      <TextInput label="Email" supportingText="Use a work address" />
+    );
+    expect(screen.queryByText('Use a work address') != null).toBe(exposed);
+
+    await rerender(
+      <TextInput label="Email" error supportingText="Enter a valid email" />
+    );
+    expect(screen.queryByText('Enter a valid email') != null).toBe(exposed);
+  }
+);
+
+// TalkBack reads the hint in place of the input's own placeholder, so it keeps
+// the placeholder after the label floats away.
+it('reads the placeholder of an empty labelled field from the hint on android', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await render(
+    <TextInput
+      label="Email"
+      accessibilityHint="Signs you in"
+      placeholder="name@example.com"
+      supportingText="Use a work address"
+    />
+  );
+  const input = screen.getByLabelText('Email');
+  expect(input).toHaveProp(
+    'accessibilityHint',
+    'Signs you in, name@example.com, Use a work address'
+  );
+  expect(
+    screen.queryByText('name@example.com', { includeHiddenElements: true })
+  ).toBeNull();
+
+  await fireEvent(input, 'focus');
+  await act(() => jest.advanceTimersByTimeAsync(1000));
+
+  expect(input).toHaveProp('placeholder', 'name@example.com');
+  expect(input).toHaveProp(
+    'accessibilityHint',
+    'Signs you in, name@example.com, Use a work address'
+  );
+
+  await userEvent.type(input, 'a');
+  expect(input).toHaveProp(
+    'accessibilityHint',
+    'Signs you in, Use a work address'
+  );
+});
+
+// VoiceOver reads the placeholder as the empty field's value, so it is heard
+// once, and also with Speak Hints off.
+it('reads the placeholder of an empty labelled field as its value on ios, not from the hint', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  await render(
+    <TextInput
+      label="Email"
+      accessibilityHint="Signs you in"
+      placeholder="name@example.com"
+      supportingText="Use a work address"
+    />
+  );
+  const input = screen.getByLabelText('Email');
+  expect(input).toHaveProp('placeholder', 'name@example.com');
+  expect(input).toHaveProp(
+    'accessibilityHint',
+    'Signs you in, Use a work address'
+  );
+
+  await fireEvent(input, 'focus');
+  await act(() => jest.advanceTimersByTimeAsync(1000));
+
+  expect(input).toHaveProp(
+    'accessibilityHint',
+    'Signs you in, Use a work address'
+  );
+});
+
+// React Native reuses native inputs, and on iOS a reused view that swaps
+// between single-line and multiline only applies a label or hint that differs
+// from its previous one.
+it.each([false, true])(
+  'keeps the label and hint of a multiline field apart from a single-line one on ios (multiline: %s)',
+  async (multiline) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
     await render(
       <TextInput
-        label="Email"
-        accessibilityHint="Signs you in"
-        placeholder="name@example.com"
-        supportingText="Use a work address"
+        label="Notes"
+        supportingText="Optional"
+        multiline={multiline}
+        render={renderInput}
       />
     );
-    const input = screen.getByLabelText('Email');
-    expect(input).toHaveProp(
-      'accessibilityHint',
-      'Signs you in, name@example.com, Use a work address'
-    );
-    expect(
-      screen.queryByText('name@example.com', { includeHiddenElements: true })
-    ).toBeNull();
+    const suffix = multiline ? ' ' : '';
+    const props = renderInput.mock.lastCall?.[0];
 
-    await userEvent.type(input, 'a');
-    expect(input).toHaveProp(
-      'accessibilityHint',
-      'Signs you in, Use a work address'
-    );
+    expect(props?.['aria-label']).toBe(`Notes${suffix}`);
+    expect(props?.accessibilityHint).toBe(`Optional${suffix}`);
+    expect(screen.getByLabelText('Notes')).toBeOnTheScreen();
+  }
+);
+
+it.each(['android', 'web'] as const)(
+  'uses the same label for multiline fields on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    await render(<TextInput label="Notes" multiline render={renderInput} />);
+
+    expect(renderInput.mock.lastCall?.[0]['aria-label']).toBe('Notes');
   }
 );
 
@@ -384,7 +474,11 @@ it.each(['ios', 'android'] as const)(
       />
     );
     const input = screen.getByLabelText('Weight');
-    expect(input).toHaveProp('accessibilityHint', '0.0, ~, kg, Packed weight');
+    // iOS reads the placeholder as the empty field's value instead.
+    expect(input).toHaveProp(
+      'accessibilityHint',
+      platform === 'ios' ? '~, kg, Packed weight' : '0.0, ~, kg, Packed weight'
+    );
 
     await userEvent.type(input, '5');
     expect(input).toHaveProp('accessibilityHint', '~, kg, Packed weight');
