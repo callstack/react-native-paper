@@ -65,9 +65,16 @@ export const getTouchableRippleColors = ({
 
 // React Native 0.86 made `android_ripple` take a `PlatformColor`. Older
 // versions throw "Unexpected color given for Ripple color" from `Pressable`
-// for a color `processColor` doesn't turn into a number.
+// for a color `processColor` doesn't turn into a number, and so do
+// 0.86.0-rc.0 and rc.1, cut before that change.
 const nativeRippleTakesPlatformColor = () => {
-  const { major, minor } = Platform.constants.reactNativeVersion;
+  const { major, minor, patch, prerelease } =
+    Platform.constants.reactNativeVersion;
+
+  if (major === 0 && minor === 86 && patch === 0) {
+    return prerelease !== 'rc.0' && prerelease !== 'rc.1';
+  }
+
   return major > 0 || minor >= 86;
 };
 
