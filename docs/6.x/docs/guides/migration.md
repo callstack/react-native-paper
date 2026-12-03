@@ -1899,9 +1899,28 @@ Pass `tabIndex={0}` on the row to keep it a Tab stop anyway.
 </DataTable>
 ```
 
+#### Sorting
+
+- `sortDirection` on `DataTable.Title` is announced as part of the column's name, e.g. `Calories, sorted ascending`, and a change is announced on iOS and Android. On the web, the title exposes it as `aria-sort`
+- `sortAccessibilityLabels` is new, and localizes the wording
+
+```tsx
+<DataTable.Title
+  sortDirection="ascending"
+  sortAccessibilityLabels={{
+    ascending: 'sortowanie rosnące',
+    descending: 'sortowanie malejące',
+  }}
+  onPress={toggleSort}
+>
+  Calories
+</DataTable.Title>
+```
+
 #### Pagination labels
 
 - `labels` is new, and localizes every control
+- the page buttons are named with readable text instead of their icon names: `page-first` → `First page`, `chevron-left` → `Previous page`, `chevron-right` → `Next page`, `page-last` → `Last page`
 - `aria-label="pagination-container"` and `aria-label="Options Select"` were removed: reach the controls by role or text, e.g. `getByRole('button', { name: 'Rows per page, 2' })`
 
 ```tsx
@@ -1948,6 +1967,7 @@ Pass `tabIndex={0}` on the row to keep it a Tab stop anyway.
 
 - `columns` on `DataTable` is new and optional
 - `column` on a title or cell selects a column by key, and is required when the table has `columns`
+- `width`, `minWidth`, `maxWidth`, `flex`, `align` and `numeric` can also be passed to a single title or cell, and override the column definition
 
 ```tsx
 // Before (v5)
@@ -1972,6 +1992,27 @@ const columns = [
     <DataTable.Cell column="calories">{item.calories}</DataTable.Cell>
   </DataTable.Row>
 </DataTable>
+```
+
+#### Fixed layout
+
+`layout` on `DataTable` is new:
+
+- `'fluid'` (default) shares the table's width between the columns through flex
+- `'fixed'` keeps the declared column widths and lets the rows overflow, for use inside a horizontal `ScrollView`. Give every column a `width` or `minWidth`, or a warning is logged. The table does not set `width: '100%'` in this layout, so pass `style={{ width: '100%' }}` if you rely on it
+
+```tsx
+<ScrollView horizontal>
+  <DataTable
+    layout="fixed"
+    columns={[
+      { key: 'name', width: 200 },
+      { key: 'calories', width: 100, numeric: true },
+    ]}
+  >
+    {/* ... */}
+  </DataTable>
+</ScrollView>
 ```
 
 #### Appearance

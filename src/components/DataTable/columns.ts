@@ -26,6 +26,10 @@ export type DataTableColumn = {
    * `ScrollView`.
    */
   minWidth?: number;
+  /**
+   * Maximum width of the column. A column sized by `flex` stops growing at
+   * this width.
+   */
   maxWidth?: number;
   /**
    * Content alignment within the column. Defaults to `end` for numeric
