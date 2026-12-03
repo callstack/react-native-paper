@@ -1,4 +1,24 @@
 import * as React from 'react';
+import { Platform } from 'react-native';
+
+/**
+ * Props that make a view without an action one screen reader stop.
+ *
+ * On Android `accessible` also makes a view keyboard focusable, so a hardware
+ * keyboard or D-pad would stop on something with nothing to activate.
+ * `screenReaderFocusable` keeps it one TalkBack stop while keys skip it.
+ * Unlike `accessible`, it doesn't stop Fabric from flattening the view, so
+ * `collapsable: false` keeps it in the native tree.
+ */
+export const getScreenReaderUnitProps = (isUnit: boolean) => {
+  if (!isUnit || Platform.OS === 'web') {
+    return null;
+  }
+
+  return Platform.OS === 'android'
+    ? { screenReaderFocusable: true, collapsable: false }
+    : { accessible: true };
+};
 
 /** The text of a node, when it has one. */
 export const getNodeText = (node: React.ReactNode): string | undefined => {
