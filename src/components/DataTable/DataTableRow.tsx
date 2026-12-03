@@ -93,7 +93,8 @@ const DataTableRow = ({
   accessible,
   'aria-label': ariaLabel,
   theme: themeOverrides,
-  // Must not reach the plain view a static row renders as.
+  // Ripple props, taken out of `rest` so they don't reach the plain `View`
+  // a row without a touch handler renders.
   rippleColor,
   underlayColor,
   background,

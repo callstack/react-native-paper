@@ -86,9 +86,9 @@ export type Props = Omit<
  * export default MyComponent;
  * ```
  *
- * Cell text is clamped to a single line by default, in line with MD guidance
- * (https://github.com/callstack/react-native-paper/issues/2381). Pass
- * `numberOfLines` to allow more..
+ * Cell text is clamped to a single line at the default font scale, in line
+ * with MD guidance (https://github.com/callstack/react-native-paper/issues/2381).
+ * Pass `numberOfLines` to allow more.
  *
  * @extends TouchableRipple props https://callstack.github.io/react-native-paper/docs/components/TouchableRipple
  */
@@ -114,7 +114,8 @@ const DataTableCell = ({
   disabled,
   accessible,
   'aria-label': ariaLabel,
-  // Must not reach the plain view a static cell renders as.
+  // Ripple props, taken out of `rest` so they don't reach the plain `View`
+  // a cell without a touch handler renders.
   rippleColor,
   underlayColor,
   background,
