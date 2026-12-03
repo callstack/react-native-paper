@@ -141,9 +141,15 @@ export const getWebStateLayerColor = ({
 // React Native 0.86 made `android_ripple` take a `PlatformColor` and an
 // `alpha`. Older versions throw "Unexpected color given for Ripple color" from
 // `Pressable` for a color `processColor` doesn't turn into a number, and
-// ignore `alpha`.
+// ignore `alpha`. So do 0.86.0-rc.0 and rc.1, cut before that change.
 const nativeRippleTakesAlpha = () => {
-  const { major, minor } = Platform.constants.reactNativeVersion;
+  const { major, minor, patch, prerelease } =
+    Platform.constants.reactNativeVersion;
+
+  if (major === 0 && minor === 86 && patch === 0) {
+    return prerelease !== 'rc.0' && prerelease !== 'rc.1';
+  }
+
   return major > 0 || minor >= 86;
 };
 
