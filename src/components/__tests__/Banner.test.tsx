@@ -463,6 +463,27 @@ describe('actions', () => {
     expect(nodes).toHaveLength(1);
   });
 
+  it('runs the cleanup a consumer touchableRef returns when the action unmounts', async () => {
+    const cleanup = jest.fn<() => void>();
+    const touchableRef = jest.fn<(node: HostInstance | null) => () => void>(
+      () => cleanup
+    );
+    const actions = [{ label: 'first', onPress: () => {}, touchableRef }];
+
+    const view = await render(
+      <Banner visible actions={actions} message="Message" />
+    );
+    await view.rerender(
+      <Banner visible={false} actions={actions} message="Message" />
+    );
+    await act(() => {
+      jest.runAllTimers();
+    });
+
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    expect(touchableRef).not.toHaveBeenCalledWith(null);
+  });
+
   it('keeps the same button when its label changes', async () => {
     // a remounted button would drop native keyboard focus
     const touchableRef = jest.fn<(node: HostInstance | null) => void>();

@@ -35,4 +35,26 @@ describe('mergeRefs', () => {
     expect(object.current).toBeNull();
     expect(callback).toHaveBeenLastCalledWith(null);
   });
+
+  it('runs the cleanup a callback ref returns instead of calling it with null', () => {
+    const cleanup = jest.fn<() => void>();
+    const callback = jest.fn<(node: string | null) => () => void>(
+      () => cleanup
+    );
+
+    mergeRefs<string>(callback)('node')();
+
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears the other refs in its cleanup', () => {
+    const object = createRef<string>();
+    const callback = jest.fn<(node: string | null) => void>();
+
+    mergeRefs<string>(object, callback)('node')();
+
+    expect(object.current).toBeNull();
+    expect(callback).toHaveBeenLastCalledWith(null);
+  });
 });
