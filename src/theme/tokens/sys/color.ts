@@ -143,6 +143,18 @@ const elevationToTone: Record<
   },
 };
 
+/** The palette color a role maps to in the light or dark scheme. */
+export function getRoleColor(
+  palette: Palette,
+  opts: {
+    mode: 'light' | 'dark';
+    role: keyof MappedRoles;
+    contrast?: Contrast;
+  }
+): string {
+  return palette[roleToTone[opts.mode][opts.contrast ?? 'standard'][opts.role]];
+}
+
 export function buildScheme(
   palette: Palette,
   opts: { mode: 'light' | 'dark'; contrast?: Contrast }

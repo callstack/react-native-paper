@@ -106,18 +106,40 @@ describe('getAndroidRippleColor', () => {
   });
 
   it.each([
-    ['light', LightTheme, tokens.md.ref.palette.neutral10],
-    ['dark', DarkTheme, tokens.md.ref.palette.neutral90],
+    ['light', LightTheme],
+    ['dark', DarkTheme],
   ])(
     "swaps a PlatformColor for the default %s theme's onSurface on React Native 0.85",
-    (_, theme, onSurface) => {
+    (_, theme) => {
       setReactNativeMinor(85);
 
       expect(
         getAndroidRippleColor({ theme, rippleColor: platformColor })
-      ).toEqual({ color: withAlpha(onSurface, stateOpacity.pressed) });
+      ).toEqual({
+        color: withAlpha(String(theme.colors.onSurface), stateOpacity.pressed),
+      });
     }
   );
+
+  it('uses the static onSurface, not the dynamic theme one, on React Native 0.85', () => {
+    setReactNativeMinor(85);
+    const dynamicTheme = {
+      ...LightTheme,
+      colors: { ...LightTheme.colors, onSurface: platformColor },
+    };
+
+    expect(
+      getAndroidRippleColor({
+        theme: dynamicTheme,
+        rippleColor: dynamicTheme.colors.onSurface,
+      })
+    ).toEqual({
+      color: withAlpha(
+        String(LightTheme.colors.onSurface),
+        stateOpacity.pressed
+      ),
+    });
+  });
 });
 
 describe('getAndroidRippleBackground', () => {

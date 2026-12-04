@@ -9,6 +9,7 @@ import color from 'color';
 
 import type { PressableProps, PressableStateCallbackType } from './Pressable';
 import { tokens } from '../../theme/tokens';
+import { getRoleColor } from '../../theme/tokens/sys/color';
 import type { InternalTheme } from '../../theme/types';
 
 const stateOpacity = tokens.md.sys.state.opacity;
@@ -127,10 +128,14 @@ const nativeRippleTakesAlpha = () => {
   return major > 0 || minor >= 86;
 };
 
-// The color of the default light and dark themes' `onSurface`, for a ripple
-// color older React Native versions can't draw.
+// The `onSurface` of the default light or dark theme, for a ripple color
+// older React Native versions can't draw. It's taken from the palette, so
+// it's always a string `color` can parse.
 const getFallbackRippleColor = (theme: InternalTheme) =>
-  tokens.md.ref.palette[theme.dark ? 'neutral90' : 'neutral10'];
+  getRoleColor(tokens.md.ref.palette, {
+    mode: theme.dark ? 'dark' : 'light',
+    role: 'onSurface',
+  });
 
 /**
  * The `color` and `alpha` of the native Android ripple, with the MD3 pressed

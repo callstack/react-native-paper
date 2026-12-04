@@ -382,7 +382,7 @@ describe('TouchableRipple', () => {
           'nativeForegroundAndroid',
           expect.objectContaining({
             type: 'RippleAndroid',
-            color: withPressedAlpha(tokens.md.ref.palette.neutral10),
+            color: withPressedAlpha(String(LightTheme.colors.onSurface)),
           })
         );
       });
@@ -453,7 +453,7 @@ describe('TouchableRipple', () => {
           'nativeForegroundAndroid',
           expect.objectContaining({
             type: 'RippleAndroid',
-            color: withPressedAlpha(tokens.md.ref.palette.neutral10),
+            color: withPressedAlpha(String(LightTheme.colors.onSurface)),
             borderless: true,
             rippleRadius: 12,
           })
