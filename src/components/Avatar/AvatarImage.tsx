@@ -134,7 +134,7 @@ export type Props = Omit<ViewProps, 'style'> & {
  * export default MyComponent
  * ```
  *
- * Pass `alt` to describe the image to assistive technology — `aria-label` and
+ * Pass `alt` to describe the image to assistive technology. `aria-label` and
  * `accessibilityLabel` work the same way. Avatars without a description are
  * treated as decorative and skipped by screen readers, so leave `alt` out when
  * the name is already shown next to the avatar.
