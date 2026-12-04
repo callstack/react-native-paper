@@ -25,6 +25,7 @@ import { MenuTokens, STATE_LAYER_OPACITY, Tokens } from './tokens';
 import type { Interaction, Size, Variant } from './tokens';
 import { getNextStopIndex, resolveColors } from './utils';
 import { useLocale } from '../../core/locale';
+import { SettingsContext } from '../../core/settings';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
 import { tokens } from '../../theme/tokens';
@@ -175,10 +176,6 @@ const { thickness: FOCUS_RING_THICKNESS, outerOffset: FOCUS_RING_OFFSET } =
 const FOCUS_RING_FOOTPRINT = FOCUS_RING_OFFSET + FOCUS_RING_THICKNESS;
 const ITEMS_SCROLL_INSET = FOCUS_RING_FOOTPRINT + 4;
 
-// The state layer of an item replaces the hover tint of `TouchableRipple`,
-// which is only there on web.
-const webNoHoverTint: ViewStyle = { backgroundColor: 'transparent' };
-
 type AnimatedItemProps = {
   expanded: boolean;
   index: number;
@@ -303,8 +300,11 @@ const MenuItem = ({
     MenuTokens.listItem;
   const borderRadius = resolveCornerRadius(theme, shape);
 
+  const { rippleEffectEnabled } = React.useContext(SettingsContext);
+  const isWeb = Platform.OS === 'web';
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
+  const [pressed, setPressed] = React.useState(false);
 
   // Items stay mounted while collapsed. Drop their interaction state with the
   // menu, otherwise a pointer left over an item shows its state layer again on
@@ -313,16 +313,22 @@ const MenuItem = ({
     if (!expanded) {
       setHovered(false);
       setFocused(false);
+      setPressed(false);
     }
   }, [expanded]);
 
-  // The press is left to the ripple of `TouchableRipple`: a flat layer for it
-  // would stack on the ripple, and show with the ripple effect turned off.
-  const interaction: Interaction = focused
-    ? 'focus'
-    : hovered
-      ? 'hover'
-      : 'enabled';
+  // On native the press is left to the ripple of `TouchableRipple`: a flat
+  // layer for it would stack on the ripple. On web the ripple is transparent,
+  // so the layer shows the press, unless the ripple effect is turned off.
+  const ownsPress = isWeb && Boolean(rippleEffectEnabled);
+  const interaction: Interaction =
+    pressed && ownsPress
+      ? 'pressed'
+      : focused
+        ? 'focus'
+        : hovered
+          ? 'hover'
+          : 'enabled';
   const stateLayerStyle: AnimatedStyle<ViewStyle> = {
     backgroundColor: colors.content,
     opacity: STATE_LAYER_OPACITY[interaction],
@@ -348,8 +354,13 @@ const MenuItem = ({
 
   // React Native Web presses on Space only for `role="button"`, and the item is
   // a `menuitem` in a web menu. A button needs no help, and would press twice.
+  // Space shows the press on the state layer, as Enter does.
   const { keyHandlers: spaceKeyHandlers, onBlur: handleSpaceKeyBlur } =
-    useSpaceKeyPress({ onPress });
+    useSpaceKeyPress({
+      onPress,
+      onPressIn: () => setPressed(true),
+      onPressOut: () => setPressed(false),
+    });
 
   const itemRef = React.useCallback(
     (node: React.ComponentRef<typeof View> | null) => registerRef(index, node),
@@ -382,10 +393,18 @@ const MenuItem = ({
             borderless
             onPress={onPress}
             focusRing="none"
-            // The press matches the hover and focus layers, as in `Button`.
-            rippleColor={getRippleColorFromContent({
-              contentColor: colors.content,
-            })}
+            // On native the press matches the hover and focus layers, as in
+            // `Button`. On web `TouchableRipple` paints its own hover tint on
+            // top of the state layer, and only a transparent ripple color
+            // turns it off. That hides the web press ripple too, so there the
+            // state layer draws the press.
+            rippleColor={
+              isWeb
+                ? 'transparent'
+                : getRippleColorFromContent({ contentColor: colors.content })
+            }
+            onPressIn={isWeb ? () => setPressed(true) : undefined}
+            onPressOut={isWeb ? () => setPressed(false) : undefined}
             onFocus={(e) => {
               focusTarget.onFocus?.(e);
               setFocused(isKeyboardFocusEvent(e));
@@ -406,12 +425,7 @@ const MenuItem = ({
             // menu pattern asks, and the arrow keys move it.
             focusable={expanded}
             tabIndex={expanded && (Platform.OS !== 'web' || tabbable) ? 0 : -1}
-            style={[
-              { borderRadius },
-              ...focusTarget.style,
-              // The state layer replaces the hover tint of TouchableRipple.
-              Platform.OS === 'web' ? webNoHoverTint : null,
-            ]}
+            style={[{ borderRadius }, ...focusTarget.style]}
             testID={testID}
           >
             <Content

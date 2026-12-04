@@ -616,6 +616,134 @@ describe('dismissing the menu', () => {
       expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 
+    it('keeps the ripple hover off the items, so a hovered item shows one layer', async () => {
+      const spy = jest.spyOn(rippleUtils, 'getTouchableRippleColors');
+
+      await render(
+        <FAB.Menu
+          expanded
+          onDismiss={jest.fn()}
+          trigger={{ icon: 'plus' }}
+          items={makeItems()}
+        />
+      );
+
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ rippleColor: 'transparent' })
+      );
+      expect(spy).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          rippleColor: color(String(LightTheme.colors.onPrimaryContainer))
+            .alpha(tokens.md.sys.state.opacity.pressed)
+            .rgb()
+            .string(),
+        })
+      );
+
+      await fireEvent(screen.getByTestId('item-0'), 'hoverIn');
+
+      expect(screen.getByTestId('item-0-state-layer')).toHaveStyle({
+        opacity: tokens.md.sys.state.opacity.hovered,
+      });
+
+      spy.mockRestore();
+    });
+
+    it('shows the press of an item on its state layer', async () => {
+      await render(
+        <FAB.Menu
+          expanded
+          onDismiss={jest.fn()}
+          trigger={{ icon: 'plus' }}
+          items={makeItems()}
+        />
+      );
+      const item = screen.getByTestId('item-0');
+      const stateLayer = screen.getByTestId('item-0-state-layer');
+
+      await fireEvent(item, 'hoverIn');
+      await fireEvent(item, 'pressIn');
+
+      expect(stateLayer).toHaveStyle({
+        opacity: tokens.md.sys.state.opacity.pressed,
+      });
+
+      await fireEvent(item, 'pressOut');
+
+      expect(stateLayer).toHaveStyle({
+        opacity: tokens.md.sys.state.opacity.hovered,
+      });
+    });
+
+    it('shows the press of a menu item on its state layer while Space is held', async () => {
+      await render(
+        <FAB.Menu
+          expanded
+          onDismiss={jest.fn()}
+          trigger={{ icon: 'plus', 'aria-label': 'Actions' }}
+          items={makeItems()}
+        />
+      );
+      const item = screen.getByTestId('item-0');
+      const stateLayer = screen.getByTestId('item-0-state-layer');
+      const space = { nativeEvent: { key: ' ' }, preventDefault: jest.fn() };
+
+      await fireEvent(item, 'keyDown', space);
+
+      expect(stateLayer).toHaveStyle({
+        opacity: tokens.md.sys.state.opacity.pressed,
+      });
+
+      await fireEvent(item, 'keyUp', space);
+
+      expect(stateLayer).toHaveStyle({ opacity: 0 });
+    });
+
+    it('drops the Space press from the state layer when focus leaves the item', async () => {
+      await render(
+        <FAB.Menu
+          expanded
+          onDismiss={jest.fn()}
+          trigger={{ icon: 'plus', 'aria-label': 'Actions' }}
+          items={makeItems()}
+        />
+      );
+      const item = screen.getByTestId('item-0');
+      const stateLayer = screen.getByTestId('item-0-state-layer');
+
+      await fireEvent(item, 'keyDown', {
+        nativeEvent: { key: ' ' },
+        preventDefault: jest.fn(),
+      });
+
+      expect(stateLayer).toHaveStyle({
+        opacity: tokens.md.sys.state.opacity.pressed,
+      });
+
+      await fireEvent(item, 'blur');
+
+      expect(stateLayer).toHaveStyle({ opacity: 0 });
+    });
+
+    it('shows no press on the state layer with the ripple effect turned off', async () => {
+      await render(
+        <PaperProvider settings={{ rippleEffectEnabled: false }}>
+          <FAB.Menu
+            expanded
+            onDismiss={jest.fn()}
+            trigger={{ icon: 'plus' }}
+            items={makeItems()}
+          />
+        </PaperProvider>
+      );
+
+      await fireEvent(screen.getByTestId('item-0'), 'pressIn');
+
+      expect(screen.getByTestId('item-0-state-layer')).toHaveStyle({
+        opacity: 0,
+      });
+    });
+
     it('makes the items menu items when the trigger has a label', async () => {
       await render(
         <FAB.Menu
