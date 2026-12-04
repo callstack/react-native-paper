@@ -5,6 +5,7 @@ import type {
   NativeSyntheticEvent,
   StyleProp,
   TextStyle,
+  ViewProps,
   ViewStyle,
 } from 'react-native';
 
@@ -54,6 +55,17 @@ import { Pressable } from '../TouchableRipple/Pressable';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
+
+// React Native gives iOS no trait for `role="tab"` or `role="tablist"`, so the
+// tabs stay buttons there. VoiceOver reads the buttons in a container with the
+// tab bar trait as tabs, with their position ("Tab, 1 of 4"), as it reads a
+// native tab bar. Only `accessibilityRole="tabbar"` sets that trait, and `role`
+// would win over it. A View with only a role is flattened away, so
+// `collapsable={false}` keeps the container.
+const getTablistProps = (): ViewProps =>
+  Platform.OS === 'ios'
+    ? { accessibilityRole: 'tabbar', collapsable: false }
+    : { role: 'tablist' };
 
 export type BaseRoute = {
   key: string;
@@ -818,7 +830,7 @@ const NavigationBar = <Route extends BaseRoute>({
               maxWidth: maxTabBarWidth,
             },
           ]}
-          role={'tablist'}
+          {...getTablistProps()}
         >
           {routes.map((route, index) => {
             const focused = navigationState.index === index;

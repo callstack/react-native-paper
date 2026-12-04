@@ -1852,7 +1852,8 @@ exports[`renders the horizontal (flexible) variant 1`] = `
     }
   >
     <View
-      role="tablist"
+      accessibilityRole="tabbar"
+      collapsable={false}
       style={
         [
           {

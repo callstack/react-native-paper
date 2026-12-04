@@ -89,13 +89,58 @@ it('exposes the tabs pattern through accessibility roles', async () => {
   );
 
   // The `tablist` container is a group, not an accessibility element (making it
-  // one would swallow the tabs on iOS), so it is not queryable. Its role is
-  // covered by the structural snapshots.
+  // one would swallow the tabs on iOS), so it is not queryable. The
+  // `tablist container` tests cover its role.
   expect(screen.getAllByRole(tabRole)).toHaveLength(2);
   expect(
     screen.getByRole(tabRole, { name: 'Alpha destination' })
   ).toBeSelected();
   expect(screen.getByRole(tabRole, { name: 'Beta' })).not.toBeSelected();
+});
+
+describe('tablist container', () => {
+  const renderTabs = () =>
+    render(
+      <NavigationBar
+        navigationState={{
+          index: 0,
+          routes: [
+            { key: 'a', title: 'Alpha', focusedIcon: 'magnify', testID: 'tab' },
+            { key: 'b', title: 'Beta', focusedIcon: 'camera' },
+          ],
+        }}
+        onTabPress={jest.fn()}
+      />
+    );
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  // VoiceOver reads the buttons in a tab bar as tabs, with their position.
+  it('groups the tabs in a tab bar on iOS', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    await renderTabs();
+
+    const container = screen.getByTestId('tab').parent;
+
+    expect(container).toHaveProp('accessibilityRole', 'tabbar');
+    expect(container).toHaveProp('collapsable', false);
+    expect(container).not.toHaveProp('role');
+  });
+
+  it.each(['android', 'web'] as const)(
+    'groups the tabs in a tablist on %s',
+    async (os) => {
+      jest.replaceProperty(Platform, 'OS', os);
+      await renderTabs();
+
+      const container = screen.getByTestId('tab').parent;
+
+      expect(container).toHaveProp('role', 'tablist');
+      expect(container).not.toHaveProp('accessibilityRole');
+    }
+  );
 });
 
 it('names icon-only tabs with the label text', async () => {
