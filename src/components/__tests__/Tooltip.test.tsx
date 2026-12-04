@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dimensions, Text, View, Platform } from 'react-native';
+import { Dimensions, Pressable, Text, View, Platform } from 'react-native';
 import type { ViewProps } from 'react-native';
 
 import {
@@ -508,6 +508,29 @@ describe('Tooltip', () => {
           });
         });
       });
+    });
+
+    it('does not wrap child in a pressable wrapper', async () => {
+      const onPress = jest.fn();
+      const {
+        wrapper: { getByText },
+      } = await setup({
+        children: (
+          <Pressable onPress={onPress}>
+            <Text>dummy component</Text>
+          </Pressable>
+        ),
+      });
+
+      const wrapperView = getTrigger(getByText).parent;
+      expect(wrapperView).toBeTruthy();
+      if (wrapperView) {
+        await userEvent.press(wrapperView);
+      }
+      expect(onPress).not.toHaveBeenCalled();
+
+      await userEvent.press(getTrigger(getByText));
+      expect(onPress).toHaveBeenCalledTimes(1);
     });
   });
 });
