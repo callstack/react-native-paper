@@ -202,8 +202,9 @@ const ListItem = ({
   const theme = useInternalTheme(themeOverrides);
   const { hasLeft } = React.useContext(ListAccordionContext);
   const shouldIndent = hasLeft && !left && !right && !leading && !trailing;
-  const { isDescriptionMultiline, contentRef, descriptionProps, rowContext } =
-    useListRow(!!description);
+  const { isDescriptionMultiline, descriptionProps, rowContext } = useListRow(
+    !!description && typeof description !== 'function'
+  );
 
   const backgroundColor = getSelectedContainerColor({
     theme,
@@ -349,10 +350,7 @@ const ListItem = ({
           style={[styles.row, getRowContentStyle(disabled), containerStyle]}
         >
           {renderLeading()}
-          <View
-            ref={contentRef}
-            style={[styles.item, styles.content, contentStyle]}
-          >
+          <View style={[styles.item, styles.content, contentStyle]}>
             {renderTitle()}
 
             {description

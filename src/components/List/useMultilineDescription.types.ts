@@ -1,8 +1,10 @@
-import type * as React from 'react';
-import type { TextProps, View } from 'react-native';
+import type { TextProps } from 'react-native';
 
 export type MultilineDescription = {
   isMultiline: boolean;
-  contentRef: React.RefObject<React.ComponentRef<typeof View> | null>;
-  descriptionProps: Pick<TextProps, 'onTextLayout'>;
+  /**
+   * Spread on the description `Text`: `onTextLayout` on native, `nativeID`
+   * on web, where the description is measured from the DOM.
+   */
+  descriptionProps: Pick<TextProps, 'onTextLayout' | 'nativeID'>;
 };

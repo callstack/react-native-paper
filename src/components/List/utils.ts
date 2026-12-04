@@ -129,7 +129,6 @@ export const getSelectedStateProps = ({
 
 type ListRow = {
   isDescriptionMultiline: boolean;
-  contentRef: MultilineDescription['contentRef'];
   descriptionProps: MultilineDescription['descriptionProps'];
   rowContext: { verticalPadding: number };
 };
@@ -138,17 +137,13 @@ type ListRow = {
  * Tracks whether the description wraps to more lines, which changes the
  * row's vertical padding and where its leading and trailing elements sit.
  *
- * Native reads the line count from `onTextLayout`; web has no such event, so
- * it measures the description, the last child of `contentRef`. Attach
- * `contentRef` to the title and description column and spread
- * `descriptionProps` on the description `Text`.
+ * Pass whether the row renders its description `Text`, and spread
+ * `descriptionProps` on it: native reads its line count from `onTextLayout`,
+ * web measures it from the DOM. A custom description is not measured.
  */
-export const useListRow = (hasDescription: boolean): ListRow => {
-  const {
-    isMultiline: isDescriptionMultiline,
-    contentRef,
-    descriptionProps,
-  } = useMultilineDescription(hasDescription);
+export const useListRow = (hasDescriptionText: boolean): ListRow => {
+  const { isMultiline: isDescriptionMultiline, descriptionProps } =
+    useMultilineDescription(hasDescriptionText);
 
   const rowContext = React.useMemo(
     () => ({
@@ -159,7 +154,7 @@ export const useListRow = (hasDescription: boolean): ListRow => {
     [isDescriptionMultiline]
   );
 
-  return { isDescriptionMultiline, contentRef, descriptionProps, rowContext };
+  return { isDescriptionMultiline, descriptionProps, rowContext };
 };
 
 export const getRowContainerStyles = (

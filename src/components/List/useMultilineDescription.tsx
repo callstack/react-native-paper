@@ -1,46 +1,46 @@
 import * as React from 'react';
-import type { View } from 'react-native';
 
 import type { MultilineDescription } from './useMultilineDescription.types';
 
 const LINE_TOLERANCE_PX = 1;
 
 /**
- * Web has no `onTextLayout`, so the description is measured from the DOM.
- * `useLayoutEffect` runs before paint, so the row is laid out at its final
- * height in the frame it first appears. `ResizeObserver` re-measures on
- * reflow, for example when a web font swaps in or the column is resized.
+ * Web has no `onTextLayout`, so the description `Text` is found by its
+ * `nativeID` and measured from the DOM. A custom description (a function)
+ * renders no such `Text` and is not measured, as on native.
+ *
+ * `useLayoutEffect` runs before paint, so a client-rendered row is laid out
+ * at its final height in the frame it first appears. Server-rendered HTML
+ * can't know the line count: a wrapping row renders at two-line padding and
+ * settles after hydration. `ResizeObserver` re-measures on reflow, for
+ * example when a web font swaps in or the column is resized.
  */
 export const useMultilineDescription = (
-  hasDescription: boolean
+  hasDescriptionText: boolean
 ): MultilineDescription => {
-  const contentRef = React.useRef<React.ComponentRef<typeof View>>(null);
+  const descriptionId = React.useId();
   const [isMultiline, setIsMultiline] = React.useState(false);
 
   React.useLayoutEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const content = contentRef.current as unknown as HTMLElement | null;
+    const node = hasDescriptionText
+      ? document.getElementById(descriptionId)
+      : null;
 
-    if (!hasDescription || !content) {
+    if (!(node instanceof HTMLElement)) {
       setIsMultiline(false);
       return undefined;
     }
 
-    // The description is rendered after the title, as the last node of the column.
-    const description = content.lastElementChild;
-
-    if (!description) {
-      return undefined;
-    }
-
     const measure = () => {
-      const { height } = description.getBoundingClientRect();
+      // Layout height, unlike `getBoundingClientRect`, ignores transforms,
+      // e.g. a Menu scaling in from 0.
+      const height = node.offsetHeight;
 
       if (height === 0) {
         return;
       }
 
-      const computed = window.getComputedStyle(description);
+      const computed = window.getComputedStyle(node);
       const lineHeight = Number.parseFloat(computed.lineHeight);
       const resolvedLineHeight = Number.isNaN(lineHeight)
         ? Number.parseFloat(computed.fontSize) * 1.2 // `line-height: normal` fallback
@@ -52,10 +52,13 @@ export const useMultilineDescription = (
     measure();
 
     const observer = new ResizeObserver(measure);
-    observer.observe(description);
+    observer.observe(node);
 
     return () => observer.disconnect();
-  }, [hasDescription]);
+  }, [descriptionId, hasDescriptionText]);
 
-  return { isMultiline, contentRef, descriptionProps: {} };
+  return {
+    isMultiline: hasDescriptionText && isMultiline,
+    descriptionProps: { nativeID: descriptionId },
+  };
 };

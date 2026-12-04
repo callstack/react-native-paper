@@ -237,7 +237,7 @@ const ListAccordion = ({
   const [expanded, setExpanded] = React.useState<boolean>(
     expandedProp || false
   );
-  const { isDescriptionMultiline, contentRef, descriptionProps, rowContext } =
+  const { isDescriptionMultiline, descriptionProps, rowContext } =
     useListRow(!!description);
 
   const handlePressAction = (e: GestureResponderEvent) => {
@@ -419,10 +419,7 @@ const ListAccordion = ({
                     ),
                   })
                 : null}
-              <View
-                ref={contentRef}
-                style={[styles.contentItem, styles.content, contentStyle]}
-              >
+              <View style={[styles.contentItem, styles.content, contentStyle]}>
                 <Text
                   variant="bodyLarge"
                   theme={theme}
