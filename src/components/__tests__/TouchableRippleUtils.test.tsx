@@ -108,6 +108,19 @@ describe('getWebStateLayerColor', () => {
 });
 
 describe('getAndroidRippleColor', () => {
+  // React Native's own types allow `alpha: null`, which it treats as unset.
+  it('takes a null alpha as the pressed alpha', () => {
+    setReactNativeMinor(86);
+
+    expect(
+      getAndroidRippleColor({
+        theme: LightTheme,
+        rippleColor: '#123456',
+        alpha: null,
+      })
+    ).toEqual({ color: '#123456', alpha: stateOpacity.pressed });
+  });
+
   it('passes the color as it is with the pressed alpha on React Native 0.86', () => {
     setReactNativeMinor(86);
 
@@ -162,6 +175,17 @@ describe('getAndroidRippleColor', () => {
 });
 
 describe('getAndroidRippleBackground', () => {
+  it('fills in the pressed alpha when the background sets it to undefined', () => {
+    setReactNativeMinor(86);
+
+    expect(
+      getAndroidRippleBackground({
+        theme: LightTheme,
+        background: { color: 'red', alpha: undefined },
+      })
+    ).toEqual({ color: 'red', alpha: stateOpacity.pressed });
+  });
+
   it('fills in the pressed alpha when the background sets none', () => {
     setReactNativeMinor(86);
 

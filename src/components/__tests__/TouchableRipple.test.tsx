@@ -581,7 +581,52 @@ describe('TouchableRipple', () => {
   });
 
   describe('on iOS', () => {
-    Platform.OS = 'ios';
+    beforeEach(() => {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    const getUnderlay = () => screen.getByTestId('ripple').children[0];
+
+    it('draws a rippleColor underlay at the pressed opacity', async () => {
+      await render(
+        <TouchableRipple
+          testID="ripple"
+          testOnly_pressed
+          rippleColor="red"
+          onPress={() => {}}
+        >
+          <Text>Press me!</Text>
+        </TouchableRipple>
+      );
+
+      expect(getUnderlay()).toHaveStyle({
+        backgroundColor: 'red',
+        opacity: tokens.md.sys.state.opacity.pressed,
+      });
+    });
+
+    it('draws an underlayColor as it is', async () => {
+      await render(
+        <TouchableRipple
+          testID="ripple"
+          testOnly_pressed
+          rippleColor="red"
+          underlayColor="#00000020"
+          onPress={() => {}}
+        >
+          <Text>Press me!</Text>
+        </TouchableRipple>
+      );
+
+      expect(getUnderlay()).toHaveStyle({ backgroundColor: '#00000020' });
+      expect(getUnderlay()).not.toHaveStyle({
+        opacity: tokens.md.sys.state.opacity.pressed,
+      });
+    });
 
     it('displays the underlay when pressed', async () => {
       const { toJSON } = await render(
