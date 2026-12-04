@@ -108,3 +108,37 @@ it('ignores Space on a disabled row on web', async () => {
   expect(space.preventDefault).not.toHaveBeenCalled();
   expect(onValueChange).not.toHaveBeenCalled();
 });
+
+it('start-aligns the label with position="leading" in LTR and web RTL', async () => {
+  const { Platform } = require('react-native');
+  const { LocaleProvider } = require('../../../core/locale');
+
+  await render(
+    <RadioButton.Item
+      label="Leading item"
+      value="first"
+      position="leading"
+      status="checked"
+      onPress={() => {}}
+    />
+  );
+  expect(
+    screen.getByText('Leading item', { includeHiddenElements: true })
+  ).toHaveStyle({ textAlign: 'left' });
+
+  jest.replaceProperty(Platform, 'OS', 'web');
+  await render(
+    <LocaleProvider direction="rtl">
+      <RadioButton.Item
+        label="Leading RTL"
+        value="first"
+        position="leading"
+        status="checked"
+        onPress={() => {}}
+      />
+    </LocaleProvider>
+  );
+  expect(
+    screen.getByText('Leading RTL', { includeHiddenElements: true })
+  ).toHaveStyle({ textAlign: 'right' });
+});
