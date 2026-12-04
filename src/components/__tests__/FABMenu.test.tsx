@@ -14,7 +14,6 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
-import color from 'color';
 import * as Reanimated from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
@@ -269,10 +268,7 @@ it('presses an item with a ripple in its content color', async () => {
 
   expect(spy).toHaveBeenCalledWith(
     expect.objectContaining({
-      rippleColor: color(String(LightTheme.colors.onPrimaryContainer))
-        .alpha(tokens.md.sys.state.opacity.pressed)
-        .rgb()
-        .string(),
+      rippleColor: LightTheme.colors.onPrimaryContainer,
     })
   );
 
@@ -633,10 +629,7 @@ describe('dismissing the menu', () => {
       );
       expect(spy).not.toHaveBeenCalledWith(
         expect.objectContaining({
-          rippleColor: color(String(LightTheme.colors.onPrimaryContainer))
-            .alpha(tokens.md.sys.state.opacity.pressed)
-            .rgb()
-            .string(),
+          rippleColor: LightTheme.colors.onPrimaryContainer,
         })
       );
 

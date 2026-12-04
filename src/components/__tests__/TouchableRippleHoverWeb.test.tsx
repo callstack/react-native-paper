@@ -13,6 +13,7 @@ import color from 'color';
 
 import { render, screen } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
+import { tokens } from '../../theme/tokens';
 import type { PressableProps } from '../TouchableRipple/Pressable';
 // The bare specifier resolves to .native under the jest preset, so the web file
 // needs the extension or it never runs.
@@ -43,8 +44,8 @@ jest.mock('../TouchableRipple/Pressable', () => {
   };
 });
 
-const hoverColor = color(String(LightTheme.colors.stateLayerPressed))
-  .fade(0.5)
+const hoverColor = color(String(LightTheme.colors.onSurface))
+  .alpha(tokens.md.sys.state.opacity.hovered)
   .rgb()
   .string();
 const hoverLayer = `linear-gradient(${hoverColor}, ${hoverColor})`;

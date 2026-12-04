@@ -20,11 +20,12 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
+import color from 'color';
 
 import { ownFocusEvent, render, screen } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
+import { tokens } from '../../theme/tokens';
 import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
-import { getAndroidRippleBackground } from '../TouchableRipple/utils';
 
 describe('TouchableRipple', () => {
   it('renders children correctly', async () => {
@@ -276,12 +277,16 @@ describe('TouchableRipple', () => {
       );
     });
 
-    // React Native 0.85 and older throw "Unexpected color given for Ripple
-    // color" for a ripple color `processColor` doesn't turn into a number.
-    // Jest's `PlatformColor` is the iOS one, which processes to an object as
-    // the Android one does.
-    describe('with a PlatformColor ripple color', () => {
+    // React Native 0.86 made the native ripple take a `PlatformColor` and an
+    // `alpha`. Older versions throw "Unexpected color given for Ripple color"
+    // for a color `processColor` doesn't turn into a number, and ignore
+    // `alpha`. Jest's `PlatformColor` is the iOS one, which processes to an
+    // object as the Android one does.
+    describe('ripple color', () => {
       const platformColor = PlatformColor('@android:color/system_accent1_600');
+      const pressed = tokens.md.sys.state.opacity.pressed;
+      const withPressedAlpha = (value: string) =>
+        processColor(color(value).alpha(pressed).rgb().string());
 
       const setReactNativeMinor = (minor: number) => {
         const constants = Platform.constants;
@@ -301,51 +306,26 @@ describe('TouchableRipple', () => {
         jest.spyOn(Platform, 'Version', 'get').mockReturnValue(34);
       });
 
-      it('draws the default ripple on React Native 0.85', async () => {
-        setReactNativeMinor(85);
-        const pressedLayer = processColor(LightTheme.colors.stateLayerPressed);
+      it('draws the opaque onSurface at the pressed alpha by default on React Native 0.86', async () => {
+        setReactNativeMinor(86);
 
         await render(
-          <TouchableRipple
-            testID="ripple"
-            rippleColor={platformColor}
-            onPress={() => {}}
-          >
+          <TouchableRipple testID="ripple" onPress={() => {}}>
             <Text>Press</Text>
           </TouchableRipple>
         );
 
-        expect(pressedLayer).toEqual(expect.any(Number));
         expect(screen.getByTestId('ripple')).toHaveProp(
           'nativeForegroundAndroid',
           expect.objectContaining({
             type: 'RippleAndroid',
-            color: pressedLayer,
+            color: processColor(LightTheme.colors.onSurface),
+            alpha: pressed,
           })
         );
       });
 
-      it("leaves the color to Android on React Native 0.85 when the theme's pressed layer is a PlatformColor too", async () => {
-        setReactNativeMinor(85);
-
-        await render(
-          <TouchableRipple
-            testID="ripple"
-            rippleColor={platformColor}
-            theme={{ colors: { stateLayerPressed: platformColor } }}
-            onPress={() => {}}
-          >
-            <Text>Press</Text>
-          </TouchableRipple>
-        );
-
-        expect(screen.getByTestId('ripple')).toHaveProp(
-          'nativeForegroundAndroid',
-          expect.objectContaining({ type: 'RippleAndroid', color: undefined })
-        );
-      });
-
-      it('keeps the PlatformColor on React Native 0.86, which takes it', async () => {
+      it('keeps the PlatformColor on React Native 0.86, with the pressed alpha', async () => {
         setReactNativeMinor(86);
 
         await render(
@@ -360,11 +340,14 @@ describe('TouchableRipple', () => {
 
         expect(screen.getByTestId('ripple')).toHaveProp(
           'nativeForegroundAndroid',
-          expect.objectContaining({ color: processColor(platformColor) })
+          expect.objectContaining({
+            color: processColor(platformColor),
+            alpha: pressed,
+          })
         );
       });
 
-      it('keeps a string ripple color on React Native 0.85', async () => {
+      it('puts the pressed opacity into a string ripple color on React Native 0.85', async () => {
         setReactNativeMinor(85);
 
         await render(
@@ -375,12 +358,37 @@ describe('TouchableRipple', () => {
 
         expect(screen.getByTestId('ripple')).toHaveProp(
           'nativeForegroundAndroid',
-          expect.objectContaining({ color: processColor('red') })
+          expect.objectContaining({
+            color: withPressedAlpha('red'),
+            alpha: null,
+          })
         );
       });
 
-      it("keeps the caller's own background with a string color on React Native 0.85", async () => {
+      it("draws the default theme's onSurface for a PlatformColor on React Native 0.85", async () => {
         setReactNativeMinor(85);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            rippleColor={platformColor}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeForegroundAndroid',
+          expect.objectContaining({
+            type: 'RippleAndroid',
+            color: withPressedAlpha(tokens.md.ref.palette.neutral10),
+          })
+        );
+      });
+
+      it("fills in the pressed alpha of the caller's own background, keeping its other fields", async () => {
+        setReactNativeMinor(86);
 
         await render(
           <TouchableRipple
@@ -397,9 +405,29 @@ describe('TouchableRipple', () => {
           'nativeBackgroundAndroid',
           expect.objectContaining({
             color: processColor('blue'),
+            alpha: pressed,
             borderless: true,
             rippleRadius: 12,
           })
+        );
+      });
+
+      it("keeps the alpha the caller's own background sets", async () => {
+        setReactNativeMinor(86);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            background={{ color: 'blue', alpha: 0.3 }}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeBackgroundAndroid',
+          expect.objectContaining({ color: processColor('blue'), alpha: 0.3 })
         );
       });
 
@@ -425,68 +453,11 @@ describe('TouchableRipple', () => {
           'nativeForegroundAndroid',
           expect.objectContaining({
             type: 'RippleAndroid',
-            color: processColor(LightTheme.colors.stateLayerPressed),
+            color: withPressedAlpha(tokens.md.ref.palette.neutral10),
             borderless: true,
             rippleRadius: 12,
           })
         );
-      });
-
-      it("keeps the caller's own background with a PlatformColor on React Native 0.86, which takes it", async () => {
-        setReactNativeMinor(86);
-
-        await render(
-          <TouchableRipple
-            testID="ripple"
-            background={{
-              color: platformColor,
-              borderless: true,
-              radius: 12,
-              foreground: true,
-            }}
-            onPress={() => {}}
-          >
-            <Text>Press</Text>
-          </TouchableRipple>
-        );
-
-        expect(screen.getByTestId('ripple')).toHaveProp(
-          'nativeForegroundAndroid',
-          expect.objectContaining({
-            type: 'RippleAndroid',
-            color: processColor(platformColor),
-            borderless: true,
-            rippleRadius: 12,
-          })
-        );
-      });
-
-      it("returns the caller's own background object itself when its color can be used", () => {
-        const withString = { color: 'blue', borderless: true };
-        const withoutColor = { borderless: true, radius: 12 };
-        const withPlatformColor = { color: platformColor, radius: 12 };
-
-        setReactNativeMinor(85);
-        expect(
-          getAndroidRippleBackground({
-            theme: LightTheme,
-            background: withString,
-          })
-        ).toBe(withString);
-        expect(
-          getAndroidRippleBackground({
-            theme: LightTheme,
-            background: withoutColor,
-          })
-        ).toBe(withoutColor);
-
-        setReactNativeMinor(86);
-        expect(
-          getAndroidRippleBackground({
-            theme: LightTheme,
-            background: withPlatformColor,
-          })
-        ).toBe(withPlatformColor);
       });
     });
 

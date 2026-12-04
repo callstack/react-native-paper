@@ -22,6 +22,7 @@ import {
 import { SettingsContext } from '../../core/settings';
 import type { Settings } from '../../core/settings';
 import { useInternalTheme } from '../../core/theming';
+import { tokens } from '../../theme/tokens';
 import type { ThemeProp } from '../../theme/types';
 import hasTouchHandler, {
   getNonControlA11yProps,
@@ -138,7 +139,7 @@ const TouchableRipple = ({
   if (TouchableRipple.supported) {
     const androidRipple = rippleEffectEnabled
       ? (getAndroidRippleBackground({ theme, background }) ?? {
-          color: getAndroidRippleColor({
+          ...getAndroidRippleColor({
             theme,
             rippleColor: calculatedRippleColor,
           }),
@@ -182,6 +183,9 @@ const TouchableRipple = ({
               style={[
                 styles.underlay,
                 { backgroundColor: calculatedUnderlayColor },
+                // The ripple color is opaque, so it takes the MD3 pressed
+                // opacity here. An `underlayColor` is drawn as it is.
+                underlayColor == null && styles.pressedUnderlay,
               ]}
             />
           )}
@@ -202,6 +206,9 @@ const styles = StyleSheet.create({
   underlay: {
     ...StyleSheet.absoluteFill,
     zIndex: 2,
+  },
+  pressedUnderlay: {
+    opacity: tokens.md.sys.state.opacity.pressed,
   },
 });
 

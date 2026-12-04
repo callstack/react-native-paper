@@ -12,17 +12,19 @@ The ripple effect on the iOS platform is replaced by a highlight effect.
 
 ## Customize ripple effect color in component
 
-The `rippleColor` prop of `TouchableRipple` sets the color of the ripple effect. For example, to make the ripple effect a translucent red, pass the color value to the prop:
+The `rippleColor` prop of `TouchableRipple` sets the color of the ripple effect, `theme.colors.onSurface` by default. Pass an opaque color, such as the color of the content the ripple is on: `TouchableRipple` draws it at the Material Design 3 pressed opacity (0.10), and the hover layer on web at the hover opacity (0.08). For example, for a red ripple:
 
 ```typescript
 <TouchableRipple
-  rippleColor="#FF000020"
+  rippleColor="#FF0000"
   onPress={() => console.log('Pressed')}>
   <Text>Press me</Text>
 </TouchableRipple>
 ```
 
-On Android with React Native 0.85 or older, the native ripple can't take a `PlatformColor`. A `rippleColor` that is one, such as any color of `DynamicLightTheme` and `DynamicDarkTheme`, is replaced by Paper's default ripple color, `theme.colors.stateLayerPressed`, without a warning. So on those versions, apps on the dynamic themes don't get a ripple in their system colors.
+The opacity multiplies the color's own alpha, so a translucent color draws fainter still.
+
+On Android with React Native 0.85 or older, the native ripple can't take a `PlatformColor` or an `alpha`. There, the opacity goes into the color, and a `rippleColor` that can't take it, such as any color of `DynamicLightTheme` and `DynamicDarkTheme`, is replaced by the `onSurface` color of `LightTheme` or `DarkTheme`, without a warning. So on those versions, apps on the dynamic themes don't get a ripple in their system colors.
 
 ## Disable ripple effect in all components
 

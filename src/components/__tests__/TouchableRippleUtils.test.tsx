@@ -1,25 +1,153 @@
-import { PlatformColor } from 'react-native';
+import { Platform, PlatformColor } from 'react-native';
 
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import color from 'color';
 
+import { DarkTheme, LightTheme } from '../../theme/schemes';
 import { tokens } from '../../theme/tokens';
-import { getRippleColorFromContent } from '../TouchableRipple/utils';
+import {
+  getAndroidRippleBackground,
+  getAndroidRippleColor,
+  getTouchableRippleColors,
+  getWebStateLayerColor,
+  multiplyAlpha,
+} from '../TouchableRipple/utils';
 
 const stateOpacity = tokens.md.sys.state.opacity;
+const platformColor = PlatformColor('@android:color/system_accent1_600');
 
-describe('getRippleColorFromContent', () => {
-  it('defaults to the content color at the pressed-state opacity', () => {
-    expect(getRippleColorFromContent({ contentColor: '#123456' })).toBe(
-      color('#123456').alpha(stateOpacity.pressed).rgb().string()
+const withAlpha = (value: string, alpha: number) =>
+  color(value).alpha(alpha).rgb().string();
+
+const setReactNativeMinor = (minor: number) => {
+  const constants = Platform.constants;
+  jest.spyOn(Platform, 'constants', 'get').mockReturnValue({
+    ...constants,
+    reactNativeVersion: { major: 0, minor, patch: 0, prerelease: undefined },
+  });
+};
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe('getTouchableRippleColors', () => {
+  it("defaults the ripple to the theme's opaque onSurface", () => {
+    expect(
+      getTouchableRippleColors({ theme: LightTheme }).calculatedRippleColor
+    ).toBe(LightTheme.colors.onSurface);
+  });
+});
+
+describe('multiplyAlpha', () => {
+  it('sets an opaque color to the given alpha', () => {
+    expect(multiplyAlpha('#123456', stateOpacity.pressed)).toBe(
+      withAlpha('#123456', stateOpacity.pressed)
     );
   });
 
-  it('returns undefined when the content color is not a plain string', () => {
+  it("multiplies into the color's own alpha", () => {
+    expect(multiplyAlpha('rgba(0, 0, 0, 0.5)', 0.1)).toBe(
+      withAlpha('#000000', 0.05)
+    );
+  });
+
+  it('keeps a transparent color transparent', () => {
+    expect(multiplyAlpha('transparent', stateOpacity.pressed)).toBe(
+      withAlpha('#000000', 0)
+    );
+  });
+
+  it('returns undefined for a color it cannot parse', () => {
+    expect(multiplyAlpha(platformColor, 0.1)).toBeUndefined();
+    expect(multiplyAlpha('var(--x)', 0.1)).toBeUndefined();
+  });
+});
+
+describe('getWebStateLayerColor', () => {
+  it('applies the opacity to the ripple color', () => {
     expect(
-      getRippleColorFromContent({
-        contentColor: PlatformColor('?attr/colorPrimary'),
+      getWebStateLayerColor({
+        theme: LightTheme,
+        rippleColor: '#123456',
+        opacity: stateOpacity.hovered,
       })
-    ).toBeUndefined();
+    ).toBe(withAlpha('#123456', stateOpacity.hovered));
+  });
+
+  it('falls back to onSurface for a string it cannot parse', () => {
+    expect(
+      getWebStateLayerColor({
+        theme: LightTheme,
+        rippleColor: 'var(--x)',
+        opacity: stateOpacity.pressed,
+      })
+    ).toBe(
+      withAlpha(String(LightTheme.colors.onSurface), stateOpacity.pressed)
+    );
+  });
+});
+
+describe('getAndroidRippleColor', () => {
+  it('passes the color as it is with the pressed alpha on React Native 0.86', () => {
+    setReactNativeMinor(86);
+
+    expect(
+      getAndroidRippleColor({ theme: LightTheme, rippleColor: platformColor })
+    ).toEqual({ color: platformColor, alpha: stateOpacity.pressed });
+  });
+
+  it('puts the pressed opacity into a string color on React Native 0.85', () => {
+    setReactNativeMinor(85);
+
+    expect(
+      getAndroidRippleColor({ theme: LightTheme, rippleColor: '#123456' })
+    ).toEqual({ color: withAlpha('#123456', stateOpacity.pressed) });
+  });
+
+  it.each([
+    ['light', LightTheme, tokens.md.ref.palette.neutral10],
+    ['dark', DarkTheme, tokens.md.ref.palette.neutral90],
+  ])(
+    "swaps a PlatformColor for the default %s theme's onSurface on React Native 0.85",
+    (_, theme, onSurface) => {
+      setReactNativeMinor(85);
+
+      expect(
+        getAndroidRippleColor({ theme, rippleColor: platformColor })
+      ).toEqual({ color: withAlpha(onSurface, stateOpacity.pressed) });
+    }
+  );
+});
+
+describe('getAndroidRippleBackground', () => {
+  it('fills in the pressed alpha when the background sets none', () => {
+    setReactNativeMinor(86);
+
+    expect(
+      getAndroidRippleBackground({
+        theme: LightTheme,
+        background: { color: 'red', borderless: true },
+      })
+    ).toEqual({ color: 'red', borderless: true, alpha: stateOpacity.pressed });
+  });
+
+  it("keeps the background's own alpha", () => {
+    setReactNativeMinor(86);
+
+    expect(
+      getAndroidRippleBackground({
+        theme: LightTheme,
+        background: { color: 'red', alpha: 0.3 },
+      })
+    ).toEqual({ color: 'red', alpha: 0.3 });
+  });
+
+  it('returns a background without a color as it is', () => {
+    const background = { borderless: true };
+
+    expect(getAndroidRippleBackground({ theme: LightTheme, background })).toBe(
+      background
+    );
   });
 });
