@@ -23,7 +23,6 @@ import Appbar from '../Appbar/Appbar';
 import AppbarAction from '../Appbar/AppbarAction';
 import AppbarBackAction from '../Appbar/AppbarBackAction';
 import AppbarContent from '../Appbar/AppbarContent';
-import BottomNavigation from '../BottomNavigation/BottomNavigation';
 import Button from '../Button/Button';
 import Card from '../Card/Card';
 import CheckboxItem from '../Checkbox/CheckboxItem';
@@ -39,6 +38,7 @@ import IconButton from '../IconButton/IconButton';
 import ListAccordion from '../List/ListAccordion';
 import ListItem from '../List/ListItem';
 import MenuItem from '../Menu/MenuItem';
+import NavigationBar from '../NavigationBar/NavigationBar';
 import RadioButtonItem from '../RadioButton/RadioButtonItem';
 import SegmentedButtons from '../SegmentedButtons/SegmentedButtons';
 import Snackbar from '../Snackbar';
@@ -150,9 +150,9 @@ describe('focus ring wiring', () => {
   // The bar clips (`overflow: 'hidden'`) and tabs fill it edge to edge, so an
   // outward ring loses its top and bottom. Rendered through a custom
   // `renderTouchable` so the test runs the ring path on every platform.
-  it('BottomNavigation.Bar rings its tabs inward', async () => {
+  it('NavigationBar rings its tabs inward', async () => {
     await render(
-      <BottomNavigation.Bar
+      <NavigationBar
         navigationState={{
           index: 0,
           routes: [
@@ -565,6 +565,79 @@ describe('focus ring wiring', () => {
   });
 });
 
+describe('IconButton focus ring', () => {
+  it('draws one ring, on the view that carries the outline', async () => {
+    await render(
+      <IconButton
+        icon="heart"
+        mode="outlined"
+        aria-label="Favorite"
+        onPress={() => {}}
+      />
+    );
+
+    await focusFirstFocusable();
+
+    const root = (screen as unknown as { root: Node }).root;
+    const ringed = walk(root, (n) => style(n).outlineStyle === 'solid');
+    expect(ringed).toHaveLength(1);
+    // The border sits on the same view, so the ring clears it.
+    expect(style(ringed[0])).toMatchObject({
+      outlineOffset: OUTWARD,
+      borderWidth: 1,
+    });
+  });
+
+  it('takes its placement from `focusRing`', async () => {
+    await render(
+      <IconButton
+        icon="heart"
+        aria-label="Favorite"
+        onPress={() => {}}
+        focusRing="inward"
+      />
+    );
+
+    await focusFirstFocusable();
+
+    const root = (screen as unknown as { root: Node }).root;
+    const ringed = walk(root, (n) => style(n).outlineStyle === 'solid');
+    // One ring only: the caller's value must not also reach the touchable.
+    expect(ringed).toHaveLength(1);
+    expect(style(ringed[0]).outlineOffset).toBe(INWARD);
+  });
+
+  it('draws no ring with focusRing="none"', async () => {
+    await render(
+      <IconButton
+        icon="heart"
+        aria-label="Favorite"
+        onPress={() => {}}
+        focusRing="none"
+      />
+    );
+
+    await focusFirstFocusable();
+
+    expect(ringOffset()).toBeUndefined();
+  });
+
+  it('draws no ring while disabled', async () => {
+    await render(
+      <IconButton
+        icon="heart"
+        aria-label="Favorite"
+        onPress={() => {}}
+        disabled
+      />
+    );
+
+    await focusFirstFocusable();
+
+    expect(ringOffset()).toBeUndefined();
+  });
+});
+
 // A component's `theme` prop sets its ring color, not only the provider's.
 describe('focus ring color follows the theme prop', () => {
   const theme = { colors: { secondary: 'rgb(255, 0, 0)' } };
@@ -631,8 +704,8 @@ describe('focus ring color follows the theme prop', () => {
       </DataTableRow>,
     ],
     [
-      'BottomNavigation.Bar',
-      <BottomNavigation.Bar
+      'NavigationBar',
+      <NavigationBar
         key="bar"
         navigationState={{
           index: 0,

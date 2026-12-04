@@ -107,14 +107,14 @@ A theme usually contains the following properties:
   - `errorContainer`
   - `onErrorContainer`
 
-  > Surfaces at elevation levels 0-5 are tinted via color overlays based on the primary color, such as app bars or menus. The addition of a grade from 0-5 introduces tonal variation to the surface baseline.
+  > Surfaces at elevation levels 1-5, such as a `Surface` without a `backgroundColor`, use neutral surface tones. Menus and banners use the `surfaceContainer` and `surfaceContainerLow` roles instead. The addition of a grade from 0-5 introduces tonal variation to the surface baseline.
   - `elevation` (`object`)
     - `level0` - transparent
-    - `level1` - 5% opacity
-    - `level2` - 8% opacity
-    - `level3` - 11% opacity
-    - `level4` - 12% opacity
-    - `level5` - 14% opacity
+    - `level1` - `neutral96` in light, `neutral10` in dark, as `surfaceContainerLow`
+    - `level2` - `neutral94` in light, `neutral12` in dark, as `surfaceContainer`
+    - `level3` - `neutral92` in light, `neutral17` in dark, as `surfaceContainerHigh`
+    - `level4` - `neutral92` in light, `neutral17` in dark, as `surfaceContainerHigh`
+    - `level5` - `neutral90` in light, `neutral22` in dark, as `surfaceContainerHighest`
 
   > Colors for disabled state
   - `surfaceDisabled`
@@ -149,7 +149,7 @@ Paper merges a custom theme onto `DarkTheme` when it sets `dark: true`, and onto
 
 It works the same whether or not you pass a custom `theme`. With `'auto'`, Paper starts from the setting the device had when the app launched and follows every change after that.
 
-When reduce motion is on, Paper's components skip their animations. A few still move: the `ActivityIndicator` rotation, the indeterminate `ProgressBar` and the `TouchableRipple` ripple on web. The `TextInput` label and active indicator follow only the device setting: they don't read the `reduceMotion` prop.
+When reduce motion is on, Paper's components skip their animations. A few still move: the `ActivityIndicator` rotation, the indeterminate `ProgressBar` and the `TouchableRipple` ripple on web.
 
 To turn Paper's animations off in tests and screenshots, whatever the device setting, pass `reduceMotion="on"`:
 
@@ -256,7 +256,11 @@ export default function Main() {
 
 ### Sync dynamic colors with system colors
 
-React Native Paper provides built-in support for Android dynamic colors through `DynamicLightTheme` and `DynamicDarkTheme`. These themes use React Native's `PlatformColor` API to map all Material Design 3 color roles to Android system colors, so any changes the user makes to their system palette are automatically reflected in the app.
+React Native Paper provides built-in support for Android dynamic colors through `DynamicLightTheme` and `DynamicDarkTheme`. These themes use React Native's `PlatformColor` API to map the Material Design 3 color roles to Android system colors, so any changes the user makes to their system palette are automatically reflected in the app.
+
+On Android 12 and 13 (API 31 to 33), Android has no system color for some roles, so these keep the colors of `LightTheme` and `DarkTheme` there: `error`, `onError`, `errorContainer`, `onErrorContainer`, `background`, `surface`, `surfaceBright`, `surfaceDim`, `surfaceContainer` and `surfaceContainerHigh`, plus `surfaceContainerLow` in the light theme, and `surfaceContainerLowest` and `surfaceContainerHighest` in the dark theme. From Android 14 (API 34), these roles follow the system too.
+
+The dynamic themes also keep the `elevation` levels of `LightTheme` and `DarkTheme` on every Android version, since they aren't mapped to system colors. So a `Surface` without a `backgroundColor`, an elevated `Card` and your own styles that read `colors.elevation.level1` to `level5` don't follow the system palette. To give a surface the system colors, read the `surfaceContainer` roles instead, for example `surfaceContainerLow` for `level1` and `surfaceContainer` for `level2`.
 
 :::info
 Dynamic colors require Android 12 (API 31+). On older Android versions and all other platforms, these themes fall back to the default `LightTheme` / `DarkTheme`.
@@ -276,6 +280,44 @@ export default function Main() {
 
   return (
     <PaperProvider theme={isDarkMode ? DynamicDarkTheme : DynamicLightTheme}>
+      <App />
+    </PaperProvider>
+  );
+}
+```
+
+To keep your own themes where dynamic colors aren't supported, check `isDynamicColorSupported`. It's a boolean exported from `react-native-paper`: `true` on Android 12 (API 31) and later, and `false` on older Android versions and on every other platform.
+
+```tsx
+import { useColorScheme } from 'react-native';
+import {
+  DarkTheme,
+  DynamicDarkTheme,
+  DynamicLightTheme,
+  isDynamicColorSupported,
+  LightTheme,
+  PaperProvider,
+} from 'react-native-paper';
+import App from './src/App';
+
+const myLightTheme = {
+  ...LightTheme,
+  colors: { ...LightTheme.colors, primary: '#8E24AA' },
+};
+
+const myDarkTheme = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, primary: '#CE93D8' },
+};
+
+const lightTheme = isDynamicColorSupported ? DynamicLightTheme : myLightTheme;
+const darkTheme = isDynamicColorSupported ? DynamicDarkTheme : myDarkTheme;
+
+export default function Main() {
+  const isDarkMode = useColorScheme() === 'dark';
+
+  return (
+    <PaperProvider theme={isDarkMode ? darkTheme : lightTheme}>
       <App />
     </PaperProvider>
   );
@@ -345,14 +387,14 @@ import {
 
 const Stack = createNativeStackNavigator();
 
-const { LightTheme } = adaptNavigationTheme({
+const { LightTheme: NavigationLightTheme } = adaptNavigationTheme({
   reactNavigationLight: DefaultTheme,
 });
 
 export default function App() {
   return (
     <PaperProvider theme={PaperLightTheme}>
-      <NavigationContainer theme={LightTheme}>
+      <NavigationContainer theme={NavigationLightTheme}>
         <Stack.Navigator initialRouteName="Home">
           <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="Details" component={DetailsScreen} />
@@ -414,6 +456,30 @@ export default function Main() {
   );
 }
 ```
+
+`Theme` requires every key, so it doesn't fit a partial theme kept in a variable. Type the variable with `ProviderProps['theme']`, the type that the `theme` props of `PaperProvider`, `ThemeProvider` and Paper's components take:
+
+```tsx
+import * as React from 'react';
+import { PaperProvider, type ProviderProps } from 'react-native-paper';
+import App from './src/App';
+
+const theme: ProviderProps['theme'] = {
+  colors: {
+    primary: 'tomato',
+  },
+};
+
+export default function Main() {
+  return (
+    <PaperProvider theme={theme}>
+      <App />
+    </PaperProvider>
+  );
+}
+```
+
+The type includes `undefined`. If the variable must always hold a theme, type it with `NonNullable<ProviderProps['theme']>`.
 
 ### Advanced theme overrides
 
@@ -503,6 +569,26 @@ export default function HomeScreen() {
 
 React Native Paper ships with Material Design 3 (Material You) only. Customize the default experience by extending `LightTheme` or `DarkTheme` (see [Extending the theme](#extending-the-theme) and [Advanced theme overrides](#advanced-theme-overrides)).
 
+## Applying a theme to part of the app
+
+To change the theme of every component in one part of your app, wrap that part in `ThemeProvider`. Like a component's `theme` prop, its `theme` is merged deeply onto the theme above it, so pass only the keys you change:
+
+```js
+import * as React from 'react';
+import { Button, ThemeProvider } from 'react-native-paper';
+
+export default function CheckoutActions() {
+  return (
+    <ThemeProvider theme={{ colors: { primary: 'tomato' } }}>
+      <Button>Pay</Button>
+      <Button mode="outlined">Cancel</Button>
+    </ThemeProvider>
+  );
+}
+```
+
+Unlike `PaperProvider`, `ThemeProvider` doesn't choose between `LightTheme` and `DarkTheme` from `dark`. To show part of the app in the dark theme, pass `DarkTheme` itself.
+
 ## Applying a theme to a paper component
 
 If you want to change the theme for a certain component from the library, you can directly pass the `theme` prop to the component. The theme passed as the prop is merged with the theme from the `PaperProvider`:
@@ -513,10 +599,7 @@ import { Button } from 'react-native-paper';
 
 export default function ButtonExample() {
   return (
-    <Button
-      shape="square"
-      theme={{ shapes: { corner: { medium: 15 } } }}
-    >
+    <Button shape="square" theme={{ shapes: { corner: { medium: 15 } } }}>
       Press me
     </Button>
   );
@@ -548,12 +631,30 @@ Now you can use your `FancyButton` component everywhere instead of using `Button
 ## Dark Theme
 
 Since 3.0 we adapt dark theme to follow [Material design guidelines](https://material.io/design/color/dark-theme.html). <br/>
-In contrast to light theme, dark theme by default uses `surface` colour instead of `primary` on large components like `Appbar` or `BottomNavigation`.<br/>
+In contrast to light theme, dark theme by default uses `surface` colour instead of `primary` on large components like `Appbar` or `NavigationBar`.<br/>
 The dark theme adds a white overlay with opacity depending on elevation of surfaces. It uses it for the better accentuation of surface elevation. Using only shadow is highly imperceptible on dark surfaces.
 
 If you don't use a custom theme, Paper will automatically change between the default theme and the default dark theme, depending on device settings.
 
-Otherwise, your custom theme will need to handle it manually, using React Native's [Appearance API](https://reactnative.dev/docs/appearance).
+`PaperProvider` follows the device setting only when it gets no `theme`. With a `theme`, it uses `DarkTheme` only when that theme sets `dark: true`, so a theme that only changes colors, such as `theme={{ colors: { primary: '#8E24AA' } }}`, stays light in dark mode. A nested `PaperProvider` with such a theme stays light inside a dark app too, because it doesn't read the theme above it. To follow the device setting with a custom theme, pick `LightTheme` or `DarkTheme` with React Native's [`useColorScheme()`](https://reactnative.dev/docs/usecolorscheme) and spread your colors over it:
+
+```tsx
+import * as React from 'react';
+import { useColorScheme } from 'react-native';
+import { DarkTheme, LightTheme, PaperProvider } from 'react-native-paper';
+import App from './src/App';
+
+export default function Main() {
+  const base = useColorScheme() === 'dark' ? DarkTheme : LightTheme;
+  const theme = { ...base, colors: { ...base.colors, primary: '#8E24AA' } };
+
+  return (
+    <PaperProvider theme={theme}>
+      <App />
+    </PaperProvider>
+  );
+}
+```
 
 ## Gotchas
 

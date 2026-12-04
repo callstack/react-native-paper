@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import type {
+  ColorValue,
   HostInstance,
   LayoutChangeEvent,
   StyleProp,
@@ -113,9 +114,14 @@ export type Props = Omit<ViewProps, 'style'> & {
   contentStyle?: StyleProp<ViewStyle>;
   /**
    * @supported Available in v5.x with theme version 3
-   * Changes Banner shadow and background on iOS and Android.
+   * Changes Banner shadow on iOS and Android. The banner background is
+   * `theme.colors.surfaceContainerLow` and is not affected by `elevation`.
    */
   elevation?: Elevation;
+  /**
+   * Background color of the banner. Overrides `theme.colors.surfaceContainerLow`.
+   */
+  backgroundColor?: ColorValue;
   /**
    * Whether the message should interrupt whatever the screen reader is saying
    * instead of waiting for it to finish. Use it for messages that need
@@ -196,6 +202,7 @@ const Banner = ({
   actions = [],
   contentStyle,
   elevation = 1,
+  backgroundColor,
   style,
   theme: themeOverrides,
   onShowAnimationFinished = () => {},
@@ -240,6 +247,9 @@ const Banner = ({
   });
 
   const getDuration = useMotionDuration();
+  const { medium1: showDuration, short4: hideDuration } = theme.motion.duration;
+  const { standardDecelerate, standardAccelerate } = theme.motion.easing;
+  const [x1, y1, x2, y2] = visible ? standardDecelerate : standardAccelerate;
 
   const prevVisible = React.useRef<boolean | null>(null);
 
@@ -266,8 +276,8 @@ const Banner = ({
     position.value = withTiming(
       visible ? 1 : 0,
       {
-        duration: getDuration(visible ? 250 : 200),
-        easing: Easing.inOut(Easing.ease),
+        duration: getDuration(visible ? showDuration : hideDuration),
+        easing: Easing.bezier(x1, y1, x2, y2),
         reduceMotion: ReduceMotion.Never,
       },
       (finished) => {
@@ -279,7 +289,19 @@ const Banner = ({
         }
       }
     );
-  }, [getDuration, hideCallback, position, showCallback, visible]);
+  }, [
+    getDuration,
+    hideCallback,
+    hideDuration,
+    position,
+    showCallback,
+    showDuration,
+    visible,
+    x1,
+    x2,
+    y1,
+    y2,
+  ]);
 
   const surfaceStyle = useAnimatedStyle(() => ({
     opacity: interpolate(position.value, [0, 0.1, 1], [0, 1, 1]),
@@ -556,6 +578,7 @@ const Banner = ({
       {...rest}
       style={[surfaceStyle, style]}
       theme={theme}
+      backgroundColor={backgroundColor ?? colors.surfaceContainerLow}
       elevation={elevation}
     >
       <View ref={wrapperRef} style={[styles.wrapper, contentStyle]}>

@@ -17,6 +17,9 @@ import * as Reanimated from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
 import { fireEvent, render, screen, userEvent } from '../../test-utils';
+import { LightTheme } from '../../theme/schemes';
+import { Palette } from '../../theme/tokens';
+import type { Elevation, Theme } from '../../theme/types';
 import Banner from '../Banner';
 import type { Props as BannerProps } from '../Banner';
 import PaperText from '../Typography/Text';
@@ -130,6 +133,34 @@ it('renders visible banner, with action buttons and with image', async () => {
   ).toJSON();
 
   expect(tree).toMatchSnapshot();
+});
+
+const elevations: Elevation[] = [0, 1, 2, 3, 4, 5];
+
+elevations.forEach((elevation) =>
+  it(`keeps the banner background at elevation ${elevation}`, async () => {
+    await render(
+      <Banner visible elevation={elevation} testID="banner">
+        Text
+      </Banner>
+    );
+
+    expect(screen.getByTestId('banner')).toHaveStyle({
+      backgroundColor: LightTheme.colors.surfaceContainerLow,
+    });
+  })
+);
+
+it('renders banner with a custom background color', async () => {
+  await render(
+    <Banner visible testID="banner" backgroundColor={Palette.error60}>
+      Text
+    </Banner>
+  );
+
+  expect(screen.getByTestId('banner')).toHaveStyle({
+    backgroundColor: Palette.error60,
+  });
 });
 
 it('render visible banner, with custom theme', async () => {
@@ -1692,6 +1723,67 @@ describe('animations', () => {
       });
       expect(showCallback).toHaveBeenCalledTimes(0);
       expect(hideCallback).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('when the theme changes while the component is mounted', () => {
+    const themeWithSurface = (surface: string): Theme => ({
+      ...LightTheme,
+      colors: { ...LightTheme.colors, surface },
+      motion: {
+        ...LightTheme.motion,
+        easing: {
+          ...LightTheme.motion.easing,
+          standardDecelerate: [...LightTheme.motion.easing.standardDecelerate],
+          standardAccelerate: [...LightTheme.motion.easing.standardAccelerate],
+        },
+      },
+    });
+
+    it('should not cause another open/close animation', async () => {
+      const view = await render(
+        <Banner
+          onShowAnimationFinished={showCallback}
+          onHideAnimationFinished={hideCallback}
+          theme={themeWithSurface('white')}
+          visible={false}
+        >
+          Text
+        </Banner>
+      );
+
+      await view.rerender(
+        <Banner
+          onShowAnimationFinished={showCallback}
+          onHideAnimationFinished={hideCallback}
+          theme={themeWithSurface('white')}
+          visible
+        >
+          Text
+        </Banner>
+      );
+
+      await act(() => {
+        jest.runAllTimers();
+      });
+      expect(showCallback).toHaveBeenCalledTimes(1);
+
+      await view.rerender(
+        <Banner
+          onShowAnimationFinished={showCallback}
+          onHideAnimationFinished={hideCallback}
+          theme={themeWithSurface('black')}
+          visible
+        >
+          Text
+        </Banner>
+      );
+
+      await act(() => {
+        jest.runAllTimers();
+      });
+      expect(showCallback).toHaveBeenCalledTimes(1);
+      expect(hideCallback).not.toHaveBeenCalled();
     });
   });
 

@@ -9,7 +9,7 @@ export const themeColors = {
       backgroundColor: 'theme.colors.surface',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   'Appbar.Action': {
@@ -30,11 +30,12 @@ export const themeColors = {
       backgroundColor: 'theme.colors.surface',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   Banner: {
     '-': {
+      backgroundColor: 'theme.colors.surfaceContainerLow',
       textColor: 'theme.colors.onSurface',
       'action textColor': 'theme.colors.primary',
     },
@@ -168,10 +169,15 @@ export const themeColors = {
     inactive: {
       'iconColor/textColor': 'theme.colors.onSurfaceVariant',
     },
+    focused: {
+      focusIndicatorColor: 'theme.colors.secondary',
+      'iconColor/textColor (inactive)': 'theme.colors.onSurface',
+    },
   },
   'Drawer.Section': {
     '-': {
       titleColor: 'theme.colors.onSurfaceVariant',
+      dividerColor: 'theme.colors.outlineVariant',
     },
   },
   FAB: {
@@ -219,62 +225,78 @@ export const themeColors = {
     },
   },
   IconButton: {
+    default: {
+      standard: {
+        iconColor: 'theme.colors.onSurfaceVariant',
+      },
+      outlined: {
+        iconColor: 'theme.colors.onSurfaceVariant',
+        borderColor: 'theme.colors.outlineVariant',
+      },
+      filled: {
+        backgroundColor: 'theme.colors.primary',
+        iconColor: 'theme.colors.onPrimary',
+      },
+      tonal: {
+        backgroundColor: 'theme.colors.secondaryContainer',
+        iconColor: 'theme.colors.onSecondaryContainer',
+      },
+    },
     selected: {
-      default: {
+      standard: {
         iconColor: 'theme.colors.primary',
       },
       outlined: {
         backgroundColor: 'theme.colors.inverseSurface',
         iconColor: 'theme.colors.inverseOnSurface',
       },
-      contained: {
+      filled: {
         backgroundColor: 'theme.colors.primary',
         iconColor: 'theme.colors.onPrimary',
       },
-      'contained-tonal': {
+      tonal: {
+        backgroundColor: 'theme.colors.secondary',
+        iconColor: 'theme.colors.onSecondary',
+      },
+    },
+    unselected: {
+      standard: {
+        iconColor: 'theme.colors.onSurfaceVariant',
+      },
+      outlined: {
+        iconColor: 'theme.colors.onSurfaceVariant',
+        borderColor: 'theme.colors.outlineVariant',
+      },
+      filled: {
+        backgroundColor: 'theme.colors.surfaceContainer',
+        iconColor: 'theme.colors.onSurfaceVariant',
+      },
+      tonal: {
         backgroundColor: 'theme.colors.secondaryContainer',
         iconColor: 'theme.colors.onSecondaryContainer',
       },
     },
-    unselected: {
-      default: {
-        iconColor: 'theme.colors.onSurfaceVariant',
-      },
-      outlined: {
-        iconColor: 'theme.colors.onSurfaceVariant',
-        borderColor: 'theme.colors.outline',
-      },
-      contained: {
-        backgroundColor: 'theme.colors.surfaceVariant',
-        iconColor: 'theme.colors.primary',
-      },
-      'contained-tonal': {
-        backgroundColor: 'theme.colors.surfaceVariant',
-        iconColor: 'theme.colors.onSurfaceVariant',
-      },
-    },
     disabled: {
-      default: {
-        iconColor: 'theme.colors.onSurfaceDisabled',
+      standard: {
+        iconColor: 'theme.colors.onSurface',
       },
       outlined: {
-        backgroundColor: 'theme.colors.surfaceDisabled',
-        iconColor: 'theme.colors.onSurfaceDisabled',
-        borderColor: 'theme.colors.surfaceDisabled',
+        iconColor: 'theme.colors.onSurface',
+        borderColor: 'theme.colors.outlineVariant',
       },
-      contained: {
-        backgroundColor: 'theme.colors.surfaceDisabled',
-        iconColor: 'theme.colors.onSurfaceDisabled',
+      filled: {
+        backgroundColor: 'theme.colors.onSurface',
+        iconColor: 'theme.colors.onSurface',
       },
-      'contained-tonal': {
-        backgroundColor: 'theme.colors.surfaceDisabled',
-        iconColor: 'theme.colors.onSurfaceDisabled',
+      tonal: {
+        backgroundColor: 'theme.colors.onSurface',
+        iconColor: 'theme.colors.onSurface',
       },
     },
   },
   Menu: {
     '-': {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   'Menu.Item': {
@@ -300,11 +322,11 @@ export const themeColors = {
   },
   Searchbar: {
     '-': {
-      backgroundColor: 'theme.colors.elevation.level3',
-      placeholderTextColor: 'theme.colors.onSurface',
-      textColor: 'theme.colors.onSurfaceVariant',
+      backgroundColor: 'theme.colors.surfaceContainerHigh',
+      placeholderTextColor: 'theme.colors.onSurfaceVariant',
+      textColor: 'theme.colors.onSurface',
       selectionColor: 'theme.colors.primary',
-      iconColor: 'theme.colors.onSurfaceVariant',
+      iconColor: 'theme.colors.onSurface',
       trailingIconColor: 'theme.colors.onSurfaceVariant',
       dividerColor: 'theme.colors.outline',
     },
