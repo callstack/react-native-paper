@@ -255,15 +255,18 @@ const Banner = ({
   const [exited, setExited] = React.useState(false);
 
   // only a finished animation is a transition the consumer asked to be told
-  // about, so an interrupted one leaves the callbacks alone
+  // about, so an interrupted one leaves the callbacks alone. a busy js thread
+  // can also take the next `visible` change before the report of an animation
+  // that already finished, so a report for the state the banner has left is
+  // dropped too
   const showCallback = useLatestCallback((result: { finished: boolean }) => {
-    if (result.finished) {
+    if (result.finished && visible) {
       onShowAnimationFinished(result);
     }
   });
 
   const hideCallback = useLatestCallback((result: { finished: boolean }) => {
-    if (!result.finished) {
+    if (!result.finished || visible) {
       return;
     }
 

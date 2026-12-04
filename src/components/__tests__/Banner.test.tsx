@@ -38,6 +38,32 @@ const showBanner = async (props: Omit<BannerProps, 'visible'>) => {
   return view;
 };
 
+// a busy js thread can take the next `visible` change before the report of an
+// animation that already finished on the ui thread. this holds those reports
+// back until `release`
+const holdAnimationReports = () => {
+  const worklets = jest.requireMock<typeof import('react-native-worklets')>(
+    'react-native-worklets'
+  );
+  const { scheduleOnRN } = worklets;
+  const pending: Array<() => void> = [];
+  const spy = jest
+    .spyOn(worklets, 'scheduleOnRN')
+    .mockImplementation((...call) => {
+      pending.push(() => scheduleOnRN(...call));
+    });
+
+  return {
+    // the mock delivers each report in a microtask, which the fake timers
+    // hold too, so run those without moving the clock
+    release: () => {
+      spy.mockRestore();
+      pending.splice(0).forEach((run) => run());
+      jest.runAllTicks();
+    },
+  };
+};
+
 jest.mock('react-native-reanimated', () => {
   const ReanimatedModule = jest.requireActual<
     typeof import('react-native-reanimated')
@@ -1780,6 +1806,70 @@ describe('animations', () => {
       });
       expect(showCallback).toHaveBeenCalledTimes(0);
       expect(hideCallback).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the content when a finished hide reports back after the next show', async () => {
+      const reports = holdAnimationReports();
+
+      const view = await render(
+        <Banner
+          onShowAnimationFinished={showCallback}
+          onHideAnimationFinished={hideCallback}
+          visible
+          message="Text"
+        />
+      );
+      await view.rerender(
+        <Banner
+          onShowAnimationFinished={showCallback}
+          onHideAnimationFinished={hideCallback}
+          visible={false}
+          message="Text"
+        />
+      );
+      await act(() => {
+        jest.runAllTimers();
+      });
+      await view.rerender(
+        <Banner
+          onShowAnimationFinished={showCallback}
+          onHideAnimationFinished={hideCallback}
+          visible
+          message="Text"
+        />
+      );
+      await act(() => {
+        reports.release();
+      });
+
+      expect(screen.getByText('Text')).toBeOnTheScreen();
+      expect(hideCallback).not.toHaveBeenCalled();
+    });
+
+    it('drops the report of a finished show that arrives after the next hide', async () => {
+      const reports = holdAnimationReports();
+
+      const view = await showBanner({
+        onShowAnimationFinished: showCallback,
+        onHideAnimationFinished: hideCallback,
+        message: 'Text',
+      });
+      await act(() => {
+        jest.runAllTimers();
+      });
+      await view.rerender(
+        <Banner
+          onShowAnimationFinished={showCallback}
+          onHideAnimationFinished={hideCallback}
+          visible={false}
+          message="Text"
+        />
+      );
+      await act(() => {
+        reports.release();
+      });
+
+      expect(showCallback).not.toHaveBeenCalled();
     });
   });
 
