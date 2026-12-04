@@ -214,6 +214,12 @@ export type Props = Omit<TextInputProps, 'style'> & {
    */
   testID?: string;
   /**
+   * NativeWind class name forwarded to the outer surface and text input.
+   * On web, use an important utility such as `!bg-amber-200` to override
+   * the theme's surface background.
+   */
+  className?: string;
+  /**
    * @optional
    */
   theme?: ThemeProp;
@@ -277,6 +283,7 @@ const Searchbar = ({
   testID,
   onFocus,
   onBlur,
+  className,
   ref,
   ...rest
 }: Props) => {
@@ -415,6 +422,7 @@ const Searchbar = ({
       transitionDuration={reduceMotion ? 0 : theme.motion.duration.medium2}
       elevation={elevation}
       theme={theme}
+      {...(className != null ? { className } : null)}
     >
       <IconButton
         role="button"
@@ -461,6 +469,7 @@ const Searchbar = ({
         onFocus={handleFocus}
         onBlur={handleBlur}
         {...rest}
+        {...(className != null ? { className } : null)}
       />
       {loading ? (
         <ActivityIndicator style={styles.v3Loader} />
