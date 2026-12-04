@@ -1243,20 +1243,64 @@ it('places StartAccessory before EndAccessory in the tree when LTR', async () =>
 });
 
 it('does not expose the placeholder string when the TextInput is not focused', async () => {
-  await render(
-    <TextInput
-      label="Email"
-      value=""
-      onChangeText={() => {}}
-      placeholder="e.g. user@example.com"
-      testID="tf-input"
-    />
-  );
+  const platformOS = jest.replaceProperty(Platform, 'OS', 'android');
 
-  /* Empty, not a blank: a blank is read as the field's text. */
-  // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
-  expect(screen.getByTestId('tf-input').props.placeholder).toBe('');
+  try {
+    await render(
+      <TextInput
+        label="Email"
+        value=""
+        onChangeText={() => {}}
+        placeholder="e.g. user@example.com"
+        testID="tf-input"
+      />
+    );
+
+    /* Empty, not a blank: a blank is read as the field's text. */
+    // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
+    expect(screen.getByTestId('tf-input').props.placeholder).toBe('');
+  } finally {
+    platformOS.restore();
+  }
 });
+
+// VoiceOver reads the placeholder as the empty field's value, also with
+// Speak Hints off, so iOS only makes it transparent while the label covers it.
+it.each([false, true])(
+  'keeps the placeholder transparent on iOS until the label floats away (multiline: %s)',
+  async (multiline) => {
+    await render(
+      <TextInput
+        label="Email"
+        value=""
+        onChangeText={() => {}}
+        placeholder="e.g. user@example.com"
+        multiline={multiline}
+        testID="tf-input"
+      />
+    );
+
+    const input = screen.getByPlaceholderText('e.g. user@example.com');
+    expect(input).toHaveProp('placeholderTextColor', 'transparent');
+
+    await fireEvent(input, 'focus');
+
+    // The label still rests over the input when the field takes focus.
+    expect(input).toHaveProp('placeholderTextColor', 'transparent');
+
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(input).toHaveProp(
+      'placeholderTextColor',
+      LightTheme.colors.onSurfaceVariant
+    );
+
+    await fireEvent(input, 'blur');
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(input).toHaveProp('placeholderTextColor', 'transparent');
+  }
+);
 
 it('shows placeholder when unfocused and no label is given', async () => {
   await render(
@@ -1271,60 +1315,6 @@ it('shows placeholder when unfocused and no label is given', async () => {
   // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
   expect(screen.getByTestId('tf-input-no-label').props.placeholder).toBe(
     'Search'
-  );
-});
-
-it('shows placeholder when the TextInput is focused, once the label floats away', async () => {
-  await render(
-    <TextInput
-      label="Email"
-      value=""
-      onChangeText={() => {}}
-      placeholder="e.g. user@example.com"
-      testID="tf-input"
-    />
-  );
-
-  await fireEvent(screen.getByTestId('tf-input'), 'focus');
-
-  // The label still rests over the input when the field takes focus.
-  // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
-  expect(screen.getByTestId('tf-input').props.placeholder).toBe('');
-
-  await act(() => jest.advanceTimersByTimeAsync(1000));
-
-  // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
-  expect(screen.getByTestId('tf-input').props.placeholder).toBe(
-    'e.g. user@example.com'
-  );
-});
-
-it('shows placeholder on multiline TextInput when focused, once the label floats away', async () => {
-  await render(
-    <TextInput
-      label="Notes"
-      value=""
-      onChangeText={() => {}}
-      placeholder="Add a note…"
-      multiline
-      testID="tf-multiline"
-    />
-  );
-
-  // iOS multiline fields keep a blank (react-native#31573).
-  // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
-  expect(screen.getByTestId('tf-multiline').props.placeholder).toBe(' ');
-
-  await fireEvent(screen.getByTestId('tf-multiline'), 'focus');
-
-  // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
-  expect(screen.getByTestId('tf-multiline').props.placeholder).toBe(' ');
-
-  await act(() => jest.advanceTimersByTimeAsync(1000));
-
-  // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
-  expect(screen.getByTestId('tf-multiline').props.placeholder).toBe(
-    'Add a note…'
   );
 });
 
@@ -1404,40 +1394,52 @@ it.each(['filled', 'outlined'] as const)(
 );
 
 it('keeps the input of an empty, unfocused TextInput visible with a blank placeholder while its label rests in place', async () => {
-  await render(
-    <TextInput
-      label="Email"
-      value=""
-      onChangeText={() => {}}
-      placeholder="e.g. user@example.com"
-      testID="tf-input"
-    />
-  );
+  const platformOS = jest.replaceProperty(Platform, 'OS', 'android');
 
-  // Fading the input out would also remove it from the native accessibility
-  // tree, so the resting label covers a blank placeholder instead.
-  expect(screen.getByTestId('tf-input')).toBeVisible();
-  expect(
-    screen.queryByPlaceholderText('e.g. user@example.com')
-  ).not.toBeOnTheScreen();
+  try {
+    await render(
+      <TextInput
+        label="Email"
+        value=""
+        onChangeText={() => {}}
+        placeholder="e.g. user@example.com"
+        testID="tf-input"
+      />
+    );
+
+    // Fading the input out would also remove it from the native accessibility
+    // tree, so the resting label covers a blank placeholder instead.
+    expect(screen.getByTestId('tf-input')).toBeVisible();
+    expect(
+      screen.queryByPlaceholderText('e.g. user@example.com')
+    ).not.toBeOnTheScreen();
+  } finally {
+    platformOS.restore();
+  }
 });
 
 it('does not expose the placeholder string again after the TextInput loses focus', async () => {
-  await render(
-    <TextInput
-      label="Email"
-      value=""
-      onChangeText={() => {}}
-      placeholder="e.g. user@example.com"
-      testID="tf-input"
-    />
-  );
+  const platformOS = jest.replaceProperty(Platform, 'OS', 'android');
 
-  await fireEvent(screen.getByTestId('tf-input'), 'focus');
-  await fireEvent(screen.getByTestId('tf-input'), 'blur');
+  try {
+    await render(
+      <TextInput
+        label="Email"
+        value=""
+        onChangeText={() => {}}
+        placeholder="e.g. user@example.com"
+        testID="tf-input"
+      />
+    );
 
-  // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
-  expect(screen.getByTestId('tf-input').props.placeholder).toBe('');
+    await fireEvent(screen.getByTestId('tf-input'), 'focus');
+    await fireEvent(screen.getByTestId('tf-input'), 'blur');
+
+    // eslint-disable-next-line no-restricted-syntax -- TODO: replace TestInstance props access with a user-visible assertion.
+    expect(screen.getByTestId('tf-input').props.placeholder).toBe('');
+  } finally {
+    platformOS.restore();
+  }
 });
 
 it('keeps a lone StartAccessory before the input in both LTR and RTL (tree order)', async () => {
