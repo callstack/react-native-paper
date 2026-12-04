@@ -38,7 +38,6 @@ import Surface from '../Surface';
 import type { SurfaceStyle } from '../Surface';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
-import { getRippleColorFromContent } from '../TouchableRipple/utils';
 import Text from '../Typography/Text';
 
 // Elevation levels (MD3) used by the `elevated` mode: level 1 at rest,
@@ -398,11 +397,6 @@ const Button = ({
     ]
   );
 
-  const rippleColor = React.useMemo(
-    () => getRippleColorFromContent({ contentColor: labelColor }),
-    [labelColor]
-  );
-
   const containerColor =
     backgroundOpacity < 1 ? 'transparent' : backgroundColor;
 
@@ -506,7 +500,7 @@ const Button = ({
           onBlur={focusTarget.onBlur}
           style={[innerClipStyle, ...focusTarget.style]}
           background={background}
-          rippleColor={rippleColor}
+          rippleColor={labelColor}
           onPress={onPress}
           onLongPress={onLongPress}
           onPressIn={hasPassedTouchHandler ? handlePressIn : undefined}
