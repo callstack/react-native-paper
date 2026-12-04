@@ -106,6 +106,22 @@ describe('TouchableRipple hover (web)', () => {
     });
   });
 
+  it('keeps the hover layer translucent for a theme with a CSS variable onSurface', async () => {
+    await render(
+      <TouchableRipple
+        onPress={() => {}}
+        theme={{ colors: { onSurface: 'var(--on-surface)' } }}
+        testID="ripple"
+      >
+        <Text>Button</Text>
+      </TouchableRipple>
+    );
+
+    expect(screen.getByTestId('ripple')).toHaveStyle({
+      backgroundImage: hoverLayer,
+    });
+  });
+
   it('does not paint a hover layer for a ripple color that is not a string', async () => {
     await render(
       <TouchableRipple

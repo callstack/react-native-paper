@@ -69,6 +69,26 @@ export const getTouchableRippleColors = ({
   };
 };
 
+// The `onSurface` of the default light or dark theme, for a ripple color that
+// can't take the state layer opacity: on Android with React Native 0.85 or
+// older, or a CSS variable on web. It's taken from the palette, so it's always
+// a string `color` can parse.
+const getFallbackRippleColor = (theme: InternalTheme) =>
+  getRoleColor(tokens.md.ref.palette, {
+    mode: theme.dark ? 'dark' : 'light',
+    role: 'onSurface',
+  });
+
+// Multiplies `factor` into the alpha of a color `color` can parse. Throws for
+// one it can't.
+const applyAlpha = (value: string, factor: number) => {
+  const parsed = color(value);
+  return parsed
+    .alpha(parsed.alpha() * factor)
+    .rgb()
+    .string();
+};
+
 /**
  * Multiplies `factor` into the alpha of a string color, so an opaque color
  * ends up at `factor` and a transparent one stays transparent. Returns
@@ -84,11 +104,7 @@ export const multiplyAlpha = (
   }
 
   try {
-    const parsed = color(value);
-    return parsed
-      .alpha(parsed.alpha() * factor)
-      .rgb()
-      .string();
+    return applyAlpha(value, factor);
   } catch {
     return undefined;
   }
@@ -96,8 +112,9 @@ export const multiplyAlpha = (
 
 /**
  * The ripple color for web at the given state layer opacity. A string `color`
- * can't parse, such as `var(--x)`, falls back to the theme's `onSurface`. A
- * color that isn't a string is returned as it is, and gets no hover layer.
+ * can't parse, such as `var(--x)`, falls back to the theme's `onSurface`, and
+ * then to the default theme's, so the layer always keeps its opacity. A color
+ * that isn't a string is returned as it is, and gets no hover layer.
  */
 export const getWebStateLayerColor = ({
   theme,
@@ -115,7 +132,7 @@ export const getWebStateLayerColor = ({
   return (
     multiplyAlpha(rippleColor, opacity) ??
     multiplyAlpha(theme.colors.onSurface, opacity) ??
-    rippleColor
+    applyAlpha(getFallbackRippleColor(theme), opacity)
   );
 };
 
@@ -127,15 +144,6 @@ const nativeRippleTakesAlpha = () => {
   const { major, minor } = Platform.constants.reactNativeVersion;
   return major > 0 || minor >= 86;
 };
-
-// The `onSurface` of the default light or dark theme, for a ripple color
-// older React Native versions can't draw. It's taken from the palette, so
-// it's always a string `color` can parse.
-const getFallbackRippleColor = (theme: InternalTheme) =>
-  getRoleColor(tokens.md.ref.palette, {
-    mode: theme.dark ? 'dark' : 'light',
-    role: 'onSurface',
-  });
 
 /**
  * The `color` and `alpha` of the native Android ripple, with the MD3 pressed

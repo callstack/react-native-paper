@@ -98,7 +98,9 @@ export type Props = PressableProps & {
    * hover layer on web takes the hovered opacity (0.08). It also colors the
    * highlight on iOS when there's no `underlayColor`. On Android with React
    * Native 0.85 or older, a color the native ripple can't take, such as a
-   * `PlatformColor`, falls back to the default theme's `onSurface`.
+   * `PlatformColor`, falls back to the default theme's `onSurface`. On web, a
+   * color the opacity can't be put into, such as a CSS variable, falls back to
+   * `theme.colors.onSurface`, and then to the default theme's `onSurface`.
    */
   rippleColor?: ColorValue;
   /**

@@ -86,6 +86,25 @@ describe('getWebStateLayerColor', () => {
       withAlpha(String(LightTheme.colors.onSurface), stateOpacity.pressed)
     );
   });
+
+  it.each([
+    ['light', LightTheme],
+    ['dark', DarkTheme],
+  ])(
+    "falls back to the default %s theme's onSurface when the theme's is a CSS variable too",
+    (_, theme) => {
+      expect(
+        getWebStateLayerColor({
+          theme: {
+            ...theme,
+            colors: { ...theme.colors, onSurface: 'var(--on-surface)' },
+          },
+          rippleColor: 'var(--on-surface)',
+          opacity: stateOpacity.pressed,
+        })
+      ).toBe(withAlpha(String(theme.colors.onSurface), stateOpacity.pressed));
+    }
+  );
 });
 
 describe('getAndroidRippleColor', () => {
