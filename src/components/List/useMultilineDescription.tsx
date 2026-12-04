@@ -1,11 +1,7 @@
 import * as React from 'react';
-import type { TextProps, View } from 'react-native';
+import type { View } from 'react-native';
 
-type MultilineDescription = {
-  isMultiline: boolean;
-  contentRef: React.RefObject<React.ComponentRef<typeof View> | null>;
-  descriptionProps: Pick<TextProps, 'onTextLayout'>;
-};
+import type { MultilineDescription } from './useMultilineDescription.types';
 
 const LINE_TOLERANCE_PX = 1;
 

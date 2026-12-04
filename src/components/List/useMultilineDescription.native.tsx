@@ -1,11 +1,7 @@
 import * as React from 'react';
-import type { TextLayoutEvent, TextProps, View } from 'react-native';
+import type { TextLayoutEvent, View } from 'react-native';
 
-type MultilineDescription = {
-  isMultiline: boolean;
-  contentRef: React.RefObject<React.ComponentRef<typeof View> | null>;
-  descriptionProps: Pick<TextProps, 'onTextLayout'>;
-};
+import type { MultilineDescription } from './useMultilineDescription.types';
 
 export const useMultilineDescription = (
   hasDescription: boolean

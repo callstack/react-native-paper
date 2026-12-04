@@ -4,6 +4,7 @@ import type { ColorValue, StyleProp, TextProps, ViewStyle } from 'react-native';
 
 import { ListTokens } from './tokens';
 import { useMultilineDescription } from './useMultilineDescription';
+import type { MultilineDescription } from './useMultilineDescription.types';
 import type { ColorRole, InternalTheme, ThemeProp } from '../../theme/types';
 
 type Description =
@@ -126,6 +127,13 @@ export const getSelectedStateProps = ({
     : { 'aria-selected': selected };
 };
 
+type ListRow = {
+  isDescriptionMultiline: boolean;
+  contentRef: MultilineDescription['contentRef'];
+  descriptionProps: MultilineDescription['descriptionProps'];
+  rowContext: { verticalPadding: number };
+};
+
 /**
  * Tracks whether the description wraps to more lines, which changes the
  * row's vertical padding and where its leading and trailing elements sit.
@@ -135,7 +143,7 @@ export const getSelectedStateProps = ({
  * `contentRef` to the title and description column and spread
  * `descriptionProps` on the description `Text`.
  */
-export const useListRow = (hasDescription: boolean) => {
+export const useListRow = (hasDescription: boolean): ListRow => {
   const {
     isMultiline: isDescriptionMultiline,
     contentRef,
