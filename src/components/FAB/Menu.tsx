@@ -605,7 +605,9 @@ const MorphingTrigger = ({
         size={size}
         variant={triggerVariant}
         containerColor={triggerContainerColor}
-        contentColor={triggerContentColor}
+        // Shell draws its press and hover state layers in its content color.
+        // The open trigger is the close button, so they take its color then.
+        contentColor={expanded ? closeColors.content : triggerContentColor}
         visible={visible}
         onPress={onPress}
         disabled={disabled}
