@@ -403,7 +403,10 @@ const MenuItem = ({
             aria-label={ariaLabel ?? label}
             // `aria-hidden` and `pointerEvents` don't take collapsed items
             // out of the tab order. An open menu has one tab stop, as the
-            // menu pattern asks, and the arrow keys move it.
+            // menu pattern asks, and the arrow keys move it. On Android,
+            // `focusable={false}` leaves a view focusable while it is
+            // `accessible`, so a collapsed item is not accessible either.
+            accessible={expanded}
             focusable={expanded}
             tabIndex={expanded && (Platform.OS !== 'web' || tabbable) ? 0 : -1}
             style={[
@@ -943,6 +946,11 @@ const Menu = ({
         >
           <ScrollView
             ref={scrollRef}
+            // On Android a scroll view is focusable while it scrolls, and
+            // takes focus itself when none of its items can.
+            scrollEnabled={
+              Platform.OS === 'android' ? effectiveExpanded : undefined
+            }
             keyboardShouldPersistTaps="handled"
             style={[
               styles.itemsScroll,
