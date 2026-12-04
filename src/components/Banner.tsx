@@ -256,25 +256,33 @@ const Banner = ({
 
   // only a finished animation is a transition the consumer asked to be told
   // about, so an interrupted one leaves the callbacks alone. a busy js thread
-  // can also take the next `visible` change before the report of an animation
-  // that already finished, so a report for the state the banner has left is
-  // dropped too
-  const showCallback = useLatestCallback((result: { finished: boolean }) => {
-    if (result.finished && visible) {
-      onShowAnimationFinished(result);
-    }
-  });
+  // can also take one or more `visible` changes before the report of an
+  // animation that already finished, so each change gets a number and a
+  // report only counts for the change that started it. the number moves in
+  // the effect, after the render that changed `visible`, and checking
+  // `visible` too covers that gap
+  const transition = React.useRef(0);
 
-  const hideCallback = useLatestCallback((result: { finished: boolean }) => {
-    if (!result.finished || visible) {
-      return;
+  const showCallback = useLatestCallback(
+    (result: { finished: boolean }, id: number) => {
+      if (result.finished && visible && id === transition.current) {
+        onShowAnimationFinished(result);
+      }
     }
+  );
 
-    // the content can only leave the tree once the hide animation is over, and
-    // that has to happen on the react thread
-    setExited(true);
-    onHideAnimationFinished(result);
-  });
+  const hideCallback = useLatestCallback(
+    (result: { finished: boolean }, id: number) => {
+      if (!result.finished || visible || id !== transition.current) {
+        return;
+      }
+
+      // the content can only leave the tree once the hide animation is over,
+      // and that has to happen on the react thread
+      setExited(true);
+      onHideAnimationFinished(result);
+    }
+  );
 
   const getDuration = useMotionDuration();
   const { medium1: showDuration, short4: hideDuration } = theme.motion.duration;
@@ -298,6 +306,9 @@ const Banner = ({
       return;
     }
 
+    transition.current += 1;
+    const id = transition.current;
+
     if (visible) {
       // the content has to be back in the tree before it can slide in
       setExited(false);
@@ -313,9 +324,9 @@ const Banner = ({
       (finished) => {
         const result = { finished: finished ?? false };
         if (visible) {
-          scheduleOnRN(showCallback, result);
+          scheduleOnRN(showCallback, result, id);
         } else {
-          scheduleOnRN(hideCallback, result);
+          scheduleOnRN(hideCallback, result, id);
         }
       }
     );

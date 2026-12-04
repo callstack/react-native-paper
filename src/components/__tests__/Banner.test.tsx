@@ -1871,6 +1871,57 @@ describe('animations', () => {
 
       expect(showCallback).not.toHaveBeenCalled();
     });
+
+    const banner = (visible: boolean) => (
+      <Banner
+        onShowAnimationFinished={showCallback}
+        onHideAnimationFinished={hideCallback}
+        visible={visible}
+        message="Text"
+      />
+    );
+
+    it('reports one hide when a hide, a show and a hide all report late', async () => {
+      const reports = holdAnimationReports();
+      const view = await render(banner(true));
+      await view.rerender(banner(false));
+      await act(() => {
+        jest.runAllTimers();
+      });
+      await view.rerender(banner(true));
+      await view.rerender(banner(false));
+      await act(() => {
+        jest.runAllTimers();
+      });
+      await act(() => {
+        reports.release();
+      });
+
+      expect(
+        screen.queryByText('Text', { includeHiddenElements: true })
+      ).toBeNull();
+      expect(hideCallback).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports one show when a show, a hide and a show all report late', async () => {
+      const reports = holdAnimationReports();
+      const view = await render(banner(false));
+      await view.rerender(banner(true));
+      await act(() => {
+        jest.runAllTimers();
+      });
+      await view.rerender(banner(false));
+      await view.rerender(banner(true));
+      await act(() => {
+        jest.runAllTimers();
+      });
+      await act(() => {
+        reports.release();
+      });
+
+      expect(screen.getByText('Text')).toBeOnTheScreen();
+      expect(showCallback).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('when the theme changes while the component is mounted', () => {
