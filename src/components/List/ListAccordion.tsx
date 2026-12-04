@@ -237,7 +237,7 @@ const ListAccordion = ({
   const [expanded, setExpanded] = React.useState<boolean>(
     expandedProp || false
   );
-  const { isDescriptionMultiline, onDescriptionTextLayout, rowContext } =
+  const { isDescriptionMultiline, descriptionProps, rowContext } =
     useListRow(!!description);
 
   const handlePressAction = (e: GestureResponderEvent) => {
@@ -447,7 +447,7 @@ const ListAccordion = ({
                       },
                       descriptionStyle,
                     ]}
-                    onTextLayout={onDescriptionTextLayout}
+                    {...descriptionProps}
                     maxFontSizeMultiplier={descriptionMaxFontSizeMultiplier}
                   >
                     {description}
