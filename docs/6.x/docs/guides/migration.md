@@ -698,26 +698,64 @@ const theme = {
 };
 ```
 
-A hidden `Banner` is now inert while it animates out, then its content unmounts. Children lose their local state on hide.
+`Banner` no longer takes `children`. Pass the text as the `message` string, and anything that isn't plain text, such as a `TextInput`, as `content`. TypeScript reports `children`, and in JavaScript they're ignored:
+
+```diff
+-<Banner visible={visible} actions={actions}>
+-  There was a problem processing a transaction on your credit card.
+-</Banner>
++<Banner
++  visible={visible}
++  actions={actions}
++  message="There was a problem processing a transaction on your credit card."
++/>
+```
+
+The message is plain text, so rich inline text such as bold words or links goes. Put it in `content`, which renders below the message, outside the message's `Text` and outside the live region. A `TextInput` in `content` keeps its focus while you type on iOS, which it didn't inside the message:
+
+```diff
+-<Banner visible={visible} actions={actions}>
+-  Confirm your email
+-  <TextInput label="Email" value={email} onChangeText={setEmail} />
+-</Banner>
++<Banner
++  visible={visible}
++  actions={actions}
++  message="Confirm your email"
++  content={<TextInput label="Email" value={email} onChangeText={setEmail} />}
++/>
+```
+
+A hidden `Banner` is now inert while it animates out, then its message, content and actions unmount. The content loses its local state on hide.
 
 `onShowAnimationFinished` and `onHideAnimationFinished` run only after a `visible` change whose animation finished, not on mount or when interrupted. Under [reduce motion](#reduce-motion) the animation takes 0 ms and still counts as finished.
 
 At most 2 actions render, the rest are ignored with a dev warning. On a window 600dp or wider the actions sit next to the message. The breakpoint follows the window, not the banner.
 
-The banner is now a polite `status` live region instead of `alert`. Use `urgent` for messages that should interrupt:
+The message no longer has the `alert` role. Screen readers announce it politely when the banner goes from hidden to visible, not when it mounts visible or when `message` or `urgent` changes. The content isn't announced. Set the new `urgent` prop for messages that should interrupt:
 
 ```diff
 -<Banner visible={visible} actions={actions}>
-+<Banner visible={visible} actions={actions} urgent>
-   Your payment failed.
- </Banner>
+-  Your payment failed.
+-</Banner>
++<Banner
++  visible={visible}
++  actions={actions}
++  message="Your payment failed."
++  urgent
++/>
 ```
 
-The message is announced only when the banner goes from hidden to visible. Tests that use `getByRole('alert')` need `urgent`, or should find the message by text.
+In tests with React Native Testing Library, `getByRole('alert')` no longer finds the banner, with or without `urgent`. Find the message by its text instead:
+
+```diff
+-screen.getByRole('alert');
++screen.getByText('Your payment failed.');
+```
 
 The icon is hidden from screen readers. Set `iconAccessibilityLabel` if it carries its own meaning.
 
-When a focused action is removed, focus moves to the next action, or the message:
+When a focused action is removed, focus moves to the action that takes its place, or the one before it, or the message:
 
 - **Web:** keyboard focus moves. On hide, focus returns to the element that had it when the banner showed.
 - **iOS and Android:** the screen reader cursor moves if the action was just pressed. Keyboard focus doesn't move, and nothing is restored on hide.

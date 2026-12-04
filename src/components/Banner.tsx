@@ -55,31 +55,24 @@ const PRESS_RESCUE_WINDOW_MS = 1000;
 // only android and web have a real live region. everywhere else announces by hand
 const hasLiveRegion = () => Platform.OS === 'android' || Platform.OS === 'web';
 
-// a nested <Text> would otherwise be dropped from the announcement
-const extractText = (node: React.ReactNode): string =>
-  React.Children.toArray(node)
-    .map((child) => {
-      if (typeof child === 'string' || typeof child === 'number') {
-        return String(child);
-      }
-      if (React.isValidElement<{ children?: React.ReactNode }>(child)) {
-        return extractText(child.props.children);
-      }
-      return '';
-    })
-    .join('');
-
 type AnimationFinishedCallback = (result: { finished: boolean }) => void;
 
-export type Props = Omit<ViewProps, 'style'> & {
+export type Props = Omit<ViewProps, 'style' | 'children'> & {
   /**
    * Whether banner is currently visible.
    */
   visible: boolean;
   /**
-   * Content that will be displayed inside banner.
+   * Text of the banner. Screen readers announce it when the banner goes from
+   * hidden to visible.
    */
-  children: React.ReactNode;
+  message: string;
+  /**
+   * Content rendered below the message and before the actions, such as a
+   * `TextInput`. Strings and numbers are rendered as body text. It is hidden
+   * with the rest of the banner, and it isn't announced.
+   */
+  content?: React.ReactNode;
   /**
    * Icon to display for the `Banner`. Can be an image.
    */
@@ -154,6 +147,7 @@ export type Props = Omit<ViewProps, 'style'> & {
  * Banner displays a prominent message and related actions.
  *
  * ## Usage
+ * ### Message
  * ```js
  * import * as React from 'react';
  * import { Image } from 'react-native';
@@ -165,6 +159,7 @@ export type Props = Omit<ViewProps, 'style'> & {
  *   return (
  *     <Banner
  *       visible={visible}
+ *       message="There was a problem processing a transaction on your credit card."
  *       actions={[
  *         {
  *           label: 'Fix it',
@@ -185,9 +180,40 @@ export type Props = Omit<ViewProps, 'style'> & {
  *             height: size,
  *           }}
  *         />
- *       )}>
- *       There was a problem processing a transaction on your credit card.
- *     </Banner>
+ *       )}
+ *     />
+ *   );
+ * };
+ *
+ * export default MyComponent;
+ * ```
+ *
+ * ### Content
+ *
+ * Anything that isn't plain text, such as a field, goes in `content`, below the message.
+ *
+ * ```js
+ * import * as React from 'react';
+ * import { Banner, TextInput } from 'react-native-paper';
+ *
+ * const MyComponent = () => {
+ *   const [visible, setVisible] = React.useState(true);
+ *   const [email, setEmail] = React.useState('');
+ *
+ *   return (
+ *     <Banner
+ *       visible={visible}
+ *       message="Confirm your email to keep getting receipts."
+ *       content={
+ *         <TextInput label="Email" value={email} onChangeText={setEmail} />
+ *       }
+ *       actions={[
+ *         {
+ *           label: 'Confirm',
+ *           onPress: () => setVisible(false),
+ *         },
+ *       ]}
+ *     />
  *   );
  * };
  *
@@ -198,7 +224,8 @@ const Banner = ({
   visible,
   icon,
   iconAccessibilityLabel,
-  children,
+  message,
+  content,
   actions = [],
   contentStyle,
   elevation = 1,
@@ -325,10 +352,7 @@ const Banner = ({
     }
   }, [actions.length]);
 
-  const region: Pick<ViewProps, 'role' | 'aria-live'> = urgent
-    ? { role: 'alert', 'aria-live': 'assertive' }
-    : { role: 'status', 'aria-live': 'polite' };
-  const message = extractText(children);
+  const liveRegion = urgent ? 'assertive' : 'polite';
 
   // a region only fires when its text changes while already in the tree, and
   // the banner unmounts when hidden, so the message can never be that change
@@ -373,52 +397,48 @@ const Banner = ({
     return appeared ? announce() : undefined;
   }, [announce, visible]);
 
-  // labels are the natural key, but two actions can carry the same one
+  // tells the actions apart for the focus rescue only. the buttons are keyed
+  // by index, so one whose label changes keeps its view and its focus. two
+  // actions can carry the same label
   const actionKeys = visibleActions.map(({ label }, i) =>
     visibleActions.some((action, j) => j !== i && action.label === label)
       ? `${label}-${i}`
       : label
   );
 
-  // each rendered action's host, by key. a ref per slot would go stale: the
-  // animated touchable reads its ref once, on mount, so an action that moves
-  // up a slot when the one before it goes would keep feeding the old slot
-  const actionNodes = React.useRef(new Map<string, HostInstance>());
-  // one callback per key, rebuilt only when the consumer's touchableRef
+  // each rendered action's host, by slot. the animated touchable reads its
+  // ref once, on mount, and a button keyed by index never changes slot, so
+  // that first ref keeps feeding the right slot
+  const actionNodes = React.useRef<Array<HostInstance | null>>([]);
+  // one callback per slot, rebuilt only when that slot's touchableRef
   // changes: a new callback each render would hand that ref null each commit
-  const actionRefs = React.useRef(
-    new Map<
-      string,
-      {
-        touchableRef: ButtonProps['touchableRef'];
-        ref: React.RefCallback<HostInstance>;
-      }
-    >()
-  );
+  const actionRefs = React.useRef<
+    Array<{
+      touchableRef: ButtonProps['touchableRef'];
+      ref: React.RefCallback<HostInstance>;
+    }>
+  >([]);
   const actionRef = (
-    key: string,
+    slot: number,
     touchableRef: ButtonProps['touchableRef']
   ) => {
-    const cached = actionRefs.current.get(key);
+    const cached = actionRefs.current[slot];
     if (cached && cached.touchableRef === touchableRef) {
       return cached.ref;
     }
 
     const ref = mergeRefs<HostInstance>((node) => {
-      if (node) {
-        actionNodes.current.set(key, node);
-      } else {
-        actionNodes.current.delete(key);
-      }
+      actionNodes.current[slot] = node;
     }, touchableRef);
-    actionRefs.current.set(key, { touchableRef, ref });
+    actionRefs.current[slot] = { touchableRef, ref };
     return ref;
   };
 
   const wrapperRef = React.useRef<React.ComponentRef<typeof View>>(null);
   const messageRef =
     React.useRef<React.ComponentRef<typeof AnimatedText>>(null);
-  // both tracked by key, not slot: when a sibling goes, the survivor moves up.
+  // both tracked by key: an action whose label is gone or has moved may no
+  // longer be on the button that had focus.
   // web only: the action with keyboard focus. native onFocus does not follow
   // the screen reader cursor, so it is not used there
   const focusedKey = React.useRef<string | null>(null);
@@ -498,11 +518,7 @@ const Banner = ({
   React.useLayoutEffect(() => {
     const previousKeys = renderedKeys.current;
     renderedKeys.current = actionKeys;
-    for (const key of actionRefs.current.keys()) {
-      if (!actionKeys.includes(key)) {
-        actionRefs.current.delete(key);
-      }
-    }
+    actionRefs.current.splice(actionCount);
 
     const isWeb = Platform.OS === 'web';
     const press = pressed.current;
@@ -512,7 +528,15 @@ const Banner = ({
         : null;
     const tracked = isWeb ? focusedKey.current : recentPress;
 
-    if (tracked === null || (visible && actionKeys.includes(tracked))) {
+    if (tracked === null) {
+      return;
+    }
+
+    const previousSlot = previousKeys.indexOf(tracked);
+    const slot = actionKeys.indexOf(tracked);
+
+    // still on the button that had focus
+    if (visible && slot !== -1 && slot === previousSlot) {
       return;
     }
 
@@ -529,12 +553,13 @@ const Banner = ({
       return;
     }
 
-    // the action now in the removed one's place, else the one before it,
-    // else the message
-    const slot = Math.min(previousKeys.indexOf(tracked), actionCount - 1);
+    // the same action where it moved to, else the one now in its place, else
+    // the one before it, else the message
+    const targetSlot =
+      slot !== -1 ? slot : Math.min(previousSlot, actionCount - 1);
     const target =
-      slot >= 0
-        ? (actionNodes.current.get(actionKeys[slot]) ?? null)
+      targetSlot >= 0
+        ? (actionNodes.current[targetSlot] ?? null)
         : messageRef.current;
 
     if (!target) {
@@ -542,6 +567,9 @@ const Banner = ({
     }
 
     if (isWeb) {
+      // the target can be the button that already has focus, which then
+      // fires no focus event to track it by
+      focusedKey.current = targetSlot >= 0 ? actionKeys[targetSlot] : null;
       target.focus();
     } else {
       AccessibilityInfo.sendAccessibilityEvent(target, 'focus');
@@ -640,24 +668,39 @@ const Banner = ({
                     // @ts-expect-error: `TextProps` doesn't expose the web-specific `tabIndex` prop.
                     tabIndex={Platform.OS === 'web' ? -1 : undefined}
                   >
-                    {children}
+                    {message}
                   </AnimatedText>
+                  {/* outside the Text, so a field in it keeps its focus, and
+                      outside the live region, so it is never announced */}
+                  {content != null && typeof content !== 'boolean' ? (
+                    <View style={styles.slot}>
+                      {typeof content === 'string' ||
+                      typeof content === 'number' ? (
+                        <Text
+                          variant="bodyMedium"
+                          style={{ color: colors.onSurface }}
+                          maxFontSizeMultiplier={maxFontSizeMultiplier}
+                        >
+                          {content}
+                        </Text>
+                      ) : (
+                        content
+                      )}
+                    </View>
+                  ) : null}
                 </View>
               </View>
               {visibleActions.length ? (
                 <View style={styles.actions}>
                   {visibleActions.map(({ label, ...others }, i) => (
                     <Button
-                      key={actionKeys[i]}
+                      key={i}
                       mode="text"
                       style={styles.button}
                       textColor={colors.primary}
                       theme={theme}
                       {...others}
-                      touchableRef={actionRef(
-                        actionKeys[i],
-                        others.touchableRef
-                      )}
+                      touchableRef={actionRef(i, others.touchableRef)}
                       // only wrapped when given: a Button without onPress
                       // behaves differently from one with
                       onPress={
@@ -690,13 +733,20 @@ const Banner = ({
             </View>
           </Animated.View>
         )}
-        {/* last, so a screen reader reaches the real message first. the
-            region lives on the Text whose content changes: a native View
-            would need accessible to be one, which makes it a keyboard tab
-            stop on android */}
+        {/* last, so a screen reader reaches the real message first. a View
+            whose Text comes and goes: rn maps `aria-live` to a live region
+            on a View only, a child added under one is announced whichever
+            text view android uses, and without `accessible` it is no
+            keyboard tab stop */}
         {hasLiveRegion() ? (
-          <View style={styles.announcer}>
-            <Text {...region}>{announcement}</Text>
+          <View
+            style={styles.announcer}
+            role={urgent ? 'alert' : 'status'}
+            aria-live={liveRegion}
+            // the prop android reads, set directly. `aria-live` covers web
+            accessibilityLiveRegion={liveRegion}
+          >
+            {announcement ? <Text>{announcement}</Text> : null}
           </View>
         ) : null}
       </View>
@@ -749,6 +799,9 @@ const styles = StyleSheet.create({
   message: {
     flex: 1,
     margin: 8,
+  },
+  slot: {
+    marginTop: 8,
   },
   actions: {
     flexDirection: 'row',

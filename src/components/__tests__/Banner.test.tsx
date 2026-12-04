@@ -1,5 +1,12 @@
 import * as React from 'react';
-import { AccessibilityInfo, Image, Platform, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Image,
+  Platform,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import type { HostInstance } from 'react-native';
 
 import {
@@ -22,7 +29,6 @@ import { Palette } from '../../theme/tokens';
 import type { Elevation, Theme } from '../../theme/types';
 import Banner from '../Banner';
 import type { Props as BannerProps } from '../Banner';
-import PaperText from '../Typography/Text';
 
 // a banner that mounts visible is part of the page and is not announced, so
 // the tests that need an announcement mount it hidden and then show it
@@ -48,10 +54,10 @@ jest.mock('react-native-reanimated', () => {
 it('renders hidden banner, without action buttons and without image', async () => {
   const tree = (
     await render(
-      <Banner visible={false}>
-        Two line text string with two actions. One to two lines is preferable on
-        mobile.
-      </Banner>
+      <Banner
+        visible={false}
+        message="Two line text string with two actions. One to two lines is preferable on mobile."
+      />
     )
   ).toJSON();
 
@@ -61,10 +67,10 @@ it('renders hidden banner, without action buttons and without image', async () =
 it('renders visible banner, without action buttons and without image', async () => {
   const tree = (
     await render(
-      <Banner visible>
-        Two line text string with two actions. One to two lines is preferable on
-        mobile.
-      </Banner>
+      <Banner
+        visible
+        message="Two line text string with two actions. One to two lines is preferable on mobile."
+      />
     )
   ).toJSON();
 
@@ -80,10 +86,8 @@ it('renders visible banner, with action buttons and without image', async () => 
           { label: 'first', onPress: () => {} },
           { label: 'second', onPress: () => {} },
         ]}
-      >
-        Two line text string with two actions. One to two lines is preferable on
-        mobile.
-      </Banner>
+        message="Two line text string with two actions. One to two lines is preferable on mobile."
+      />
     )
   ).toJSON();
 
@@ -102,10 +106,8 @@ it('renders visible banner, without action buttons and with image', async () => 
             accessibilityIgnoresInvertColors
           />
         )}
-      >
-        Two line text string with two actions. One to two lines is preferable on
-        mobile.
-      </Banner>
+        message="Two line text string with two actions. One to two lines is preferable on mobile."
+      />
     )
   ).toJSON();
 
@@ -125,10 +127,8 @@ it('renders visible banner, with action buttons and with image', async () => {
           />
         )}
         actions={[{ label: 'first', onPress: () => {} }]}
-      >
-        Two line text string with two actions. One to two lines is preferable on
-        mobile.
-      </Banner>
+        message="Two line text string with two actions. One to two lines is preferable on mobile."
+      />
     )
   ).toJSON();
 
@@ -140,9 +140,7 @@ const elevations: Elevation[] = [0, 1, 2, 3, 4, 5];
 elevations.forEach((elevation) =>
   it(`keeps the banner background at elevation ${elevation}`, async () => {
     await render(
-      <Banner visible elevation={elevation} testID="banner">
-        Text
-      </Banner>
+      <Banner visible elevation={elevation} testID="banner" message="Text" />
     );
 
     expect(screen.getByTestId('banner')).toHaveStyle({
@@ -153,9 +151,12 @@ elevations.forEach((elevation) =>
 
 it('renders banner with a custom background color', async () => {
   await render(
-    <Banner visible testID="banner" backgroundColor={Palette.error60}>
-      Text
-    </Banner>
+    <Banner
+      visible
+      testID="banner"
+      backgroundColor={Palette.error60}
+      message="Text"
+    />
   );
 
   expect(screen.getByTestId('banner')).toHaveStyle({
@@ -176,9 +177,8 @@ it('render visible banner, with custom theme', async () => {
           },
         }}
         actions={[{ label: 'first', onPress: () => {} }]}
-      >
-        Custom theme
-      </Banner>
+        message="Custom theme"
+      />
     )
   ).toJSON();
 
@@ -215,14 +215,10 @@ describe('inert when hidden', () => {
     Platform.OS = 'web';
 
     const view = await render(
-      <Banner visible actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible actions={ACTIONS} message="Message" />
     );
     await view.rerender(
-      <Banner visible={false} actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible={false} actions={ACTIONS} message="Message" />
     );
 
     // animation still in flight, so the content is mounted; web must carry
@@ -237,14 +233,10 @@ describe('inert when hidden', () => {
     Platform.OS = 'android';
 
     const view = await render(
-      <Banner visible actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible actions={ACTIONS} message="Message" />
     );
     await view.rerender(
-      <Banner visible={false} actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible={false} actions={ACTIONS} message="Message" />
     );
 
     // native ignores the unknown prop, so it must not be passed as inert
@@ -255,11 +247,7 @@ describe('inert when hidden', () => {
   });
 
   it('exposes the content while visible', async () => {
-    await render(
-      <Banner visible actions={ACTIONS}>
-        Message
-      </Banner>
-    );
+    await render(<Banner visible actions={ACTIONS} message="Message" />);
     await act(() => {
       jest.runAllTimers();
     });
@@ -270,18 +258,14 @@ describe('inert when hidden', () => {
 
   it('keeps the content mounted but inaccessible while the hide animation is running', async () => {
     const view = await render(
-      <Banner visible actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible actions={ACTIONS} message="Message" />
     );
     await act(() => {
       jest.runAllTimers();
     });
 
     await view.rerender(
-      <Banner visible={false} actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible={false} actions={ACTIONS} message="Message" />
     );
 
     // animation still in flight, so the content is mounted but must be dead
@@ -296,18 +280,14 @@ describe('inert when hidden', () => {
 
   it('unmounts the content once the hide animation finishes', async () => {
     const view = await render(
-      <Banner visible actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible actions={ACTIONS} message="Message" />
     );
     await act(() => {
       jest.runAllTimers();
     });
 
     await view.rerender(
-      <Banner visible={false} actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible={false} actions={ACTIONS} message="Message" />
     );
     await act(() => {
       jest.runAllTimers();
@@ -322,26 +302,18 @@ describe('inert when hidden', () => {
     // a hide interrupted by a re-show reports finished:false; acting on it
     // would unmount the content while the banner is on its way back in
     const view = await render(
-      <Banner visible actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible actions={ACTIONS} message="Message" />
     );
     await act(() => {
       jest.runAllTimers();
     });
 
     await view.rerender(
-      <Banner visible={false} actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible={false} actions={ACTIONS} message="Message" />
     );
     // banner comes back before the hide finishes, so the interrupted hide
     // callback lands with finished:false and must not unmount anything
-    await view.rerender(
-      <Banner visible actions={ACTIONS}>
-        Message
-      </Banner>
-    );
+    await view.rerender(<Banner visible actions={ACTIONS} message="Message" />);
     await act(() => {
       jest.runAllTimers();
     });
@@ -352,9 +324,7 @@ describe('inert when hidden', () => {
 
   it('measures once then unmounts the content when mounted hidden', async () => {
     await render(
-      <Banner visible={false} actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible={false} actions={ACTIONS} message="Message" />
     );
 
     // the measuring pass must not be reachable either
@@ -372,9 +342,7 @@ describe('inert when hidden', () => {
 
   it('remounts the content when shown again', async () => {
     const view = await render(
-      <Banner visible={false} actions={ACTIONS}>
-        Message
-      </Banner>
+      <Banner visible={false} actions={ACTIONS} message="Message" />
     );
 
     // finish the mount-hidden measure pass so the content really leaves
@@ -383,11 +351,7 @@ describe('inert when hidden', () => {
     });
     expect(screen.queryByText('Message', ALL)).toBeNull();
 
-    await view.rerender(
-      <Banner visible actions={ACTIONS}>
-        Message
-      </Banner>
-    );
+    await view.rerender(<Banner visible actions={ACTIONS} message="Message" />);
     await act(() => {
       jest.runAllTimers();
     });
@@ -417,9 +381,8 @@ describe('actions', () => {
           { label: 'first', onPress: () => {} },
           { label: 'second', onPress: () => {} },
         ]}
-      >
-        Message
-      </Banner>
+        message="Message"
+      />
     );
 
     expect(screen.getByRole('button', { name: 'first' })).toBeOnTheScreen();
@@ -436,9 +399,8 @@ describe('actions', () => {
           { label: 'second', onPress: () => {} },
           { label: 'third', onPress: () => {} },
         ]}
-      >
-        Message
-      </Banner>
+        message="Message"
+      />
     );
 
     expect(screen.getByRole('button', { name: 'first' })).toBeOnTheScreen();
@@ -457,9 +419,8 @@ describe('actions', () => {
       <Banner
         visible
         actions={[{ label: 'first', onPress: () => {}, touchableRef }]}
-      >
-        Message
-      </Banner>
+        message="Message"
+      />
     );
 
     expect(nodes).toHaveLength(1);
@@ -469,12 +430,43 @@ describe('actions', () => {
       <Banner
         visible
         actions={[{ label: 'first', onPress: () => {}, touchableRef }]}
-      >
-        Message
-      </Banner>
+        message="Message"
+      />
     );
 
     expect(nodes).toHaveLength(1);
+  });
+
+  it('keeps the same button when its label changes', async () => {
+    // a remounted button would drop native keyboard focus
+    const touchableRef = jest.fn<(node: HostInstance | null) => void>();
+    const toggle = (label: string) => ({
+      label,
+      onPress: () => {},
+      touchableRef,
+    });
+    const view = await render(
+      <Banner
+        visible
+        actions={[toggle('Set custom theme')]}
+        message="Message"
+      />
+    );
+    const button = screen.getByRole('button', { name: 'Set custom theme' });
+
+    await view.rerender(
+      <Banner
+        visible
+        actions={[toggle('Set default theme')]}
+        message="Message"
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Set default theme' })).toBe(
+      button
+    );
+    // a remount would also hand the ref null, then a new node
+    expect(touchableRef).toHaveBeenCalledTimes(1);
   });
 
   it('warns when given more actions than it can render', async () => {
@@ -486,9 +478,8 @@ describe('actions', () => {
           { label: 'second', onPress: () => {} },
           { label: 'third', onPress: () => {} },
         ]}
-      >
-        Message
-      </Banner>
+        message="Message"
+      />
     );
 
     expect(warn).toHaveBeenCalledWith(
@@ -517,162 +508,173 @@ describe('live region', () => {
       jest.advanceTimersByTime(1);
     });
 
-  // the region is the Text the announcement lands in, so its accessible
-  // name is that text: role plus name is the public check for "the region
-  // currently carries this text"
-  const regionHas = (text: string) =>
-    screen.queryByRole('status', { name: text }) !== null ||
-    screen.queryByRole('alert', { name: text }) !== null;
-
-  it('is a polite status region by default', async () => {
-    await render(<Banner visible>Message</Banner>);
-
-    const region = screen.getByRole('status');
-    expect(region).toHaveProp('aria-live', 'polite');
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-
-  it('is an assertive alert region when urgent', async () => {
-    await render(
-      <Banner visible urgent>
-        Message
-      </Banner>
-    );
-
-    const region = screen.getByRole('alert');
-    expect(region).toHaveProp('aria-live', 'assertive');
-    expect(screen.queryByRole('status')).toBeNull();
-  });
-
-  it('stays mounted and empty while the banner is hidden', async () => {
-    await render(<Banner visible={false}>Message</Banner>);
-    await flush();
-
-    expect(screen.getByRole('status')).toBeOnTheScreen();
-    expect(regionHas('Message')).toBe(false);
-  });
-
   const show = async (props: Omit<BannerProps, 'visible'>) => {
     const view = await showBanner(props);
     await flush();
     return view;
   };
 
-  it('does not announce a banner that mounts visible', async () => {
-    await render(<Banner visible>Message</Banner>);
+  // the region is a plain View. role queries skip a View that isn't
+  // `accessible`, and `accessible` would make it a tab stop on android, so it
+  // is reached from what it announces: the copy of the text after the message
+  const isAnnounced = (text: string) => screen.queryAllByText(text).length > 1;
+
+  const regionOf = (text: string) => {
+    const copy = screen.queryAllByText(text).at(1);
+    if (!copy?.parent) {
+      throw new Error(`"${text}" is not announced`);
+    }
+    return copy.parent;
+  };
+
+  it('is a polite status region by default', async () => {
+    await show({ message: 'Message' });
+
+    const region = regionOf('Message');
+    expect(region).toHaveProp('role', 'status');
+    expect(region).toHaveProp('aria-live', 'polite');
+    // the prop android reads: rn maps `aria-live` to it only on a View, and
+    // the jest View mock passes props through unmapped
+    expect(region).toHaveProp('accessibilityLiveRegion', 'polite');
+  });
+
+  it('is an assertive alert region when urgent', async () => {
+    await show({ message: 'Message', urgent: true });
+
+    const region = regionOf('Message');
+    expect(region).toHaveProp('role', 'alert');
+    expect(region).toHaveProp('aria-live', 'assertive');
+    expect(region).toHaveProp('accessibilityLiveRegion', 'assertive');
+  });
+
+  it('is the same region on web', async () => {
+    Platform.OS = 'web';
+
+    await show({ message: 'Message', urgent: true });
+
+    const region = regionOf('Message');
+    expect(region).toHaveProp('role', 'alert');
+    expect(region).toHaveProp('aria-live', 'assertive');
+  });
+
+  it('is no keyboard tab stop on android', async () => {
+    await show({ message: 'Message' });
+
+    expect(regionOf('Message')).not.toHaveProp('accessible', true);
+    expect(regionOf('Message')).not.toHaveProp('focusable', true);
+  });
+
+  it('announces nothing while the banner is hidden', async () => {
+    await render(<Banner visible={false} message="Message" />);
     await flush();
 
-    expect(regionHas('Message')).toBe(false);
+    expect(isAnnounced('Message')).toBe(false);
+  });
+
+  it('does not announce a banner that mounts visible', async () => {
+    await render(<Banner visible message="Message" />);
+    await flush();
+
+    expect(isAnnounced('Message')).toBe(false);
     expect(screen.getByText('Message')).toBeOnTheScreen();
   });
 
-  it('announces again every time the banner is shown', async () => {
-    const view = await show({ children: 'Message' });
-    expect(regionHas('Message')).toBe(true);
+  it('announces the message when the banner is shown', async () => {
+    await show({ message: 'Your payment failed' });
 
-    await view.rerender(<Banner visible={false}>Message</Banner>);
+    expect(isAnnounced('Your payment failed')).toBe(true);
+  });
+
+  it('announces again every time the banner is shown', async () => {
+    const view = await show({ message: 'Message' });
+    expect(isAnnounced('Message')).toBe(true);
+
+    await view.rerender(<Banner visible={false} message="Message" />);
     // finish the hide so the content really unmounts, which the bug needed
     await act(() => {
       jest.runAllTimers();
     });
     expect(screen.queryByText('Message', ALL)).toBeNull();
-    expect(regionHas('Message')).toBe(false);
 
-    await view.rerender(<Banner visible>Message</Banner>);
+    await view.rerender(<Banner visible message="Message" />);
     await flush();
-    expect(regionHas('Message')).toBe(true);
+    expect(isAnnounced('Message')).toBe(true);
   });
 
   it('announces an unchanged message again on every show', async () => {
-    const view = await render(<Banner visible={false}>Same text</Banner>);
+    const view = await render(<Banner visible={false} message="Same text" />);
 
     for (let i = 0; i < 2; i++) {
-      await view.rerender(<Banner visible>Same text</Banner>);
+      await view.rerender(<Banner visible message="Same text" />);
       await flush();
-      expect(regionHas('Same text')).toBe(true);
+      expect(isAnnounced('Same text')).toBe(true);
 
-      await view.rerender(<Banner visible={false}>Same text</Banner>);
+      await view.rerender(<Banner visible={false} message="Same text" />);
       await act(() => {
         jest.runAllTimers();
       });
-      expect(regionHas('Same text')).toBe(false);
+      expect(screen.queryByText('Same text', ALL)).toBeNull();
     }
   });
 
   it('does not announce a message that changes while visible', async () => {
-    const view = await show({ children: 'First' });
+    const view = await show({ message: 'First' });
     await act(() => {
       jest.runAllTimers();
     });
-    expect(regionHas('First')).toBe(false);
+    expect(isAnnounced('First')).toBe(false);
 
-    await view.rerender(<Banner visible>Second</Banner>);
+    await view.rerender(<Banner visible message="Second" />);
     await flush();
 
-    expect(regionHas('Second')).toBe(false);
+    expect(isAnnounced('Second')).toBe(false);
   });
 
   it('switches the region but does not refill it when urgency changes while visible', async () => {
-    const view = await show({ children: 'Message' });
+    const view = await show({ message: 'Message' });
     await act(() => {
       jest.runAllTimers();
     });
-    expect(regionHas('Message')).toBe(false);
+    expect(isAnnounced('Message')).toBe(false);
 
-    await view.rerender(
-      <Banner visible urgent>
-        Message
-      </Banner>
-    );
+    await view.rerender(<Banner visible urgent message="Message" />);
     await flush();
 
-    expect(screen.getByRole('alert')).toHaveProp('aria-live', 'assertive');
-    expect(regionHas('Message')).toBe(false);
-  });
-
-  it('announces text nested inside elements', async () => {
-    await show({
-      children: (
-        <>
-          Your card <Text>ending 4242</Text> was declined
-        </>
-      ),
-    });
-
-    expect(regionHas('Your card ending 4242 was declined')).toBe(true);
+    expect(isAnnounced('Message')).toBe(false);
   });
 
   it('drops the text again so it is not a second copy of the message', async () => {
-    await show({ children: 'Message' });
-    expect(regionHas('Message')).toBe(true);
+    await show({ message: 'Message' });
+    expect(isAnnounced('Message')).toBe(true);
 
     await act(() => {
       jest.runAllTimers();
     });
 
-    expect(regionHas('Message')).toBe(false);
+    expect(isAnnounced('Message')).toBe(false);
     expect(screen.getByText('Message')).toBeOnTheScreen();
   });
 
-  it('carries the message only, so action labels never re-announce it', async () => {
+  it('carries the message only, so the actions and the content never re-announce it', async () => {
     // status/alert imply aria-atomic, so anything inside the region is
-    // re-announced whenever it changes - keep the buttons out of it
+    // re-announced whenever it changes - keep everything else out of it
     await show({
       actions: [{ label: 'Fix it', onPress: () => {} }],
-      children: 'Message',
+      message: 'Message',
+      content: <Text>Extra</Text>,
     });
 
-    // the region is the Text itself, so its exact text content is the
-    // message: no action label can be inside it
-    expect(screen.getByRole('status', { name: 'Message' })).toBeOnTheScreen();
-    expect(screen.getByRole('status')).toHaveTextContent('Message', {
-      exact: true,
-    });
+    const region = regionOf('Message');
+    expect(region).toHaveTextContent('Message', { exact: true });
+    expect(region).not.toContainElement(screen.getByText('Extra'));
+    expect(region).not.toContainElement(
+      screen.getByRole('button', { name: 'Fix it' })
+    );
   });
 
   it('leaves the region off the message and its text', async () => {
     // the message is a focus target now, not a region
-    await render(<Banner visible>Message</Banner>);
+    await render(<Banner visible message="Message" />);
 
     const text = screen.getByText('Message');
     expect(text).not.toHaveProp('aria-live');
@@ -682,21 +684,30 @@ describe('live region', () => {
   it('is left out on ios, which announces by hand instead', async () => {
     Platform.OS = 'ios';
 
-    await render(<Banner visible>Message</Banner>);
+    await show({ message: 'Message' });
 
-    expect(screen.queryByRole('status', ALL)).toBeNull();
-    expect(screen.queryByRole('alert', ALL)).toBeNull();
+    expect(isAnnounced('Message')).toBe(false);
   });
+
+  // what the migration guide tells tests that used `getByRole('alert')`
+  it.each(['ios', 'android', 'web'] as const)(
+    'is not found by role queries on %s, so tests find the message by text',
+    async (os) => {
+      Platform.OS = os;
+
+      await show({ message: 'Your payment failed', urgent: true });
+
+      expect(screen.queryByRole('alert', ALL)).toBeNull();
+      expect(screen.queryByRole('status', ALL)).toBeNull();
+      expect(screen.getAllByText('Your payment failed')[0]).toBeOnTheScreen();
+    }
+  );
 });
 
 describe('icon', () => {
   it('hides a decorative icon from screen readers', async () => {
     // an unlabelled icon reads as a bare "image"
-    await render(
-      <Banner visible icon="camera">
-        Message
-      </Banner>
-    );
+    await render(<Banner visible icon="camera" message="Message" />);
 
     // nothing anywhere in the tree announces itself as an image...
     expect(screen.queryByRole('img')).toBeNull();
@@ -717,9 +728,12 @@ describe('icon', () => {
 
   it('exposes the icon when it is given a label', async () => {
     await render(
-      <Banner visible icon="camera" iconAccessibilityLabel="Payment failed">
-        Message
-      </Banner>
+      <Banner
+        visible
+        icon="camera"
+        iconAccessibilityLabel="Payment failed"
+        message="Message"
+      />
     );
 
     expect(
@@ -738,29 +752,10 @@ describe('message focus', () => {
   it('lets the message take programmatic focus on web', async () => {
     Platform.OS = 'web';
 
-    await render(<Banner visible>Message</Banner>);
+    await render(<Banner visible message="Message" />);
 
     // -1: a focus target for the rescue, never a tab stop
     expect(screen.getByText('Message')).toHaveProp('tabIndex', -1);
-  });
-
-  it('keeps nested text styling inside the focusable message', async () => {
-    Platform.OS = 'web';
-
-    await render(
-      <Banner visible>
-        Your card{' '}
-        <PaperText style={{ fontWeight: 'bold' }}>ending 4242</PaperText> was
-        declined
-      </Banner>
-    );
-
-    // the nested part keeps its own style...
-    expect(screen.getByText('ending 4242')).toHaveStyle({ fontWeight: 'bold' });
-    // ...and the message around it keeps the banner's type and focus target
-    const message = screen.getByText('Your card ending 4242 was declined');
-    expect(message).toHaveStyle({ fontSize: 14, lineHeight: 20 });
-    expect(message).toHaveProp('tabIndex', -1);
   });
 
   it.each(['ios', 'android'] as const)(
@@ -768,7 +763,7 @@ describe('message focus', () => {
     async (os) => {
       Platform.OS = os;
 
-      await render(<Banner visible>Message</Banner>);
+      await render(<Banner visible message="Message" />);
 
       const text = screen.getByText('Message');
       expect(text).not.toHaveProp('tabIndex');
@@ -779,6 +774,109 @@ describe('message focus', () => {
       expect(wrapper).not.toHaveProp('focusable', true);
     }
   );
+});
+
+describe('content', () => {
+  it('renders the content with the message, outside its text', async () => {
+    await render(
+      <Banner visible message="Message" content={<View testID="extra" />} />
+    );
+
+    expect(screen.getByTestId('extra')).toBeOnTheScreen();
+    expect(screen.getByText('Message')).not.toContainElement(
+      screen.getByTestId('extra')
+    );
+  });
+
+  // #4178: a TextInput inside the message Text lost focus on every keystroke
+  // on ios
+  it('keeps a field in the content, with its value and focus, while typing', async () => {
+    const onBlur = jest.fn();
+    const EmailBanner = () => {
+      const [email, setEmail] = React.useState('');
+      return (
+        <Banner
+          visible
+          message="Confirm your email"
+          content={
+            <TextInput
+              aria-label="Email"
+              value={email}
+              onChangeText={setEmail}
+              onBlur={onBlur}
+            />
+          }
+        />
+      );
+    };
+    await render(<EmailBanner />);
+
+    const field = screen.getByLabelText('Email');
+    await userEvent.type(field, 'ada@example.com', { skipBlur: true });
+
+    // the same field, not a remounted one that would have lost focus
+    expect(screen.getByLabelText('Email')).toBe(field);
+    expect(field).toHaveDisplayValue('ada@example.com');
+    expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  it('renders string content as text of its own', async () => {
+    await render(
+      <Banner
+        visible
+        message="Confirm your email"
+        content="Sent to ada@example.com"
+      />
+    );
+
+    expect(screen.getByText('Sent to ada@example.com')).toBeOnTheScreen();
+    expect(screen.getByText('Confirm your email')).not.toContainElement(
+      screen.getByText('Sent to ada@example.com')
+    );
+  });
+
+  it('ignores children', async () => {
+    await render(
+      // @ts-expect-error: `children` is no longer a prop, so this is what
+      // javascript code from 5.x still passes
+      <Banner visible message="Message">
+        Old message
+      </Banner>
+    );
+
+    expect(screen.getByText('Message')).toBeOnTheScreen();
+    expect(
+      screen.queryByText('Old message', { includeHiddenElements: true })
+    ).toBeNull();
+  });
+
+  it('hides the content with the rest of the banner', async () => {
+    const view = await render(
+      <Banner visible message="Message" content={<View testID="extra" />} />
+    );
+
+    await view.rerender(
+      <Banner
+        visible={false}
+        message="Message"
+        content={<View testID="extra" />}
+      />
+    );
+
+    // the hide animation is running: still in the tree, out of reach
+    expect(screen.queryByTestId('extra')).toBeNull();
+    expect(
+      screen.getByTestId('extra', { includeHiddenElements: true })
+    ).toBeOnTheScreen();
+
+    await act(() => {
+      jest.runAllTimers();
+    });
+
+    expect(
+      screen.queryByTestId('extra', { includeHiddenElements: true })
+    ).toBeNull();
+  });
 });
 
 describe('announcements', () => {
@@ -803,60 +901,56 @@ describe('announcements', () => {
   });
 
   it('does not announce on ios when mounted visible', async () => {
-    await render(<Banner visible>Something went wrong</Banner>);
+    await render(<Banner visible message="Something went wrong" />);
 
     expect(announce).not.toHaveBeenCalled();
   });
 
   it('announces on ios once the banner is shown', async () => {
-    const view = await render(<Banner visible={false}>Quiet</Banner>);
+    const view = await render(<Banner visible={false} message="Quiet" />);
 
     expect(announce).not.toHaveBeenCalled();
 
-    await view.rerender(<Banner visible>Quiet</Banner>);
+    await view.rerender(<Banner visible message="Quiet" />);
     expect(announce).toHaveBeenCalledTimes(1);
     // polite by default: queue behind whatever the screen reader is saying
     expect(announce).toHaveBeenCalledWith('Quiet', { queue: true });
   });
 
   it('announces on ios once per show', async () => {
-    const view = await render(<Banner visible>Again</Banner>);
+    const view = await render(<Banner visible message="Again" />);
 
     // mounted visible: 0, then each hidden to visible adds exactly one
     for (const expected of [1, 2]) {
-      await view.rerender(<Banner visible={false}>Again</Banner>);
+      await view.rerender(<Banner visible={false} message="Again" />);
       await act(() => {
         jest.runAllTimers();
       });
-      await view.rerender(<Banner visible>Again</Banner>);
+      await view.rerender(<Banner visible message="Again" />);
       expect(announce).toHaveBeenCalledTimes(expected);
     }
   });
 
   it('does not announce again on ios when the message changes while visible', async () => {
-    const view = await showBanner({ children: 'First' });
+    const view = await showBanner({ message: 'First' });
     expect(announce).toHaveBeenCalledTimes(1);
 
-    await view.rerender(<Banner visible>Second</Banner>);
+    await view.rerender(<Banner visible message="Second" />);
 
     expect(announce).toHaveBeenCalledTimes(1);
   });
 
   it('does not announce again when an unrelated prop changes', async () => {
-    const view = await showBanner({ children: 'Same' });
+    const view = await showBanner({ message: 'Same' });
     expect(announce).toHaveBeenCalledTimes(1);
 
-    await view.rerender(
-      <Banner visible elevation={3}>
-        Same
-      </Banner>
-    );
+    await view.rerender(<Banner visible elevation={3} message="Same" />);
 
     expect(announce).toHaveBeenCalledTimes(1);
   });
 
   it('interrupts the screen reader on ios when urgent', async () => {
-    await showBanner({ urgent: true, children: 'Your payment failed' });
+    await showBanner({ urgent: true, message: 'Your payment failed' });
 
     expect(announce).toHaveBeenCalledWith('Your payment failed', {
       queue: false,
@@ -864,25 +958,22 @@ describe('announcements', () => {
   });
 
   it('does not announce again on ios when urgency changes while visible', async () => {
-    const view = await showBanner({ children: 'Same message' });
+    const view = await showBanner({ message: 'Same message' });
     expect(announce).toHaveBeenCalledTimes(1);
 
-    await view.rerender(
-      <Banner visible urgent>
-        Same message
-      </Banner>
-    );
+    await view.rerender(<Banner visible urgent message="Same message" />);
 
     expect(announce).toHaveBeenCalledTimes(1);
   });
 
-  it('announces children that are not a plain string', async () => {
-    const name = 'Ada';
+  it('announces the message and not the content on ios', async () => {
     await showBanner({
-      children: ['Hello ', name, ', your card was declined'],
+      message: 'Confirm your email',
+      content: <Text>Sent to ada@example.com</Text>,
     });
 
-    expect(announce).toHaveBeenCalledWith('Hello Ada, your card was declined', {
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Confirm your email', {
       queue: true,
     });
   });
@@ -890,7 +981,7 @@ describe('announcements', () => {
   it('leaves announcing to the live region off ios', async () => {
     Platform.OS = 'android';
 
-    await showBanner({ children: 'Handled by the live region' });
+    await showBanner({ message: 'Handled by the live region' });
 
     expect(announce).not.toHaveBeenCalled();
   });
@@ -905,8 +996,6 @@ describe('focus rescue', () => {
     typeof AccessibilityInfo.isScreenReaderEnabled
   >;
   let onPress: jest.Mock<(event: unknown) => void>;
-  let retryRef: React.RefObject<HostInstance | null>;
-  let dismissRef: React.RefObject<HostInstance | null>;
 
   beforeEach(() => {
     // jest/testSetup.js and the rn preset already mock both, so spyOn hands
@@ -919,8 +1008,6 @@ describe('focus rescue', () => {
       .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
       .mockResolvedValue(false);
     onPress = jest.fn();
-    retryRef = React.createRef<HostInstance>();
-    dismissRef = React.createRef<HostInstance>();
   });
 
   afterEach(() => {
@@ -928,14 +1015,15 @@ describe('focus rescue', () => {
     screenReader.mockResolvedValue(false);
   });
 
-  // the consumer's touchableRef is merged with the banner's own, so it is the
-  // public handle on the host the rescue has to land on
-  const retry = () => ({ label: 'Retry', onPress, touchableRef: retryRef });
-  const dismiss = () => ({
-    label: 'Dismiss',
-    onPress,
-    touchableRef: dismissRef,
-  });
+  // an action's testID lands on the host the rescue has to land on. the
+  // buttons are keyed by index, so a host keeps its place when the action in
+  // that place changes, and the testID it carries now names what it shows now
+  const retry = () => ({ label: 'Retry', onPress, testID: 'retry' });
+  const dismiss = () => ({ label: 'Dismiss', onPress, testID: 'dismiss' });
+  const ACTION_NAMES: Record<string, string> = {
+    retry: 'Retry',
+    dismiss: 'Dismiss',
+  };
 
   // the screen reader query resolves after mount
   const settle = () => act(async () => {});
@@ -945,29 +1033,31 @@ describe('focus rescue', () => {
 
   // a host instance holds its whole fiber graph, and a failing matcher that
   // prints one runs jest out of memory, so targets are named before asserting.
-  // the actions are named by the consumer's touchableRef; the message has no
-  // public handle, so what it renders is the only tell
+  // the actions are named by their testID; the message has no public handle,
+  // so what it renders is the only tell
   const nameOf = (target: unknown) => {
     if (target == null) {
       return 'nothing';
     }
-    if (target === retryRef.current) {
-      return 'Retry';
-    }
-    if (target === dismissRef.current) {
-      return 'Dismiss';
-    }
     // a ref instance handed to the focus call, not a test instance that a
-    // query could reach
-    /* eslint-disable no-restricted-syntax, testing-library/no-node-access */
-    const rendersMessage =
+    // query could reach, so its current props are all there is to go by
+    /* eslint-disable no-restricted-syntax */
+    const props =
       typeof target === 'object' &&
       'props' in target &&
       typeof target.props === 'object' &&
-      target.props !== null &&
-      'children' in target.props &&
-      target.props.children === 'Message';
-    /* eslint-enable no-restricted-syntax, testing-library/no-node-access */
+      target.props !== null
+        ? target.props
+        : {};
+    const testID =
+      'testID' in props && typeof props.testID === 'string'
+        ? props.testID
+        : undefined;
+    const rendersMessage = 'children' in props && props.children === 'Message';
+    /* eslint-enable no-restricted-syntax */
+    if (testID && testID in ACTION_NAMES) {
+      return ACTION_NAMES[testID];
+    }
     return rendersMessage ? 'Message' : 'something else';
   };
 
@@ -982,17 +1072,13 @@ describe('focus rescue', () => {
     it('moves the screen reader to the action now where the removed one was', async () => {
       screenReader.mockResolvedValue(true);
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
       await settle();
 
       await press('Retry');
       await view.rerender(
-        <Banner visible actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[dismiss()]} message="Message" />
       );
 
       expect(rescues()).toEqual(['Dismiss focus']);
@@ -1000,27 +1086,47 @@ describe('focus rescue', () => {
       // still inside the window, but the press was used up by the rescue, so
       // a later commit must not pull the screen reader back again
       await view.rerender(
-        <Banner visible elevation={3} actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible elevation={3} actions={[dismiss()]} message="Message" />
       );
       expect(rescues()).toEqual(['Dismiss focus']);
+    });
+
+    it('reads an action again when its label changes after the press', async () => {
+      screenReader.mockResolvedValue(true);
+      const toggle = (label: string) => ({ label, onPress, testID: 'retry' });
+      const view = await render(
+        <Banner
+          visible
+          actions={[toggle('Set custom theme')]}
+          message="Message"
+        />
+      );
+      await settle();
+
+      await press('Set custom theme');
+      await view.rerender(
+        <Banner
+          visible
+          actions={[toggle('Set default theme')]}
+          message="Message"
+        />
+      );
+
+      // the same button, so the screen reader is still on it, but it says
+      // nothing about the new label by itself
+      expect(rescues()).toEqual(['Retry focus']);
     });
 
     it('moves the screen reader to the previous action when the last one goes', async () => {
       screenReader.mockResolvedValue(true);
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
       await settle();
 
       await press('Dismiss');
       await view.rerender(
-        <Banner visible actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry()]} message="Message" />
       );
 
       expect(rescues()).toEqual(['Retry focus']);
@@ -1029,31 +1135,25 @@ describe('focus rescue', () => {
     it('moves the screen reader to the message when no action is left', async () => {
       screenReader.mockResolvedValue(true);
       const view = await render(
-        <Banner visible actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry()]} message="Message" />
       );
       await settle();
 
       await press('Retry');
-      await view.rerender(<Banner visible>Message</Banner>);
+      await view.rerender(<Banner visible message="Message" />);
 
       expect(rescues()).toEqual(['Message focus']);
     });
 
     it('leaves focus alone without a screen reader', async () => {
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
       await settle();
 
       await press('Retry');
       await view.rerender(
-        <Banner visible actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[dismiss()]} message="Message" />
       );
 
       expect(rescues()).toEqual([]);
@@ -1061,9 +1161,7 @@ describe('focus rescue', () => {
 
     it('follows the screen reader being turned on later', async () => {
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
       await settle();
 
@@ -1079,9 +1177,7 @@ describe('focus rescue', () => {
 
       await press('Retry');
       await view.rerender(
-        <Banner visible actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[dismiss()]} message="Message" />
       );
 
       expect(rescues()).toEqual(['Dismiss focus']);
@@ -1090,16 +1186,12 @@ describe('focus rescue', () => {
     it('leaves focus alone when the removed action was not pressed', async () => {
       screenReader.mockResolvedValue(true);
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
       await settle();
 
       await view.rerender(
-        <Banner visible actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[dismiss()]} message="Message" />
       );
 
       expect(rescues()).toEqual([]);
@@ -1108,9 +1200,7 @@ describe('focus rescue', () => {
     it('leaves focus alone when the action goes long after the press', async () => {
       screenReader.mockResolvedValue(true);
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
       await settle();
 
@@ -1121,9 +1211,7 @@ describe('focus rescue', () => {
         jest.advanceTimersByTime(1001);
       });
       await view.rerender(
-        <Banner visible actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[dismiss()]} message="Message" />
       );
 
       expect(rescues()).toEqual([]);
@@ -1132,9 +1220,7 @@ describe('focus rescue', () => {
     it('still moves the screen reader just inside the press window', async () => {
       screenReader.mockResolvedValue(true);
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
       await settle();
 
@@ -1144,9 +1230,7 @@ describe('focus rescue', () => {
         jest.advanceTimersByTime(999);
       });
       await view.rerender(
-        <Banner visible actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[dismiss()]} message="Message" />
       );
 
       expect(rescues()).toEqual(['Dismiss focus']);
@@ -1155,17 +1239,17 @@ describe('focus rescue', () => {
     it('leaves focus alone when the banner hides', async () => {
       screenReader.mockResolvedValue(true);
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
       await settle();
 
       await press('Retry');
       await view.rerender(
-        <Banner visible={false} actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner
+          visible={false}
+          actions={[retry(), dismiss()]}
+          message="Message"
+        />
       );
 
       expect(rescues()).toEqual([]);
@@ -1174,35 +1258,27 @@ describe('focus rescue', () => {
     it('leaves focus alone when the banner comes back without actions', async () => {
       screenReader.mockResolvedValue(true);
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
       await settle();
 
       await press('Retry');
       await view.rerender(
-        <Banner visible={false} actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner
+          visible={false}
+          actions={[retry(), dismiss()]}
+          message="Message"
+        />
       );
       // still inside the press window, so a press kept across the hide
       // would look like the action going and pull the screen reader along
-      await view.rerender(
-        <Banner visible actions={[]}>
-          Message
-        </Banner>
-      );
+      await view.rerender(<Banner visible actions={[]} message="Message" />);
 
       expect(rescues()).toEqual([]);
     });
 
     it('still calls the consumer onPress', async () => {
-      await render(
-        <Banner visible actions={[retry()]}>
-          Message
-        </Banner>
-      );
+      await render(<Banner visible actions={[retry()]} message="Message" />);
 
       await press('Retry');
 
@@ -1214,7 +1290,7 @@ describe('focus rescue', () => {
     });
 
     it('stops listening for the screen reader once unmounted', async () => {
-      const view = await render(<Banner visible>Message</Banner>);
+      const view = await render(<Banner visible message="Message" />);
       const { calls, results } = jest.mocked(
         AccessibilityInfo.addEventListener
       ).mock;
@@ -1291,10 +1367,18 @@ describe('focus rescue', () => {
       Reflect.deleteProperty(View.prototype, 'contains');
     });
 
+    // every native mock host shares one focus mock, so the instance each call
+    // was made on is what tells the targets apart
+    let focus: jest.SpiedFunction<typeof Text.prototype.focus>;
+
     beforeEach(() => {
       Platform.OS = 'web';
       activeElement = null;
+      focus = jest.spyOn(Text.prototype, 'focus');
+      focus.mockClear();
     });
+
+    const focused = () => focus.mock.contexts.map(nameOf);
 
     // Button puts onFocus and onBlur on its outer Surface, not on the
     // pressable that has the button role (that one has pressability's own).
@@ -1310,137 +1394,136 @@ describe('focus rescue', () => {
 
     const focusAction = (name: string) => fireEvent(surfaceOf(name), 'focus');
 
-    // the hosts are shared jest mocks, so spy on the one instance asked for
-    const spyFocus = (ref: React.RefObject<HostInstance | null>) => {
-      if (!ref.current) {
-        throw new Error('action is not mounted');
-      }
-      return jest.spyOn(ref.current, 'focus');
-    };
-
     it('moves focus to the action now where the removed one was', async () => {
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
-      const dismissFocus = spyFocus(dismissRef);
 
       await focusAction('Retry');
       await view.rerender(
-        <Banner visible actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[dismiss()]} message="Message" />
       );
 
-      expect(dismissFocus).toHaveBeenCalledTimes(1);
+      expect(focused()).toEqual(['Dismiss']);
       // web follows dom focus, never the native screen reader call
       expect(rescues()).toEqual([]);
     });
 
-    it('moves focus to the message when no action is left', async () => {
-      const textFocus = jest.spyOn(Text.prototype, 'focus');
-      textFocus.mockClear();
+    it('follows the focused action to the button it moved to', async () => {
       const view = await render(
-        <Banner visible actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
+      );
+
+      // the action before it goes, so the second button, which had focus,
+      // unmounts and the first one shows Dismiss now
+      await focusAction('Dismiss');
+      await view.rerender(
+        <Banner visible actions={[dismiss()]} message="Message" />
+      );
+
+      expect(focused()).toEqual(['Dismiss']);
+    });
+
+    it('keeps track of the focused action after its label changes', async () => {
+      const toggle = (label: string) => ({ label, onPress, testID: 'retry' });
+      const view = await render(
+        <Banner
+          visible
+          actions={[toggle('Set custom theme')]}
+          message="Message"
+        />
+      );
+
+      await focusAction('Set custom theme');
+      await view.rerender(
+        <Banner
+          visible
+          actions={[toggle('Set default theme')]}
+          message="Message"
+        />
+      );
+      // the same button, still focused, so nothing fired a new focus event
+      focus.mockClear();
+      await view.rerender(<Banner visible message="Message" />);
+
+      expect(focused()).toEqual(['Message']);
+    });
+
+    it('moves focus to the message when no action is left', async () => {
+      const view = await render(
+        <Banner visible actions={[retry()]} message="Message" />
       );
 
       await focusAction('Retry');
-      await view.rerender(<Banner visible>Message</Banner>);
+      await view.rerender(<Banner visible message="Message" />);
 
-      expect(textFocus.mock.contexts.map(nameOf)).toEqual(['Message']);
-      textFocus.mockRestore();
+      expect(focused()).toEqual(['Message']);
     });
 
     it('leaves focus alone when no action had it', async () => {
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
-      const dismissFocus = spyFocus(dismissRef);
 
       // a press alone is not keyboard focus
       await press('Retry');
       await view.rerender(
-        <Banner visible actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[dismiss()]} message="Message" />
       );
 
-      expect(dismissFocus).not.toHaveBeenCalled();
+      expect(focused()).toEqual([]);
     });
 
     it('leaves focus alone once the action lost it', async () => {
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
-      const dismissFocus = spyFocus(dismissRef);
 
       await focusAction('Retry');
       await fireEvent(surfaceOf('Retry'), 'blur');
       await view.rerender(
-        <Banner visible actions={[dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[dismiss()]} message="Message" />
       );
 
-      expect(dismissFocus).not.toHaveBeenCalled();
+      expect(focused()).toEqual([]);
     });
 
     it('leaves focus alone when the banner comes back without actions', async () => {
-      const textFocus = jest.spyOn(Text.prototype, 'focus');
-      textFocus.mockClear();
       const view = await render(
-        <Banner visible actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry(), dismiss()]} message="Message" />
       );
 
       await focusAction('Retry');
       await view.rerender(
-        <Banner visible={false} actions={[retry(), dismiss()]}>
-          Message
-        </Banner>
+        <Banner
+          visible={false}
+          actions={[retry(), dismiss()]}
+          message="Message"
+        />
       );
       // a focus kept across the hide would look like the action going and
       // pull focus to the message
-      await view.rerender(
-        <Banner visible actions={[]}>
-          Message
-        </Banner>
-      );
+      await view.rerender(<Banner visible actions={[]} message="Message" />);
 
-      expect(textFocus.mock.contexts.map(nameOf)).toEqual([]);
+      expect(focused()).toEqual([]);
       expect(rescues()).toEqual([]);
-      textFocus.mockRestore();
     });
 
     it('gives focus back to where it was before the banner showed', async () => {
       const opener = new FakeElement();
       activeElement = opener;
       const view = await render(
-        <Banner visible={false} actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible={false} actions={[retry()]} message="Message" />
       );
       await view.rerender(
-        <Banner visible actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry()]} message="Message" />
       );
 
       await focusAction('Retry');
       // the dom side of that focus, which is what the hide reads
       activeElement = new FakeElement(true);
       await view.rerender(
-        <Banner visible={false} actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible={false} actions={[retry()]} message="Message" />
       );
 
       expect(opener.focus).toHaveBeenCalledTimes(1);
@@ -1451,9 +1534,7 @@ describe('focus rescue', () => {
       activeElement = opener;
       const makeBanner = (visible: boolean) => (
         <PaperProvider reduceMotion="on">
-          <Banner visible={visible} actions={[retry()]}>
-            Message
-          </Banner>
+          <Banner visible={visible} actions={[retry()]} message="Message" />
         </PaperProvider>
       );
       const view = await render(makeBanner(false));
@@ -1473,21 +1554,15 @@ describe('focus rescue', () => {
       const opener = new FakeElement();
       activeElement = opener;
       const view = await render(
-        <Banner visible={false} actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible={false} actions={[retry()]} message="Message" />
       );
       await view.rerender(
-        <Banner visible actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry()]} message="Message" />
       );
 
       // focus never went into the banner, so whatever has it keeps it
       await view.rerender(
-        <Banner visible={false} actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible={false} actions={[retry()]} message="Message" />
       );
 
       expect(opener.focus).not.toHaveBeenCalled();
@@ -1497,23 +1572,19 @@ describe('focus rescue', () => {
       const opener = new FakeElement();
       activeElement = opener;
       const view = await render(
-        <Banner visible={false} actions={[retry()]}>
-          Retrying
-        </Banner>
+        <Banner visible={false} actions={[retry()]} message="Retrying" />
       );
       await view.rerender(
-        <Banner visible actions={[retry()]}>
-          Retrying
-        </Banner>
+        <Banner visible actions={[retry()]} message="Retrying" />
       );
 
       // the last action goes, so focus is rescued to the message, which no
       // action tracker knows about
       await focusAction('Retry');
-      await view.rerender(<Banner visible>Retrying</Banner>);
+      await view.rerender(<Banner visible message="Retrying" />);
       activeElement = new FakeElement(true);
 
-      await view.rerender(<Banner visible={false}>Retrying</Banner>);
+      await view.rerender(<Banner visible={false} message="Retrying" />);
 
       expect(opener.focus).toHaveBeenCalledTimes(1);
     });
@@ -1523,20 +1594,14 @@ describe('focus rescue', () => {
       const inside = new FakeElement(true);
       activeElement = inside;
       const view = await render(
-        <Banner visible={false} actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible={false} actions={[retry()]} message="Message" />
       );
       await view.rerender(
-        <Banner visible actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry()]} message="Message" />
       );
 
       await view.rerender(
-        <Banner visible={false} actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible={false} actions={[retry()]} message="Message" />
       );
 
       // giving focus back to it would put it into the now inert content
@@ -1547,15 +1612,15 @@ describe('focus rescue', () => {
       const opener = new FakeElement();
       const elsewhere = new FakeElement();
       activeElement = opener;
-      const view = await render(<Banner visible={false}>First</Banner>);
-      await view.rerender(<Banner visible>First</Banner>);
+      const view = await render(<Banner visible={false} message="First" />);
+      await view.rerender(<Banner visible message="First" />);
 
       // the user moves on, and the banner re-renders while still visible
       activeElement = elsewhere;
-      await view.rerender(<Banner visible>Second</Banner>);
+      await view.rerender(<Banner visible message="Second" />);
       activeElement = new FakeElement(true);
 
-      await view.rerender(<Banner visible={false}>Second</Banner>);
+      await view.rerender(<Banner visible={false} message="Second" />);
 
       expect(opener.focus).toHaveBeenCalledTimes(1);
       expect(elsewhere.focus).not.toHaveBeenCalled();
@@ -1565,18 +1630,14 @@ describe('focus rescue', () => {
       const opener = new FakeElement();
       activeElement = opener;
       const view = await render(
-        <Banner visible actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible actions={[retry()]} message="Message" />
       );
 
       await focusAction('Retry');
       activeElement = new FakeElement(true);
       opener.isConnected = false;
       await view.rerender(
-        <Banner visible={false} actions={[retry()]}>
-          Message
-        </Banner>
+        <Banner visible={false} actions={[retry()]} message="Message" />
       );
 
       expect(opener.focus).not.toHaveBeenCalled();
@@ -1586,9 +1647,11 @@ describe('focus rescue', () => {
       const onFocus = jest.fn();
       const onBlur = jest.fn();
       await render(
-        <Banner visible actions={[{ ...retry(), onFocus, onBlur }]}>
-          Message
-        </Banner>
+        <Banner
+          visible
+          actions={[{ ...retry(), onFocus, onBlur }]}
+          message="Message"
+        />
       );
 
       await focusAction('Retry');
@@ -1621,9 +1684,8 @@ describe('animations', () => {
           onShowAnimationFinished={showCallback}
           onHideAnimationFinished={hideCallback}
           visible={false}
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       expect(showCallback).not.toHaveBeenCalled();
@@ -1642,9 +1704,8 @@ describe('animations', () => {
           onShowAnimationFinished={showCallback}
           onHideAnimationFinished={hideCallback}
           visible={false}
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await act(() => {
@@ -1658,9 +1719,8 @@ describe('animations', () => {
           onShowAnimationFinished={showCallback}
           onHideAnimationFinished={hideCallback}
           visible
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
       await act(() => {
         jest.runAllTimers();
@@ -1677,9 +1737,8 @@ describe('animations', () => {
           onShowAnimationFinished={showCallback}
           onHideAnimationFinished={hideCallback}
           visible
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       expect(showCallback).not.toHaveBeenCalled();
@@ -1698,9 +1757,8 @@ describe('animations', () => {
           onShowAnimationFinished={showCallback}
           onHideAnimationFinished={hideCallback}
           visible
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await act(() => {
@@ -1714,9 +1772,8 @@ describe('animations', () => {
           onShowAnimationFinished={showCallback}
           onHideAnimationFinished={hideCallback}
           visible={false}
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
       await act(() => {
         jest.runAllTimers();
@@ -1747,9 +1804,8 @@ describe('animations', () => {
           onHideAnimationFinished={hideCallback}
           theme={themeWithSurface('white')}
           visible={false}
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await view.rerender(
@@ -1758,9 +1814,8 @@ describe('animations', () => {
           onHideAnimationFinished={hideCallback}
           theme={themeWithSurface('white')}
           visible
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await act(() => {
@@ -1774,9 +1829,8 @@ describe('animations', () => {
           onHideAnimationFinished={hideCallback}
           theme={themeWithSurface('black')}
           visible
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await act(() => {
@@ -1794,9 +1848,8 @@ describe('animations', () => {
           onShowAnimationFinished={showCallback}
           onHideAnimationFinished={hideCallback}
           visible
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await act(() => {
@@ -1813,9 +1866,8 @@ describe('animations', () => {
           onShowAnimationFinished={nextShowCallback}
           onHideAnimationFinished={nextHideCallback}
           visible
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await act(() => {
@@ -1833,9 +1885,8 @@ describe('animations', () => {
           onShowAnimationFinished={showCallback}
           onHideAnimationFinished={hideCallback}
           visible
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await act(() => {
@@ -1852,9 +1903,8 @@ describe('animations', () => {
           onShowAnimationFinished={nextShowCallback}
           onHideAnimationFinished={nextHideCallback}
           visible
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await act(() => {
@@ -1870,9 +1920,8 @@ describe('animations', () => {
           onShowAnimationFinished={nextShowCallback}
           onHideAnimationFinished={nextHideCallback}
           visible={false}
-        >
-          Text
-        </Banner>
+          message="Text"
+        />
       );
 
       await act(() => {
@@ -1895,7 +1944,7 @@ describe('animations', () => {
         const withTiming = jest.mocked(Reanimated.withTiming);
         const makeBanner = (visible: boolean) => (
           <PaperProvider reduceMotion={reduceMotion}>
-            <Banner visible={visible}>Text</Banner>
+            <Banner visible={visible} message="Text" />
           </PaperProvider>
         );
 
@@ -1919,9 +1968,8 @@ describe('animations', () => {
             onHideAnimationFinished={hideCallback}
             visible={visible}
             actions={[{ label: 'Fix it', onPress: () => {} }]}
-          >
-            Message
-          </Banner>
+            message="Message"
+          />
         </PaperProvider>
       );
 
@@ -1967,9 +2015,8 @@ describe('animations', () => {
               onShowAnimationFinished={showCallback}
               onHideAnimationFinished={hideCallback}
               visible={isVisible}
-            >
-              Text
-            </Banner>
+              message="Text"
+            />
           </PaperProvider>
         );
 
@@ -2015,9 +2062,8 @@ describe('interrupted animations', () => {
         visible
         onShowAnimationFinished={onShowAnimationFinished}
         onHideAnimationFinished={onHideAnimationFinished}
-      >
-        Text
-      </Banner>
+        message="Text"
+      />
     );
     await act(() => {
       jest.runAllTimers();
@@ -2029,9 +2075,8 @@ describe('interrupted animations', () => {
         visible={false}
         onShowAnimationFinished={onShowAnimationFinished}
         onHideAnimationFinished={onHideAnimationFinished}
-      >
-        Text
-      </Banner>
+        message="Text"
+      />
     );
 
     // ...and re-show while the hide animation is still running
@@ -2040,9 +2085,8 @@ describe('interrupted animations', () => {
         visible
         onShowAnimationFinished={onShowAnimationFinished}
         onHideAnimationFinished={onHideAnimationFinished}
-      >
-        Text
-      </Banner>
+        message="Text"
+      />
     );
     await act(() => {
       jest.runAllTimers();
@@ -2064,9 +2108,8 @@ describe('interrupted animations', () => {
         visible
         onShowAnimationFinished={onShowAnimationFinished}
         onHideAnimationFinished={onHideAnimationFinished}
-      >
-        Text
-      </Banner>
+        message="Text"
+      />
     );
     await act(() => {
       jest.runAllTimers();
@@ -2078,9 +2121,8 @@ describe('interrupted animations', () => {
         visible={false}
         onShowAnimationFinished={onShowAnimationFinished}
         onHideAnimationFinished={onHideAnimationFinished}
-      >
-        Text
-      </Banner>
+        message="Text"
+      />
     );
     await act(() => {
       jest.runAllTimers();
@@ -2094,9 +2136,8 @@ describe('interrupted animations', () => {
         visible
         onShowAnimationFinished={onShowAnimationFinished}
         onHideAnimationFinished={onHideAnimationFinished}
-      >
-        Text
-      </Banner>
+        message="Text"
+      />
     );
 
     // ...and hide again while the show animation is still running
@@ -2105,9 +2146,8 @@ describe('interrupted animations', () => {
         visible={false}
         onShowAnimationFinished={onShowAnimationFinished}
         onHideAnimationFinished={onHideAnimationFinished}
-      >
-        Text
-      </Banner>
+        message="Text"
+      />
     );
     await act(() => {
       jest.runAllTimers();

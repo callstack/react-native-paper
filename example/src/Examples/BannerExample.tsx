@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Dimensions, Image, Platform, StyleSheet, View } from 'react-native';
 
-import { Banner, FAB, Palette, useTheme } from 'react-native-paper';
+import { Banner, FAB, Palette, TextInput, useTheme } from 'react-native-paper';
 
 import ScreenWrapper from '../ScreenWrapper';
 
@@ -13,6 +13,8 @@ const BannerExample = () => {
   const [visible, setVisible] = React.useState<boolean>(true);
   const [useCustomTheme, setUseCustomTheme] = React.useState<boolean>(false);
   const [urgent, setUrgent] = React.useState<boolean>(false);
+  const [emailVisible, setEmailVisible] = React.useState<boolean>(false);
+  const [email, setEmail] = React.useState<string>('');
   const defaultTheme = useTheme();
 
   const customTheme = {
@@ -29,6 +31,11 @@ const BannerExample = () => {
     <View style={styles.container}>
       <Banner
         urgent={urgent}
+        message={
+          urgent
+            ? 'Urgent: this message interrupts the screen reader.'
+            : 'Two line text string with two actions. One to two lines is preferable on mobile.'
+        }
         actions={[
           {
             label: `Set ${useCustomTheme ? 'default' : 'custom'} theme`,
@@ -48,11 +55,26 @@ const BannerExample = () => {
           console.log('Completed closing animation')
         }
         theme={useCustomTheme ? customTheme : defaultTheme}
-      >
-        {urgent
-          ? 'Urgent: this message interrupts the screen reader.'
-          : 'Two line text string with two actions. One to two lines is preferable on mobile.'}
-      </Banner>
+      />
+      <Banner
+        visible={emailVisible}
+        message="Confirm your email to keep getting receipts."
+        content={
+          <TextInput
+            label="Email"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+          />
+        }
+        actions={[
+          {
+            label: 'Confirm',
+            onPress: () => setEmailVisible(false),
+          },
+        ]}
+      />
       <ScreenWrapper>
         <View style={styles.grid}>
           {PHOTOS.map((uri) => (
@@ -67,6 +89,12 @@ const BannerExample = () => {
           ))}
         </View>
       </ScreenWrapper>
+      <FAB
+        icon="email"
+        aria-label={emailVisible ? 'Hide email banner' : 'Show email banner'}
+        style={styles.emailFab}
+        onPress={() => setEmailVisible(!emailVisible)}
+      />
       <FAB
         icon="eye"
         aria-label={visible ? 'Hide banner' : 'Show banner'}
@@ -123,6 +151,12 @@ const styles = StyleSheet.create({
   },
   fab: {
     alignSelf: 'center',
+    position: 'absolute',
+    bottom: 0,
+    margin: 16,
+  },
+  emailFab: {
+    alignSelf: 'flex-start',
     position: 'absolute',
     bottom: 0,
     margin: 16,
