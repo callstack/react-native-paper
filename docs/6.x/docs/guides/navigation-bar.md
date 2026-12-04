@@ -13,7 +13,7 @@ Install [`@react-navigation/native`](https://reactnavigation.org/docs/getting-st
 
 ## Quick example
 
-This example is for React Navigation apps. Expo Router apps use the [Expo Router](#expo-router) variant below.
+This example is for React Navigation apps, and for Expo Router apps on Expo SDK 56 and 57, whose `Tabs` from `expo-router` pass the same `tabBar` props. Apps on Expo Router 58 use the [Expo Router](#expo-router) variant below.
 
 Pass a `NavigationBar` to the navigator's `tabBar` prop. The bar reads navigation state and dispatches `tabPress` events back. This example is written for React Navigation 7. In React Navigation 8, the `tabPress` event needs `data` and `tabBarIcon` can also be an icon object instead of a function, as the [example app's version](https://github.com/callstack/react-native-paper/blob/main/example/src/Examples/NavigationBarReactNavigationExample.tsx) shows:
 
@@ -92,7 +92,9 @@ function MyTabs() {
 
 ## Expo Router
 
-In Expo Router, pass the bar to the `tabBar` prop of `Tabs` from `expo-router/js-tabs`. Its `tabBar` gets `state`, `descriptors`, `emitter`, `navigateToTab` and `insets`, with no `navigation`, so the bar emits `tabPress` through `emitter` and calls `navigateToTab` unless a listener prevented it:
+This variant needs Expo Router 58 (Expo SDK 58) or later. In Expo SDK 56 and 57, Expo Router has no `expo-router/js-tabs` entry, and the `tabBar` of `Tabs` from `expo-router` gets React Navigation 7's props (`state`, `descriptors`, `navigation` and `insets`), so pass it the `tabBar` from the [Quick example](#quick-example) unchanged.
+
+In Expo Router 58, pass the bar to the `tabBar` prop of `Tabs` from `expo-router/js-tabs`. Its `tabBar` gets `state`, `descriptors`, `emitter`, `navigateToTab` and `insets`, with no `navigation`, so the bar emits `tabPress` through `emitter` and calls `navigateToTab` unless a listener prevented it:
 
 ```tsx
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
