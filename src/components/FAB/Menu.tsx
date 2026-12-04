@@ -354,8 +354,13 @@ const MenuItem = ({
 
   // React Native Web presses on Space only for `role="button"`, and the item is
   // a `menuitem` in a web menu. A button needs no help, and would press twice.
+  // Space shows the press on the state layer, as Enter does.
   const { keyHandlers: spaceKeyHandlers, onBlur: handleSpaceKeyBlur } =
-    useSpaceKeyPress({ onPress });
+    useSpaceKeyPress({
+      onPress,
+      onPressIn: () => setPressed(true),
+      onPressOut: () => setPressed(false),
+    });
 
   const itemRef = React.useCallback(
     (node: React.ComponentRef<typeof View> | null) => registerRef(index, node),
