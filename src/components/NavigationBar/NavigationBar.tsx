@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type {
   ColorValue,
   NativeSyntheticEvent,
@@ -313,6 +313,7 @@ const NavigationBarItem = <Route extends BaseRoute>({
 }: ItemProps<Route>) => {
   const { colors } = theme;
   const { direction } = useLocale();
+  const { fontScale } = useWindowDimensions();
 
   const [hovered, setHovered] = React.useState(false);
   const [keyboardFocused, setKeyboardFocused] = React.useState(false);
@@ -355,6 +356,16 @@ const NavigationBarItem = <Route extends BaseRoute>({
   };
 
   const font = theme.fonts.labelMedium;
+  // Android caps the font size at `maxFontSizeMultiplier` but converts
+  // `lineHeight` without that cap, so at large font scales the line box
+  // outgrows the 16dp label slot and the bar cuts the label off. Reduce the
+  // line height by the ratio of the capped to the system font scale. A
+  // multiplier below 1 means no cap.
+  const labelLineHeight =
+    Platform.OS === 'android' && labelMaxFontSizeMultiplier >= 1
+      ? (font.lineHeight * Math.min(fontScale, labelMaxFontSizeMultiplier)) /
+        fontScale
+      : font.lineHeight;
 
   const stateLayerColor = getStateLayerColor({
     theme,
@@ -473,7 +484,10 @@ const NavigationBarItem = <Route extends BaseRoute>({
         ellipsizeMode={numberOfLines ? 'tail' : undefined}
         variant="labelMedium"
         selectable={false}
-        style={[labelStyle, { color: labelColor, ...font }]}
+        style={[
+          labelStyle,
+          { color: labelColor, ...font, lineHeight: labelLineHeight },
+        ]}
       >
         {getLabelText({ route })}
       </Text>
