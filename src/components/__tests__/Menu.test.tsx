@@ -130,6 +130,66 @@ describe('web focus', () => {
   });
 });
 
+describe('menu role', () => {
+  const renderMenu = (props: Partial<React.ComponentProps<typeof Menu>> = {}) =>
+    render(
+      <Portal.Host>
+        <Menu
+          visible
+          onDismiss={jest.fn()}
+          anchor={<Button>Edit</Button>}
+          {...props}
+        >
+          <Menu.Item onPress={jest.fn()} title="Undo" />
+          <Menu.Item onPress={jest.fn()} title="Redo" />
+        </Menu>
+      </Portal.Host>
+    );
+
+  describe('on web', () => {
+    beforeEach(() => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('wraps the items in a menu named after the anchor', async () => {
+      await renderMenu();
+
+      const menu = screen.getByLabelText('Edit', { exact: true });
+      expect(menu).toHaveProp('role', 'menu');
+      expect(menu).not.toHaveProp('aria-modal');
+      expect(screen.getAllByRole('menuitem')).toHaveLength(2);
+    });
+
+    it('uses aria-label over the anchor', async () => {
+      await renderMenu({ 'aria-label': 'Edit options' });
+
+      expect(screen.getByLabelText('Edit options')).toHaveProp('role', 'menu');
+      expect(
+        screen.queryByLabelText('Edit', { exact: true })
+      ).not.toBeOnTheScreen();
+    });
+
+    it('is named by aria-label when the anchor is a position', async () => {
+      await renderMenu({ anchor: { x: 10, y: 10 }, 'aria-label': 'Actions' });
+
+      expect(screen.getByLabelText('Actions')).toHaveProp('role', 'menu');
+    });
+  });
+
+  it('leaves the native menu unnamed', async () => {
+    await renderMenu({ 'aria-label': 'Edit options' });
+
+    expect(screen.queryByLabelText('Edit options')).not.toBeOnTheScreen();
+    expect(
+      screen.queryByLabelText('Edit', { exact: true })
+    ).not.toBeOnTheScreen();
+  });
+});
+
 it('renders visible menu', async () => {
   const tree = (
     await render(

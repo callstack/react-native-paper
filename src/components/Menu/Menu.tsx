@@ -71,6 +71,11 @@ export type Props = {
    */
   dismissAccessibilityLabel?: string;
   /**
+   * Accessible name of the menu on web. Defaults to the anchor's content, so
+   * set it when `anchor` is an `{ x, y }` position.
+   */
+  'aria-label'?: string;
+  /**
    * testID for the overlay that is displayed behind the menu.
    */
   overlayTestID?: string;
@@ -213,8 +218,12 @@ const Menu = ({
   children,
   theme: themeOverrides,
   keyboardShouldPersistTaps,
+  'aria-label': ariaLabel,
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
+  const isWeb = Platform.OS === 'web';
+  const anchorId = `${React.useId()}-anchor`;
+  const hasAnchorNode = !isCoordinate(anchor);
 
   const { direction } = useLocale();
   const insets = useSafeAreaInsets();
@@ -677,6 +686,7 @@ const Menu = ({
         anchorRef.current = ref;
       }}
       collapsable={false}
+      nativeID={isWeb && hasAnchorNode ? anchorId : undefined}
     >
       {isCoordinate(anchor) ? null : anchor}
       {rendered ? (
@@ -694,7 +704,16 @@ const Menu = ({
               menuRef.current = ref;
             }}
             collapsable={false}
-            aria-modal={visible}
+            // On the web the items are `menuitem`s, which need a `menu` around
+            // them. It is named after the anchor that opens it. `aria-modal`
+            // is only valid on a dialog, so it stays on iOS, where it keeps
+            // VoiceOver inside the menu.
+            role={isWeb ? 'menu' : undefined}
+            aria-label={isWeb ? ariaLabel : undefined}
+            aria-labelledby={
+              isWeb && !ariaLabel && hasAnchorNode ? anchorId : undefined
+            }
+            aria-modal={isWeb ? undefined : visible}
             style={[styles.wrapper, positionStyle, style]}
             pointerEvents={pointerEvents}
             onAccessibilityEscape={onDismiss}
