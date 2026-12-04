@@ -283,7 +283,7 @@ describe('TouchableRipple', () => {
     describe('with a PlatformColor ripple color', () => {
       const platformColor = PlatformColor('@android:color/system_accent1_600');
 
-      const setReactNativeMinor = (minor: number) => {
+      const setReactNativeMinor = (minor: number, prerelease?: string) => {
         const constants = Platform.constants;
         jest.spyOn(Platform, 'constants', 'get').mockReturnValue({
           ...constants,
@@ -291,7 +291,7 @@ describe('TouchableRipple', () => {
             major: 0,
             minor,
             patch: 0,
-            prerelease: undefined,
+            prerelease,
           },
         });
       };
@@ -347,6 +347,49 @@ describe('TouchableRipple', () => {
 
       it('keeps the PlatformColor on React Native 0.86, which takes it', async () => {
         setReactNativeMinor(86);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            rippleColor={platformColor}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeForegroundAndroid',
+          expect.objectContaining({ color: processColor(platformColor) })
+        );
+      });
+
+      it.each(['rc.0', 'rc.1'])(
+        'draws the default ripple on React Native 0.86.0-%s, which still throws',
+        async (prerelease) => {
+          setReactNativeMinor(86, prerelease);
+
+          await render(
+            <TouchableRipple
+              testID="ripple"
+              rippleColor={platformColor}
+              onPress={() => {}}
+            >
+              <Text>Press</Text>
+            </TouchableRipple>
+          );
+
+          expect(screen.getByTestId('ripple')).toHaveProp(
+            'nativeForegroundAndroid',
+            expect.objectContaining({
+              color: processColor(LightTheme.colors.stateLayerPressed),
+            })
+          );
+        }
+      );
+
+      it('keeps the PlatformColor on React Native 0.86.0-rc.2, the first to take it', async () => {
+        setReactNativeMinor(86, 'rc.2');
 
         await render(
           <TouchableRipple
