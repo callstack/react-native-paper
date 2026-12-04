@@ -818,7 +818,7 @@ Replace `mode` with `variant`:
 | `mode="elevated"`  | `variant="elevated"` |
 | `mode="outlined"`  | `variant="outlined"` |
 
-The default also changed. A Paper 5 Card without `mode` was elevated; a Paper 6 Card without `variant` is filled and has no resting shadow. Add `variant="elevated"` if you need to preserve the old default emphasis. The `elevation` prop is accepted only with `variant="elevated"`.
+The default variant is `filled`, which has no resting shadow. Pass `variant="elevated"` for a Card with a shadow. The `elevation` prop is accepted only with `variant="elevated"`.
 
 #### Replace nested composition with slots
 
@@ -869,7 +869,7 @@ Use `header` when the complete header is custom. It is mutually exclusive with `
 
 #### `Card.Content` padding
 
-`Card.Content` no longer changes its padding based on its neighbors. In Paper 5 it added top padding only when it came first and bottom padding only when it came last. Now each region pads its own top and sides with `16dp`, and the Card adds `16dp` below its last region. An action row instead ends `8dp` below its buttons. `Card.Title` no longer has a minimum height: it sizes from its content.
+`Card.Content` pads the same way wherever it sits. Each region pads its own top and sides with `16dp`, and the Card adds `16dp` below its last region. An action row instead ends `8dp` below its buttons. `Card.Title` no longer has a minimum height: it sizes from its content.
 
 Used outside a Card, `Card.Content` has no bottom padding. Add it with the `style` prop:
 
@@ -913,7 +913,7 @@ Use the `aspectRatio` prop to size a cover responsively. It replaces the default
 <Card media={<Card.Cover source={cover} aspectRatio={16 / 9} />} />
 ```
 
-`Card.Cover` rounds all four corners with the theme's `corner.medium`, as in Paper 5, and the Card also clips its media to the Card's shape. Pass `borderRadius` in the cover's `style` to change the rounding.
+`Card.Cover` rounds all four corners with the theme's `corner.medium`, and the Card also clips its media to the Card's shape. Pass `borderRadius` in the cover's `style` to change the rounding.
 
 `Card.Cover` no longer wraps its image in a `View`. Its `style` is now typed as `ImageStyle` and applies to the `Image` itself instead of a wrapper `View`. To style the area around the cover, wrap the cover in your own `View`:
 
