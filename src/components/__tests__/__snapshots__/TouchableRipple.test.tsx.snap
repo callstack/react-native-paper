@@ -191,8 +191,6 @@ exports[`TouchableRipple on iOS displays the underlay when pressed 1`] = `
         },
         {
           "backgroundColor": "rgba(29, 27, 32, 1)",
-        },
-        {
           "opacity": 0.1,
         },
       ]
@@ -255,8 +253,8 @@ exports[`TouchableRipple on iOS renders custom underlay color 1`] = `
         },
         {
           "backgroundColor": "purple",
+          "opacity": 1,
         },
-        false,
       ]
     }
   />

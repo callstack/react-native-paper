@@ -14,7 +14,9 @@ import type { InternalTheme } from '../../theme/types';
 
 const stateOpacity = tokens.md.sys.state.opacity;
 
-const getUnderlayColor = ({
+// The highlight drawn on iOS while pressed. An `underlayColor` is drawn as it
+// is. Without one, the opaque ripple color takes the MD3 pressed opacity.
+const getUnderlay = ({
   calculatedRippleColor,
   underlayColor,
 }: {
@@ -22,10 +24,10 @@ const getUnderlayColor = ({
   underlayColor?: string;
 }) => {
   if (underlayColor != null) {
-    return underlayColor;
+    return { color: underlayColor, opacity: 1 };
   }
 
-  return calculatedRippleColor;
+  return { color: calculatedRippleColor, opacity: stateOpacity.pressed };
 };
 
 const getRippleColor = ({
@@ -43,9 +45,9 @@ const getRippleColor = ({
 };
 
 /**
- * The base colors of a touchable's feedback. The ripple color is opaque: the
- * MD3 pressed state layer opacity is applied where it's drawn, so it also works
- * for a `PlatformColor`.
+ * The base colors of a touchable's feedback, and the opacity of the iOS
+ * highlight. The ripple color is opaque: the MD3 pressed state layer opacity is
+ * applied where it's drawn, so it also works for a `PlatformColor`.
  */
 export const getTouchableRippleColors = ({
   theme,
@@ -58,14 +60,14 @@ export const getTouchableRippleColors = ({
 }): {
   calculatedRippleColor: ColorValue;
   calculatedUnderlayColor: ColorValue;
+  calculatedUnderlayOpacity: number;
 } => {
   const calculatedRippleColor = getRippleColor({ theme, rippleColor });
+  const underlay = getUnderlay({ calculatedRippleColor, underlayColor });
   return {
     calculatedRippleColor,
-    calculatedUnderlayColor: getUnderlayColor({
-      calculatedRippleColor,
-      underlayColor,
-    }),
+    calculatedUnderlayColor: underlay.color,
+    calculatedUnderlayOpacity: underlay.opacity,
   };
 };
 

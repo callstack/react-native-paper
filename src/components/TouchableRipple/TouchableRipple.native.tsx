@@ -22,7 +22,6 @@ import {
 import { SettingsContext } from '../../core/settings';
 import type { Settings } from '../../core/settings';
 import { useInternalTheme } from '../../core/theming';
-import { tokens } from '../../theme/tokens';
 import type { ThemeProp } from '../../theme/types';
 import hasTouchHandler, {
   getNonControlA11yProps,
@@ -96,12 +95,15 @@ const TouchableRipple = ({
     target.onBlur?.();
   };
 
-  const { calculatedRippleColor, calculatedUnderlayColor } =
-    getTouchableRippleColors({
-      theme,
-      rippleColor,
-      underlayColor,
-    });
+  const {
+    calculatedRippleColor,
+    calculatedUnderlayColor,
+    calculatedUnderlayOpacity,
+  } = getTouchableRippleColors({
+    theme,
+    rippleColor,
+    underlayColor,
+  });
 
   const useForeground =
     Platform.OS === 'android' && Platform.Version >= ANDROID_VERSION_PIE;
@@ -182,10 +184,10 @@ const TouchableRipple = ({
             <View
               style={[
                 styles.underlay,
-                { backgroundColor: calculatedUnderlayColor },
-                // The ripple color is opaque, so it takes the MD3 pressed
-                // opacity here. An `underlayColor` is drawn as it is.
-                underlayColor == null && styles.pressedUnderlay,
+                {
+                  backgroundColor: calculatedUnderlayColor,
+                  opacity: calculatedUnderlayOpacity,
+                },
               ]}
             />
           )}
@@ -206,9 +208,6 @@ const styles = StyleSheet.create({
   underlay: {
     ...StyleSheet.absoluteFill,
     zIndex: 2,
-  },
-  pressedUnderlay: {
-    opacity: tokens.md.sys.state.opacity.pressed,
   },
 });
 

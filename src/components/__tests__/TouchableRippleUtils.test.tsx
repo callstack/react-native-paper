@@ -37,6 +37,28 @@ describe('getTouchableRippleColors', () => {
       getTouchableRippleColors({ theme: LightTheme }).calculatedRippleColor
     ).toBe(LightTheme.colors.onSurface);
   });
+
+  it('draws the iOS highlight in the ripple color at the pressed opacity', () => {
+    expect(
+      getTouchableRippleColors({ theme: LightTheme, rippleColor: 'red' })
+    ).toMatchObject({
+      calculatedUnderlayColor: 'red',
+      calculatedUnderlayOpacity: stateOpacity.pressed,
+    });
+  });
+
+  it('draws an underlayColor as it is', () => {
+    expect(
+      getTouchableRippleColors({
+        theme: LightTheme,
+        rippleColor: 'red',
+        underlayColor: '#00000020',
+      })
+    ).toMatchObject({
+      calculatedUnderlayColor: '#00000020',
+      calculatedUnderlayOpacity: 1,
+    });
+  });
 });
 
 describe('multiplyAlpha', () => {

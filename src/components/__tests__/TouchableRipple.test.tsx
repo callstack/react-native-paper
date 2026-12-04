@@ -622,9 +622,9 @@ describe('TouchableRipple', () => {
         </TouchableRipple>
       );
 
-      expect(getUnderlay()).toHaveStyle({ backgroundColor: '#00000020' });
-      expect(getUnderlay()).not.toHaveStyle({
-        opacity: tokens.md.sys.state.opacity.pressed,
+      expect(getUnderlay()).toHaveStyle({
+        backgroundColor: '#00000020',
+        opacity: 1,
       });
     });
 
