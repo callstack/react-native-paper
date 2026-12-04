@@ -173,8 +173,7 @@ export const getAndroidRippleColor = ({
   return {
     color:
       multiplyAlpha(rippleColor, factor) ??
-      multiplyAlpha(getFallbackRippleColor(theme), factor) ??
-      rippleColor,
+      applyAlpha(getFallbackRippleColor(theme), factor),
   };
 };
 
