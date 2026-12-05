@@ -337,9 +337,7 @@ describe('Surface', () => {
       it('changes the background of a visible Menu and a Banner at once', async () => {
         const menuAndBannerWith = (theme: Theme) => (
           <PaperProvider theme={theme}>
-            <Banner visible testID="banner">
-              Text
-            </Banner>
+            <Banner visible testID="banner" message="Text" />
             <Menu
               visible
               onDismiss={() => {}}
@@ -381,9 +379,7 @@ describe('Surface', () => {
       it('changes the background of a visible Banner at once', async () => {
         const bannerWith = (theme: Theme) => (
           <PaperProvider theme={theme}>
-            <Banner visible testID="banner">
-              Text
-            </Banner>
+            <Banner visible testID="banner" message="Text" />
           </PaperProvider>
         );
 

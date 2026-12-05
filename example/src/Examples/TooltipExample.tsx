@@ -64,14 +64,14 @@ const TooltipExample = () => {
   return (
     <>
       <ScreenWrapper>
-        <Banner visible>
-          A tooltip is displayed upon
-          {Platform.OS !== 'web'
-            ? ' tapping and holding a screen element or component'
-            : ' hovering over a screen element or component'}
-          . Continuously display the tooltip as long as the user long-presses or
-          hovers over the element.
-        </Banner>
+        <Banner
+          visible
+          message={`A tooltip is displayed upon ${
+            Platform.OS !== 'web'
+              ? 'tapping and holding a screen element or component'
+              : 'hovering over a screen element or component'
+          }. Continuously display the tooltip as long as the user long-presses or hovers over the element.`}
+        />
         <List.Section title="Icon Buttons">
           <View style={styles.iconButtonContainer}>
             {formOfTransport.map((transport, index) => (
