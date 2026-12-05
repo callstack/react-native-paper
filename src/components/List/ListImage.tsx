@@ -84,10 +84,10 @@ const styles = StyleSheet.create({
   video: {
     width: 114,
     height: 64,
-    marginLeft: 0,
+    marginStart: 0,
   },
   videoInLeadingSlot: {
-    marginLeft: -ListTokens.leadingSpace,
+    marginStart: -ListTokens.leadingSpace,
   },
 });
 

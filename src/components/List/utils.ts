@@ -28,8 +28,8 @@ export type ListChildProps = {
 };
 
 export type Style = {
-  marginLeft?: number;
-  marginRight?: number;
+  marginStart?: number;
+  marginEnd?: number;
   marginVertical?: number;
   alignSelf?: 'flex-start' | 'center';
 };
@@ -39,8 +39,8 @@ export const getAccessoryStyles = (
   description: Description
 ): Style => {
   const style: Style = {
-    marginLeft: ListTokens.leadingSpace,
-    marginRight: 0,
+    marginStart: ListTokens.leadingSpace,
+    marginEnd: 0,
     alignSelf: alignToTop ? 'flex-start' : 'center',
   };
 
@@ -176,7 +176,7 @@ export const getRowContentStyle = (disabled?: boolean) =>
 const rowStyles = StyleSheet.create({
   container: {
     paddingVertical: ListTokens.verticalPadding,
-    paddingRight: ListTokens.trailingSpace,
+    paddingEnd: ListTokens.trailingSpace,
     justifyContent: 'center',
   },
   containerOneLine: {

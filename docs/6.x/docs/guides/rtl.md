@@ -28,6 +28,12 @@ The `direction` prop of `PaperProvider` informs React Native Paper about the tex
 
 On the web, `Text` aligns to the start of the writing direction, so it aligns right when `direction` is `rtl`. On Android and iOS, React Native already aligns `left` text to the right in a right-to-left layout. A `textAlign` in `style` still wins.
 
+:::note
+Paper's components use logical spacing (`marginStart`, `paddingStart`, `paddingEnd`) so they mirror in RTL. React Native Web resolves these from its own locale context, which comes from a `dir` prop or `LocaleProvider`, not from the `dir` attribute on `html`. On the Web, wrap the app (or the RTL part of it) in `LocaleProvider` for the spacing to mirror.
+
+On Android and iOS, `paddingStart`/`marginStart` take precedence over `paddingLeft`/`marginLeft` in Yoga. To override the spacing of a Paper component, use the logical props (for example `contentStyle={{ paddingStart: 80 }}`) instead of the physical ones.
+:::
+
 ## Setting direction for the whole app
 
 Pass the `direction` prop to `PaperProvider`. Defaults to `'rtl'` when `I18nManager.getConstants().isRTL` returns `true`, otherwise `'ltr'`.

@@ -49,7 +49,7 @@ exports[`renders expanded accordion 1`] = `
             [
               {
                 "justifyContent": "center",
-                "paddingRight": 16,
+                "paddingEnd": 16,
                 "paddingVertical": 8,
               },
               {
@@ -78,7 +78,7 @@ exports[`renders expanded accordion 1`] = `
           style={
             [
               {
-                "paddingLeft": 16,
+                "paddingStart": 16,
               },
               {
                 "flex": 1,
@@ -125,7 +125,7 @@ exports[`renders expanded accordion 1`] = `
           style={
             {
               "alignSelf": "center",
-              "paddingLeft": 16,
+              "paddingStart": 16,
             }
           }
         >
@@ -214,7 +214,7 @@ exports[`renders expanded accordion 1`] = `
               [
                 {
                   "justifyContent": "center",
-                  "paddingRight": 16,
+                  "paddingEnd": 16,
                   "paddingVertical": 8,
                 },
                 {
@@ -347,7 +347,7 @@ exports[`renders list accordion with children 1`] = `
             [
               {
                 "justifyContent": "center",
-                "paddingRight": 16,
+                "paddingEnd": 16,
                 "paddingVertical": 8,
               },
               {
@@ -382,8 +382,8 @@ exports[`renders list accordion with children 1`] = `
               },
               {
                 "alignSelf": "center",
-                "marginLeft": 16,
-                "marginRight": 0,
+                "marginEnd": 0,
+                "marginStart": 16,
                 "marginVertical": 0,
               },
             ]
@@ -423,7 +423,7 @@ exports[`renders list accordion with children 1`] = `
           style={
             [
               {
-                "paddingLeft": 16,
+                "paddingStart": 16,
               },
               {
                 "flex": 1,
@@ -470,7 +470,7 @@ exports[`renders list accordion with children 1`] = `
           style={
             {
               "alignSelf": "center",
-              "paddingLeft": 16,
+              "paddingStart": 16,
             }
           }
         >
@@ -574,7 +574,7 @@ exports[`renders list accordion with custom title and description styles 1`] = `
             [
               {
                 "justifyContent": "center",
-                "paddingRight": 16,
+                "paddingEnd": 16,
                 "paddingVertical": 8,
               },
               {
@@ -603,7 +603,7 @@ exports[`renders list accordion with custom title and description styles 1`] = `
           style={
             [
               {
-                "paddingLeft": 16,
+                "paddingStart": 16,
               },
               {
                 "flex": 1,
@@ -687,7 +687,7 @@ exports[`renders list accordion with custom title and description styles 1`] = `
           style={
             {
               "alignSelf": "center",
-              "paddingLeft": 16,
+              "paddingStart": 16,
             }
           }
         >
@@ -791,7 +791,7 @@ exports[`renders list accordion with left items 1`] = `
             [
               {
                 "justifyContent": "center",
-                "paddingRight": 16,
+                "paddingEnd": 16,
                 "paddingVertical": 8,
               },
               {
@@ -826,8 +826,8 @@ exports[`renders list accordion with left items 1`] = `
               },
               {
                 "alignSelf": "center",
-                "marginLeft": 16,
-                "marginRight": 0,
+                "marginEnd": 0,
+                "marginStart": 16,
                 "marginVertical": 0,
               },
             ]
@@ -867,7 +867,7 @@ exports[`renders list accordion with left items 1`] = `
           style={
             [
               {
-                "paddingLeft": 16,
+                "paddingStart": 16,
               },
               {
                 "flex": 1,
@@ -914,7 +914,7 @@ exports[`renders list accordion with left items 1`] = `
           style={
             {
               "alignSelf": "center",
-              "paddingLeft": 16,
+              "paddingStart": 16,
             }
           }
         >
@@ -1018,7 +1018,7 @@ exports[`renders multiline list accordion 1`] = `
             [
               {
                 "justifyContent": "center",
-                "paddingRight": 16,
+                "paddingEnd": 16,
                 "paddingVertical": 8,
               },
               {
@@ -1047,7 +1047,7 @@ exports[`renders multiline list accordion 1`] = `
           style={
             [
               {
-                "paddingLeft": 16,
+                "paddingStart": 16,
               },
               {
                 "flex": 1,
@@ -1127,7 +1127,7 @@ exports[`renders multiline list accordion 1`] = `
           style={
             {
               "alignSelf": "center",
-              "paddingLeft": 16,
+              "paddingStart": 16,
             }
           }
         >

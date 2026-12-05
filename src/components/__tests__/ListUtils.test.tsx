@@ -5,8 +5,8 @@ import { getAccessoryStyles, getListColors } from '../List/utils';
 import Text from '../Typography/Text';
 
 const accessoryStyle = {
-  marginLeft: 16,
-  marginRight: 0,
+  marginStart: 16,
+  marginEnd: 0,
   alignSelf: 'center',
 };
 
