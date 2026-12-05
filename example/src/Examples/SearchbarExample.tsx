@@ -11,6 +11,7 @@ import {
   useTheme,
 } from 'react-native-paper';
 
+import { usePreferences } from '../Preferences/usePreferences';
 import ScreenWrapper from '../ScreenWrapper';
 
 const FRUITS = ['Apple', 'Apricot', 'Avocado', 'Banana', 'Blueberry'];
@@ -20,6 +21,7 @@ const filterFruits = (query: string) =>
 
 const SearchExample = () => {
   const navigation = useNavigation('Searchbar');
+  const { togglePreferences } = usePreferences();
 
   const [isVisible, setIsVisible] = React.useState(false);
   const [searchQueries, setSearchQuery] = React.useState({
@@ -32,7 +34,7 @@ const SearchExample = () => {
     searchWithoutBottomLine: '',
     loadingViewMode: '',
     clickableBack: '',
-    clickableDrawer: '',
+    clickablePreferences: '',
     clickableLoading: '',
     withResults: '',
     dividedWithResults: '',
@@ -233,15 +235,15 @@ const SearchExample = () => {
             onChangeText={(query) =>
               setSearchQuery({
                 ...searchQueries,
-                clickableDrawer: query,
+                clickablePreferences: query,
               })
             }
-            value={searchQueries.clickableDrawer}
+            value={searchQueries.clickablePreferences}
             onIconPress={() => {
               Keyboard.dismiss();
-              navigation.openDrawer();
+              togglePreferences();
             }}
-            icon="menu"
+            icon="cog"
             style={styles.searchbar}
           />
           <Searchbar
