@@ -134,7 +134,10 @@ exports[`render visible banner, with custom theme 1`] = `
               "marginTop": 16,
             },
             null,
-            null,
+            {
+              "flexWrap": "wrap",
+              "justifyContent": "flex-end",
+            },
           ]
         }
       >
@@ -149,6 +152,7 @@ exports[`render visible banner, with custom theme 1`] = `
               {
                 "flexBasis": 0,
                 "flexGrow": 1,
+                "minWidth": "50%",
               },
             ]
           }
@@ -589,7 +593,10 @@ exports[`renders hidden banner, without action buttons and without image 1`] = `
             {
               "marginBottom": 8,
             },
-            null,
+            {
+              "flexWrap": "wrap",
+              "justifyContent": "flex-end",
+            },
           ]
         }
       >
@@ -604,6 +611,7 @@ exports[`renders hidden banner, without action buttons and without image 1`] = `
               {
                 "flexBasis": 0,
                 "flexGrow": 1,
+                "minWidth": "50%",
               },
             ]
           }
@@ -784,7 +792,10 @@ exports[`renders visible banner, with action buttons and with image 1`] = `
               "marginTop": 16,
             },
             null,
-            null,
+            {
+              "flexWrap": "wrap",
+              "justifyContent": "flex-end",
+            },
           ]
         }
       >
@@ -799,6 +810,7 @@ exports[`renders visible banner, with action buttons and with image 1`] = `
               {
                 "flexBasis": 0,
                 "flexGrow": 1,
+                "minWidth": "50%",
               },
             ]
           }
@@ -1246,7 +1258,10 @@ exports[`renders visible banner, with action buttons and without image 1`] = `
               "marginTop": 16,
             },
             null,
-            null,
+            {
+              "flexWrap": "wrap",
+              "justifyContent": "flex-end",
+            },
           ]
         }
       >
@@ -1261,6 +1276,7 @@ exports[`renders visible banner, with action buttons and without image 1`] = `
               {
                 "flexBasis": 0,
                 "flexGrow": 1,
+                "minWidth": "50%",
               },
             ]
           }
@@ -1920,7 +1936,10 @@ exports[`renders visible banner, without action buttons and with image 1`] = `
             {
               "marginBottom": 8,
             },
-            null,
+            {
+              "flexWrap": "wrap",
+              "justifyContent": "flex-end",
+            },
           ]
         }
       >
@@ -1935,6 +1954,7 @@ exports[`renders visible banner, without action buttons and with image 1`] = `
               {
                 "flexBasis": 0,
                 "flexGrow": 1,
+                "minWidth": "50%",
               },
             ]
           }
@@ -2140,7 +2160,10 @@ exports[`renders visible banner, without action buttons and without image 1`] = 
             {
               "marginBottom": 8,
             },
-            null,
+            {
+              "flexWrap": "wrap",
+              "justifyContent": "flex-end",
+            },
           ]
         }
       >
@@ -2155,6 +2178,7 @@ exports[`renders visible banner, without action buttons and without image 1`] = 
               {
                 "flexBasis": 0,
                 "flexGrow": 1,
+                "minWidth": "50%",
               },
             ]
           }

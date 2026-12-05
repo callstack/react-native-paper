@@ -730,7 +730,7 @@ A hidden `Banner` is now inert while it animates out, then its message, content 
 
 `onShowAnimationFinished` and `onHideAnimationFinished` run only after a `visible` change whose animation finished, not on mount or when interrupted. Under [reduce motion](#reduce-motion) the animation takes 0 ms and still counts as finished.
 
-At most 2 actions render, the rest are ignored with a dev warning. On a window 600dp or wider the actions sit next to the message. The breakpoint follows the window, not the banner.
+At most 2 actions render, the rest are ignored with a dev warning. On a window 600dp or wider the actions sit next to the message, and drop below it when they would leave it less than half the banner's width. The breakpoint follows the window, not the banner.
 
 The message no longer has the `alert` role. Screen readers announce it politely when the banner goes from hidden to visible, not when it mounts visible or when `message` or `urgent` changes. The content isn't announced. Set the new `urgent` prop for messages that should interrupt:
 

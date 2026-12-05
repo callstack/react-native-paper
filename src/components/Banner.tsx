@@ -624,7 +624,8 @@ const Banner = ({
 
   const { width } = useWindowDimensions();
   // the compact breakpoint is defined on the window width, not the banner's
-  // own width, so a banner squeezed into a side panel still lays out inline
+  // own width, so a banner squeezed into a side panel still lays out inline.
+  // there the actions drop below the message when they don't fit beside it
   const stacked = width < COMPACT_BREAKPOINT;
 
   return (
@@ -664,7 +665,7 @@ const Banner = ({
                 // without the actions row the message's own 8px is all that is
                 // left, so the banner would end 8 instead of 16 below the text
                 actionCount === 0 ? styles.contentWithoutActions : null,
-                stacked ? styles.contentStacked : null,
+                stacked ? styles.contentStacked : styles.contentInline,
               ]}
             >
               <View style={[styles.body, stacked ? null : styles.bodyInline]}>
@@ -808,6 +809,12 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'stretch',
   },
+  contentInline: {
+    // actions that would leave the message less than half the row wrap onto
+    // a line of their own, at its end like the stacked layout's
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+  },
   body: {
     flexDirection: 'row',
     // the icon sits at the top of a multi-line message, like before the
@@ -818,6 +825,7 @@ const styles = StyleSheet.create({
   bodyInline: {
     flexGrow: 1,
     flexBasis: 0,
+    minWidth: '50%',
   },
   icon: {
     margin: 8,
