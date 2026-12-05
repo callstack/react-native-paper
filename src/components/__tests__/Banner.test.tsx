@@ -1386,7 +1386,8 @@ describe('focus rescue', () => {
       }
     }
 
-    let activeElement: FakeElement | null = null;
+    // a fake element, or the banner host that a focus call last landed on
+    let activeElement: unknown = null;
 
     beforeAll(() => {
       Object.defineProperty(View.prototype, 'contains', {
@@ -1417,12 +1418,21 @@ describe('focus rescue', () => {
     // every native mock host shares one focus mock, so the instance each call
     // was made on is what tells the targets apart
     let focus: jest.SpiedFunction<typeof Text.prototype.focus>;
+    // the actions the browser won't focus, as it won't a disabled one
+    let unfocusable: Set<string>;
 
     beforeEach(() => {
       Platform.OS = 'web';
       activeElement = null;
+      unfocusable = new Set();
       focus = jest.spyOn(Text.prototype, 'focus');
       focus.mockClear();
+      // what the dom does with the call: focus moves, unless it can't
+      focus.mockImplementation(function (this: unknown) {
+        if (!unfocusable.has(nameOf(this))) {
+          activeElement = this;
+        }
+      });
     });
 
     const focused = () => focus.mock.contexts.map(nameOf);
@@ -1494,6 +1504,48 @@ describe('focus rescue', () => {
       await view.rerender(<Banner visible message="Message" />);
 
       expect(focused()).toEqual(['Message']);
+    });
+
+    it('moves focus to the message when the action in its place cannot take it', async () => {
+      unfocusable.add('Dismiss');
+      const disabledDismiss = { ...dismiss(), disabled: true };
+      const view = await render(
+        <Banner
+          visible
+          actions={[retry(), disabledDismiss]}
+          message="Message"
+        />
+      );
+
+      await focusAction('Retry');
+      await view.rerender(
+        <Banner visible actions={[disabledDismiss]} message="Message" />
+      );
+
+      expect(focused()).toEqual(['Dismiss', 'Message']);
+    });
+
+    it('does not pull focus back later for an action that could not take it', async () => {
+      unfocusable.add('Dismiss');
+      const disabledDismiss = { ...dismiss(), disabled: true };
+      const view = await render(
+        <Banner
+          visible
+          actions={[retry(), disabledDismiss]}
+          message="Message"
+        />
+      );
+
+      await focusAction('Retry');
+      await view.rerender(
+        <Banner visible actions={[disabledDismiss]} message="Message" />
+      );
+      // the user moves on, then the disabled action goes too
+      activeElement = new FakeElement();
+      focus.mockClear();
+      await view.rerender(<Banner visible message="Message" />);
+
+      expect(focused()).toEqual([]);
     });
 
     it('moves focus to the message when no action is left', async () => {

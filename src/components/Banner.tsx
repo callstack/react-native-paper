@@ -585,6 +585,18 @@ const Banner = ({
       // fires no focus event to track it by
       focusedKey.current = targetSlot >= 0 ? actionKeys[targetSlot] : null;
       target.focus();
+
+      // a disabled action, or one without a handler, renders an element the
+      // browser won't focus. focus would stay on the body, and the tracker
+      // on an action that never had it. on web the host is the dom element
+      if (
+        targetSlot >= 0 &&
+        'document' in global &&
+        document.activeElement !== (target as unknown)
+      ) {
+        focusedKey.current = null;
+        messageRef.current?.focus();
+      }
     } else {
       AccessibilityInfo.sendAccessibilityEvent(target, 'focus');
     }
