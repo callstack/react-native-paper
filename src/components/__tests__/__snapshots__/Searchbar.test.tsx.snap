@@ -788,6 +788,7 @@ exports[`fills a custom vertical layout {"flex":1} 1`] = `
               ],
             ]
           }
+          tabIndex={-1}
         >
           <View
             style={
@@ -1187,6 +1188,7 @@ exports[`fills a custom vertical layout {"height":80} 1`] = `
               ],
             ]
           }
+          tabIndex={-1}
         >
           <View
             style={
@@ -1582,6 +1584,7 @@ exports[`renders searchbar in "divided" mode 1`] = `
               ],
             ]
           }
+          tabIndex={-1}
         >
           <View
             style={
@@ -2004,6 +2007,7 @@ exports[`renders with placeholder 1`] = `
               ],
             ]
           }
+          tabIndex={-1}
         >
           <View
             style={
@@ -2795,6 +2799,7 @@ exports[`respects custom horizontal margins {"marginHorizontal":0} 1`] = `
               ],
             ]
           }
+          tabIndex={-1}
         >
           <View
             style={
@@ -3194,6 +3199,7 @@ exports[`respects custom horizontal margins {"marginInline":0} 1`] = `
               ],
             ]
           }
+          tabIndex={-1}
         >
           <View
             style={

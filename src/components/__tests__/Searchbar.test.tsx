@@ -126,6 +126,7 @@ it('exposes the clear button only while there is a search value', async () => {
   });
   expect(hiddenClearButton).toBe(clearButton);
   expect(hiddenClearButton).toHaveProp('focusable', false);
+  expect(hiddenClearButton).toHaveProp('tabIndex', -1);
 });
 
 it('returns focus to the search input after clearing', async () => {

@@ -480,6 +480,7 @@ const Searchbar = ({
             aria-hidden={value ? undefined : true}
             aria-label={clearAccessibilityLabel}
             focusable={value ? undefined : false}
+            tabIndex={value ? undefined : -1}
             iconColor={
               value
                 ? customTrailingIconColor || trailingIconColor
