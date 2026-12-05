@@ -298,6 +298,7 @@ const Searchbar = ({
 
   const handleClearPress = (e: any) => {
     root.current?.clear();
+    root.current?.focus();
     rest.onChangeText?.('');
     onClearIconPress?.(e);
   };
@@ -484,7 +485,7 @@ const Searchbar = ({
                 ? customTrailingIconColor || trailingIconColor
                 : 'rgba(255, 255, 255, 0)'
             }
-            onPress={value ? handleClearPress : undefined}
+            onPress={handleClearPress}
             icon={
               clearIcon ||
               (({ size, color }) => (

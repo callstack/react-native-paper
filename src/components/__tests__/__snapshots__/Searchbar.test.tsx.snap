@@ -726,16 +726,47 @@ exports[`fills a custom vertical layout {"flex":1} 1`] = `
         }
       >
         <View
+          accessibilityLabel="clear"
+          accessibilityState={
+            {
+              "busy": false,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
           accessible={true}
-          aria-busy={false}
           aria-hidden={true}
-          aria-label="clear"
           centered={true}
           collapsable={false}
           focusable={false}
+          hitSlop={
+            {
+              "bottom": 4,
+              "left": 4,
+              "right": 4,
+              "top": 4,
+            }
+          }
           onBlur={[Function]}
+          onClick={[Function]}
           onFocus={[Function]}
-          role="none"
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          role="button"
           style={
             [
               {
@@ -1094,16 +1125,47 @@ exports[`fills a custom vertical layout {"height":80} 1`] = `
         }
       >
         <View
+          accessibilityLabel="clear"
+          accessibilityState={
+            {
+              "busy": false,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
           accessible={true}
-          aria-busy={false}
           aria-hidden={true}
-          aria-label="clear"
           centered={true}
           collapsable={false}
           focusable={false}
+          hitSlop={
+            {
+              "bottom": 4,
+              "left": 4,
+              "right": 4,
+              "top": 4,
+            }
+          }
           onBlur={[Function]}
+          onClick={[Function]}
           onFocus={[Function]}
-          role="none"
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          role="button"
           style={
             [
               {
@@ -1458,16 +1520,47 @@ exports[`renders searchbar in "divided" mode 1`] = `
         }
       >
         <View
+          accessibilityLabel="clear"
+          accessibilityState={
+            {
+              "busy": false,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
           accessible={true}
-          aria-busy={false}
           aria-hidden={true}
-          aria-label="clear"
           centered={true}
           collapsable={false}
           focusable={false}
+          hitSlop={
+            {
+              "bottom": 4,
+              "left": 4,
+              "right": 4,
+              "top": 4,
+            }
+          }
           onBlur={[Function]}
+          onClick={[Function]}
           onFocus={[Function]}
-          role="none"
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          role="button"
           style={
             [
               {
@@ -1849,16 +1942,47 @@ exports[`renders with placeholder 1`] = `
         }
       >
         <View
+          accessibilityLabel="clear"
+          accessibilityState={
+            {
+              "busy": false,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
           accessible={true}
-          aria-busy={false}
           aria-hidden={true}
-          aria-label="clear"
           centered={true}
           collapsable={false}
           focusable={false}
+          hitSlop={
+            {
+              "bottom": 4,
+              "left": 4,
+              "right": 4,
+              "top": 4,
+            }
+          }
           onBlur={[Function]}
+          onClick={[Function]}
           onFocus={[Function]}
-          role="none"
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          role="button"
           style={
             [
               {
@@ -2609,16 +2733,47 @@ exports[`respects custom horizontal margins {"marginHorizontal":0} 1`] = `
         }
       >
         <View
+          accessibilityLabel="clear"
+          accessibilityState={
+            {
+              "busy": false,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
           accessible={true}
-          aria-busy={false}
           aria-hidden={true}
-          aria-label="clear"
           centered={true}
           collapsable={false}
           focusable={false}
+          hitSlop={
+            {
+              "bottom": 4,
+              "left": 4,
+              "right": 4,
+              "top": 4,
+            }
+          }
           onBlur={[Function]}
+          onClick={[Function]}
           onFocus={[Function]}
-          role="none"
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          role="button"
           style={
             [
               {
@@ -2977,16 +3132,47 @@ exports[`respects custom horizontal margins {"marginInline":0} 1`] = `
         }
       >
         <View
+          accessibilityLabel="clear"
+          accessibilityState={
+            {
+              "busy": false,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
           accessible={true}
-          aria-busy={false}
           aria-hidden={true}
-          aria-label="clear"
           centered={true}
           collapsable={false}
           focusable={false}
+          hitSlop={
+            {
+              "bottom": 4,
+              "left": 4,
+              "right": 4,
+              "top": 4,
+            }
+          }
           onBlur={[Function]}
+          onClick={[Function]}
           onFocus={[Function]}
-          role="none"
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          role="button"
           style={
             [
               {

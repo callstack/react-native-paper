@@ -1,4 +1,11 @@
-import { Platform, PlatformColor, Pressable, Text, View } from 'react-native';
+import {
+  Platform,
+  PlatformColor,
+  Pressable,
+  Text,
+  TextInput as NativeTextInput,
+  View,
+} from 'react-native';
 import type { ColorValue, ViewStyle } from 'react-native';
 
 import {
@@ -108,11 +115,31 @@ it('exposes the clear button only while there is a search value', async () => {
 
   await rerender(<Searchbar value="query" />);
 
-  expect(screen.getByRole('button', { name: 'clear' })).toBeEnabled();
+  const clearButton = screen.getByRole('button', { name: 'clear' });
+  expect(clearButton).toBeEnabled();
 
   await rerender(<Searchbar value="" />);
 
   expect(screen.queryByRole('button', { name: 'clear' })).toBeNull();
+  const hiddenClearButton = screen.getByLabelText('clear', {
+    includeHiddenElements: true,
+  });
+  expect(hiddenClearButton).toBe(clearButton);
+  expect(hiddenClearButton).toHaveProp('focusable', false);
+});
+
+it('returns focus to the search input after clearing', async () => {
+  const focusSpy = jest.spyOn(NativeTextInput.prototype, 'focus');
+  const onChangeText = jest.fn();
+  try {
+    await render(<Searchbar value="query" onChangeText={onChangeText} />);
+    await userEvent.press(screen.getByRole('button', { name: 'clear' }));
+
+    expect(onChangeText).toHaveBeenCalledWith('');
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+  } finally {
+    focusSpy.mockRestore();
+  }
 });
 
 it('defines onClearIconPress action and checks if it is called when close button is pressed', async () => {

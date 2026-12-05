@@ -335,16 +335,47 @@ exports[`Appbar does not pass any additional props to Searchbar 1`] = `
           }
         >
           <View
+            accessibilityLabel="clear"
+            accessibilityState={
+              {
+                "busy": false,
+                "checked": undefined,
+                "disabled": false,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
             accessible={true}
-            aria-busy={false}
             aria-hidden={true}
-            aria-label="clear"
             centered={true}
             collapsable={false}
             focusable={false}
+            hitSlop={
+              {
+                "bottom": 4,
+                "left": 4,
+                "right": 4,
+                "top": 4,
+              }
+            }
             onBlur={[Function]}
+            onClick={[Function]}
             onFocus={[Function]}
-            role="none"
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            role="button"
             style={
               [
                 {
