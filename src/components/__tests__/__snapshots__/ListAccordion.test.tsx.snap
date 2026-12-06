@@ -181,10 +181,10 @@ exports[`renders expanded accordion 1`] = `
     collapsable={false}
     style={
       [
-        false,
         {
           "height": "auto",
           "opacity": 1,
+          "overflow": "visible",
         },
       ]
     }

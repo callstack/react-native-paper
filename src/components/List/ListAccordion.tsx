@@ -46,7 +46,7 @@ import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
 
-type ContentPhase = 'collapsed' | 'expanding' | 'expanded' | 'collapsing';
+type ContentPhase = 'collapsed' | 'expanded' | 'collapsing';
 
 export type Props = {
   /**
@@ -298,53 +298,46 @@ const ListAccordion = ({
   // this one on every frame
   const contentHeight = useSharedValue(0);
 
-  if (
-    isExpanded &&
-    (contentPhase === 'collapsed' || contentPhase === 'collapsing')
-  ) {
-    setContentPhase('expanding');
-  } else if (
-    !isExpanded &&
-    (contentPhase === 'expanded' || contentPhase === 'expanding')
-  ) {
+  if (isExpanded && contentPhase !== 'expanded') {
+    setContentPhase('expanded');
+  } else if (!isExpanded && contentPhase === 'expanded') {
     setContentPhase('collapsing');
   }
 
   const contentProgress = useSharedValue(isExpanded ? 1 : 0);
 
   React.useEffect(() => {
-    const finishTransition = (finished: boolean) => {
-      if (!finished) {
+    // Only a finished collapse re-renders, to unmount the content. A finished
+    // expand changes nothing in React state: `contentTransitionStyle` and
+    // `contentMeasureStyle` switch to the expanded layout on the UI thread.
+    const finishCollapse = (finished: boolean) => {
+      if (!finished || isExpanded) {
         return;
       }
 
-      setContentPhase((phase) => {
-        if (isExpanded && phase === 'expanding') {
-          return 'expanded';
-        }
-
-        if (!isExpanded && phase === 'collapsing') {
-          return 'collapsed';
-        }
-
-        return phase;
-      });
+      setContentPhase((phase) =>
+        phase === 'collapsing' ? 'collapsed' : phase
+      );
     };
 
     contentProgress.value = withTiming(
       isExpanded ? 1 : 0,
       timingConfig,
-      (finished) => scheduleOnRN(finishTransition, finished ?? false)
+      (finished) => scheduleOnRN(finishCollapse, finished ?? false)
     );
   }, [isExpanded, contentProgress, timingConfig]);
 
-  const contentTransitionStyle = useAnimatedStyle(() => ({
-    height:
-      contentPhase === 'expanded'
-        ? 'auto'
-        : contentProgress.value * contentHeight.value,
-    opacity: contentProgress.value,
-  }));
+  const contentTransitionStyle = useAnimatedStyle(() => {
+    const settled = isExpanded && contentProgress.value === 1;
+
+    return {
+      height: settled ? 'auto' : contentProgress.value * contentHeight.value,
+      opacity: contentProgress.value,
+      // Clip only while animating, so shadows and badges in the expanded
+      // content are not cut off
+      overflow: settled ? 'visible' : 'hidden',
+    };
+  });
 
   // While it animates, the content is measured out of the layout flow, where
   // its height isn't limited to the wrapper's. It leaves the flow in the same
@@ -352,7 +345,8 @@ const ListAccordion = ({
   // in a regular style, it would leave a frame earlier, and the wrapper would
   // shrink to nothing for that frame when a collapse starts.
   const contentMeasureStyle = useAnimatedStyle(() => ({
-    position: contentPhase === 'expanded' ? 'relative' : 'absolute',
+    position:
+      isExpanded && contentProgress.value === 1 ? 'relative' : 'absolute',
   }));
 
   const onContentLayout = (event: LayoutChangeEvent) => {
@@ -476,14 +470,7 @@ const ListAccordion = ({
       </View>
 
       {contentPhase !== 'collapsed' ? (
-        <Animated.View
-          style={[
-            // Clip only while animating, so shadows and badges in the
-            // expanded content are not cut off
-            contentPhase !== 'expanded' && styles.transitioningClip,
-            contentTransitionStyle,
-          ]}
-        >
+        <Animated.View style={contentTransitionStyle}>
           <Animated.View
             onLayout={onContentLayout}
             style={[styles.measuredContent, contentMeasureStyle]}
@@ -510,9 +497,6 @@ const styles = StyleSheet.create({
   trailingItem: {
     alignSelf: 'center',
     paddingLeft: ListTokens.leadingSpace,
-  },
-  transitioningClip: {
-    overflow: 'hidden',
   },
   // Offsets for when `contentMeasureStyle` positions the content absolutely
   measuredContent: {
