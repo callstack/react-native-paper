@@ -491,6 +491,22 @@ describe('dismissing the menu', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
+  it('calls onDismiss on the screen reader escape gesture from a focused item', async () => {
+    const onDismiss = jest.fn();
+    await render(
+      <FAB.Menu
+        expanded
+        onDismiss={onDismiss}
+        trigger={{ icon: 'plus' }}
+        items={makeItems()}
+      />
+    );
+
+    await fireEvent(screen.getByTestId('item-0'), 'accessibilityEscape');
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores the screen reader escape gesture while closed', async () => {
     const onDismiss = jest.fn();
     await render(
