@@ -260,6 +260,7 @@ type ItemProps = {
     node: React.ComponentRef<typeof View> | null
   ) => void;
   onPress: (e: GestureResponderEvent) => void;
+  onAccessibilityEscape?: () => void;
   /**
    * Whether the item sits in a `role="menu"` on the web, which makes it a
    * `menuitem`. Otherwise it is a button.
@@ -290,6 +291,7 @@ const MenuItem = ({
   onFocusItem,
   registerRef,
   onPress,
+  onAccessibilityEscape,
   inMenu,
   'aria-label': ariaLabel,
   testID,
@@ -391,6 +393,7 @@ const MenuItem = ({
             ref={itemRef}
             borderless
             onPress={onPress}
+            onAccessibilityEscape={onAccessibilityEscape}
             focusRing="none"
             // On native the press matches the hover and focus layers, as in
             // `Button`. On web `TouchableRipple` paints its own hover tint on
@@ -991,6 +994,9 @@ const Menu = ({
                     inMenu={isMenu}
                     aria-label={item['aria-label'] ?? item.label}
                     onPress={handleItemPress(item)}
+                    onAccessibilityEscape={
+                      effectiveExpanded ? onDismiss : undefined
+                    }
                     testID={item.testID}
                   />
                 </AnimatedItem>
