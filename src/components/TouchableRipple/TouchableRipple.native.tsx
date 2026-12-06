@@ -26,8 +26,10 @@ import type { ThemeProp } from '../../theme/types';
 import hasTouchHandler, {
   getNonControlA11yProps,
 } from '../../utils/hasTouchHandler';
+import { mergeRefs } from '../../utils/mergeRefs';
 import type { FocusRingPlacement } from '../../utils/useFocusRing';
 import { useFocusRing } from '../../utils/useFocusRing';
+import { useStateChangeAnnouncement } from '../../utils/useStateChangeAnnouncement';
 
 const ANDROID_VERSION_LOLLIPOP = 21;
 const ANDROID_VERSION_PIE = 28;
@@ -95,6 +97,20 @@ const TouchableRipple = ({
     target.onBlur?.();
   };
 
+  const pressableRef = React.useRef<React.ComponentRef<typeof View>>(null);
+  // One ref callback for the component's life, so React doesn't detach and
+  // attach the consumer's ref on every render.
+  const mergedRef = React.useMemo(() => mergeRefs(ref, pressableRef), [ref]);
+  const markPressed = useStateChangeAnnouncement(pressableRef, {
+    checked: rest['aria-checked'] ?? rest.accessibilityState?.checked,
+    selected: rest['aria-selected'] ?? rest.accessibilityState?.selected,
+    expanded: rest['aria-expanded'] ?? rest.accessibilityState?.expanded,
+  });
+  const handlePress = (e: GestureResponderEvent) => {
+    markPressed();
+    onPress?.(e);
+  };
+
   const { calculatedRippleColor, calculatedUnderlayColor } =
     getTouchableRippleColors({
       theme,
@@ -150,7 +166,8 @@ const TouchableRipple = ({
     return (
       <Pressable
         {...rest}
-        ref={ref}
+        ref={mergedRef}
+        onPress={onPress ? handlePress : undefined}
         disabled={Boolean(disabledProp)}
         hitSlop={effectiveHitSlop}
         onFocus={handleFocus}
@@ -168,7 +185,8 @@ const TouchableRipple = ({
   return (
     <Pressable
       {...rest}
-      ref={ref}
+      ref={mergedRef}
+      onPress={onPress ? handlePress : undefined}
       disabled={Boolean(disabledProp)}
       hitSlop={effectiveHitSlop}
       onFocus={handleFocus}
