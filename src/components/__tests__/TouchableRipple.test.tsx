@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  AccessibilityInfo,
   Platform,
   PlatformColor,
   Pressable,
@@ -874,5 +875,210 @@ describe('TouchableRipple focus ring', () => {
 
     await focus();
     expect(screen.getByTestId('ripple')).not.toHaveStyle({ outlineWidth: 3 });
+  });
+});
+
+describe('state change after a press', () => {
+  const originalPlatform = Platform.OS;
+  let sendEvent: jest.SpiedFunction<
+    typeof AccessibilityInfo.sendAccessibilityEvent
+  >;
+  let screenReader: jest.SpiedFunction<
+    typeof AccessibilityInfo.isScreenReaderEnabled
+  >;
+
+  beforeEach(() => {
+    // jest/testSetup.js and the rn preset already mock both, so spyOn hands
+    // back those mocks with every earlier test's calls still on them
+    sendEvent = jest
+      .spyOn(AccessibilityInfo, 'sendAccessibilityEvent')
+      .mockImplementation(() => {});
+    sendEvent.mockClear();
+    screenReader = jest
+      .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+      .mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    Platform.OS = originalPlatform;
+    screenReader.mockResolvedValue(false);
+  });
+
+  // A host instance holds its whole fiber graph, and a failing matcher that
+  // prints one runs jest out of memory, so each call is named first.
+  const sentEvents = () =>
+    sendEvent.mock.calls.map(([target, type]) => {
+      // a ref instance handed to the call, not a test instance a query could
+      // reach, so its props are all there is to go by
+      /* eslint-disable no-restricted-syntax */
+      const props =
+        typeof target === 'object' &&
+        target !== null &&
+        'props' in target &&
+        typeof target.props === 'object' &&
+        target.props !== null
+          ? target.props
+          : {};
+      const testID = 'testID' in props ? props.testID : undefined;
+      /* eslint-enable no-restricted-syntax */
+      return `${testID}:${type}`;
+    });
+
+  const Toggle = ({
+    changesOnPress = true,
+    ref,
+  }: {
+    changesOnPress?: boolean;
+    ref?: React.Ref<React.ComponentRef<typeof View>>;
+  }) => {
+    const [on, setOn] = React.useState(false);
+
+    return (
+      <TouchableRipple
+        ref={ref}
+        testID="row"
+        role="switch"
+        aria-checked={on}
+        onPress={() => {
+          if (changesOnPress) {
+            setOn((value) => !value);
+          }
+        }}
+      >
+        <Text>Show FAB</Text>
+      </TouchableRipple>
+    );
+  };
+
+  const press = () => userEvent.press(screen.getByText('Show FAB'));
+  // the screen reader query resolves after the commit
+  const settle = () => act(async () => {});
+
+  it('has TalkBack read the control again once a press changes it', async () => {
+    Platform.OS = 'android';
+    await render(<Toggle />);
+
+    await press();
+    await settle();
+
+    expect(screen.getByRole('switch')).toBeChecked();
+    // TalkBack only says the name on `focus` when already there
+    expect(sentEvents()).toEqual(['row:viewHoverEnter']);
+  });
+
+  it('has VoiceOver read the control again once a press changes it', async () => {
+    Platform.OS = 'ios';
+    await render(<Toggle />);
+
+    await press();
+    await settle();
+
+    expect(sentEvents()).toEqual(['row:focus']);
+  });
+
+  it.each([
+    ['aria-selected', { 'aria-selected': true }],
+    ['aria-expanded', { 'aria-expanded': true }],
+    ['accessibilityState', { accessibilityState: { expanded: true } }],
+  ])('reads it again when %s changes after a press', async (_, changed) => {
+    Platform.OS = 'android';
+    const Control = () => {
+      const [on, setOn] = React.useState(false);
+
+      return (
+        <TouchableRipple
+          testID="row"
+          {...(on ? changed : {})}
+          onPress={() => setOn(true)}
+        >
+          <Text>Show FAB</Text>
+        </TouchableRipple>
+      );
+    };
+    await render(<Control />);
+
+    await press();
+    await settle();
+
+    expect(sentEvents()).toEqual(['row:viewHoverEnter']);
+  });
+
+  it('says nothing more without a screen reader', async () => {
+    screenReader.mockResolvedValue(false);
+    await render(<Toggle />);
+
+    await press();
+    await settle();
+
+    expect(screen.getByRole('switch')).toBeChecked();
+    expect(sentEvents()).toEqual([]);
+  });
+
+  it('says nothing more when the press changes nothing', async () => {
+    await render(<Toggle changesOnPress={false} />);
+
+    await press();
+    await settle();
+
+    expect(screen.getByRole('switch')).not.toBeChecked();
+    expect(sentEvents()).toEqual([]);
+  });
+
+  it('says nothing more when the state changes without a press', async () => {
+    const Controlled = ({ on }: { on: boolean }) => (
+      <TouchableRipple
+        testID="row"
+        role="switch"
+        aria-checked={on}
+        onPress={() => {}}
+      >
+        <Text>Show FAB</Text>
+      </TouchableRipple>
+    );
+    await render(<Controlled on={false} />);
+
+    await screen.rerender(<Controlled on />);
+    await settle();
+
+    expect(screen.getByRole('switch')).toBeChecked();
+    expect(sentEvents()).toEqual([]);
+  });
+
+  it('reads it only once for one press', async () => {
+    Platform.OS = 'android';
+    const Control = () => {
+      const [count, setCount] = React.useState(0);
+
+      React.useEffect(() => {
+        // a second change the press didn't make, such as a follow-up update
+        if (count === 1) {
+          setCount(2);
+        }
+      }, [count]);
+
+      return (
+        <TouchableRipple
+          testID="row"
+          role="switch"
+          aria-checked={count % 2 === 1}
+          onPress={() => setCount(1)}
+        >
+          <Text>Show FAB</Text>
+        </TouchableRipple>
+      );
+    };
+    await render(<Control />);
+
+    await press();
+    await settle();
+
+    expect(sentEvents()).toEqual(['row:viewHoverEnter']);
+  });
+
+  it('keeps the consumer ref', async () => {
+    const ref = React.createRef<React.ComponentRef<typeof View>>();
+    await render(<Toggle ref={ref} />);
+
+    expect(ref.current).not.toBeNull();
   });
 });
