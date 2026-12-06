@@ -11,6 +11,7 @@ import BadgeExample from './Examples/BadgeExample';
 import BannerExample from './Examples/BannerExample';
 import ButtonExample from './Examples/ButtonExample';
 import CardExample from './Examples/CardExample';
+import CarouselExample from './Examples/CarouselExample';
 import CheckboxExample from './Examples/CheckboxExample';
 import CheckboxItemExample from './Examples/CheckboxItemExample';
 import ChipExample from './Examples/ChipExample';
@@ -57,6 +58,7 @@ export const mainExamples = {
   NavigationBarReactNavigationExample,
   Button: ButtonExample,
   Card: CardExample,
+  Carousel: CarouselExample,
   Checkbox: CheckboxExample,
   CheckboxItem: CheckboxItemExample,
   Chip: ChipExample,
