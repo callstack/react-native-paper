@@ -814,10 +814,7 @@ describe('state layer', () => {
 
     expect(spy).toHaveBeenCalledWith(
       expect.objectContaining({
-        rippleColor: color(String(theme.colors.onPrimary))
-          .alpha(stateOpacity.pressed)
-          .rgb()
-          .string(),
+        rippleColor: theme.colors.onPrimary,
       })
     );
   });
@@ -836,10 +833,7 @@ describe('state layer', () => {
 
     expect(spy).toHaveBeenCalledWith(
       expect.objectContaining({
-        rippleColor: color('#123456')
-          .alpha(stateOpacity.pressed)
-          .rgb()
-          .string(),
+        rippleColor: '#123456',
       })
     );
   });
@@ -873,7 +867,12 @@ describe('state layer', () => {
     expect(screen.getByTestId('icon-button')).toHaveProp(
       'nativeForegroundAndroid',
       expect.objectContaining({
-        color: processColor(theme.colors.stateLayerPressed),
+        color: processColor(
+          color(tokens.md.ref.palette.neutral10)
+            .alpha(stateOpacity.pressed)
+            .rgb()
+            .string()
+        ),
       })
     );
   });

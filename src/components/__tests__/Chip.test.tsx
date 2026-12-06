@@ -472,7 +472,12 @@ describe('on Android', () => {
       'nativeBackgroundAndroid',
       expect.objectContaining({
         type: 'RippleAndroid',
-        color: processColor(LightTheme.colors.stateLayerPressed),
+        color: processColor(
+          color(tokens.md.ref.palette.neutral10)
+            .alpha(stateOpacity.pressed)
+            .rgb()
+            .string()
+        ),
       })
     );
   });
