@@ -405,6 +405,73 @@ it('hides collapsed items from assistive technology and exposes expanded ones', 
   expect(screen.getByRole('button', { name: 'Send email' })).toBeOnTheScreen();
 });
 
+// The scroll view the items sit in.
+const getItemsScrollView = () => {
+  let node = screen.getByTestId('item-0', {
+    includeHiddenElements: true,
+  }).parent;
+  while (node && node.type !== 'RCTScrollView') {
+    node = node.parent;
+  }
+  return node;
+};
+
+describe('keyboard focus on Android', () => {
+  let platform: ReturnType<typeof jest.replaceProperty>;
+
+  beforeAll(() => {
+    platform = jest.replaceProperty(Platform, 'OS', 'android');
+  });
+
+  afterAll(() => {
+    platform.restore();
+  });
+
+  it('takes collapsed items out of the keyboard focus order', async () => {
+    const menu = (expanded: boolean) => (
+      <FAB.Menu
+        expanded={expanded}
+        onDismiss={jest.fn()}
+        trigger={{ icon: 'plus' }}
+        items={makeItems()}
+      />
+    );
+    // Android keeps an `accessible` view focusable even with
+    // `focusable={false}`, and a scroll view that scrolls takes focus when
+    // none of its items can.
+    const expectFocusable = (focusable: boolean) => {
+      for (const id of ['item-0', 'item-1']) {
+        const item = screen.getByTestId(id, { includeHiddenElements: true });
+        expect(item).toHaveProp('accessible', focusable);
+        expect(item).toHaveProp('focusable', focusable);
+      }
+      expect(getItemsScrollView()).toHaveProp('scrollEnabled', focusable);
+    };
+
+    const { rerender } = await render(menu(false));
+    expectFocusable(false);
+
+    await rerender(menu(true));
+    expectFocusable(true);
+
+    await rerender(menu(false));
+    expectFocusable(false);
+  });
+});
+
+it('leaves scrolling of the collapsed items alone on iOS', async () => {
+  await render(
+    <FAB.Menu
+      expanded={false}
+      onDismiss={jest.fn()}
+      trigger={{ icon: 'plus' }}
+      items={makeItems()}
+    />
+  );
+
+  expect(getItemsScrollView()).not.toHaveProp('scrollEnabled', false);
+});
+
 describe('dismissing the menu', () => {
   beforeEach(() => {
     BackHandler.exitApp.mockClear();
@@ -558,6 +625,19 @@ describe('dismissing the menu', () => {
     beforeEach(() => {
       keyDownListeners = new Set();
       arrowKeyListeners = new Set();
+    });
+
+    it('leaves scrolling of the collapsed items alone', async () => {
+      await render(
+        <FAB.Menu
+          expanded={false}
+          onDismiss={jest.fn()}
+          trigger={{ icon: 'plus' }}
+          items={makeItems()}
+        />
+      );
+
+      expect(getItemsScrollView()).not.toHaveProp('scrollEnabled', false);
     });
 
     const pressEscape = async () => {
