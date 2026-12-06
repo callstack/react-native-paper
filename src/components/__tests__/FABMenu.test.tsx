@@ -383,6 +383,27 @@ it('renders item labels with the title medium typescale', async () => {
   expect(screen.getByText('Send email')).toHaveStyle({ fontSize: 16 });
 });
 
+// At the largest iOS text sizes the label is taller than the 56dp item. A
+// fixed height anywhere around it would cut the label off.
+it('lets an item grow with its label at large font sizes', async () => {
+  await render(
+    <FAB.Menu
+      expanded
+      onDismiss={jest.fn()}
+      trigger={{ icon: 'plus' }}
+      items={makeItems()}
+    />
+  );
+
+  for (
+    let node = screen.getByText('Send email').parent;
+    node;
+    node = node.parent
+  ) {
+    expect(node).not.toHaveStyle({ height: 56 });
+  }
+});
+
 it('hides collapsed items from assistive technology and exposes expanded ones', async () => {
   const { rerender } = await render(
     <FAB.Menu
