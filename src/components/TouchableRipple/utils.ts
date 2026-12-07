@@ -21,7 +21,7 @@ const getUnderlay = ({
   underlayColor,
 }: {
   calculatedRippleColor: ColorValue;
-  underlayColor?: string;
+  underlayColor?: ColorValue;
 }) => {
   if (underlayColor != null) {
     return { color: underlayColor, opacity: 1 };
@@ -56,7 +56,7 @@ export const getTouchableRippleColors = ({
 }: {
   theme: InternalTheme;
   rippleColor?: ColorValue;
-  underlayColor?: string;
+  underlayColor?: ColorValue;
 }): {
   calculatedRippleColor: ColorValue;
   calculatedUnderlayColor: ColorValue;
