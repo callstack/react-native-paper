@@ -592,9 +592,14 @@ export const getAccessibilityData = ({
     : undefined;
 
   // A labelled field blanks its placeholder until the label floats away, so
-  // assistive technology moving to the empty field would not hear it.
+  // assistive technology moving to the empty field would not hear it. On
+  // Android the hint replaces the input's own placeholder for TalkBack, so it
+  // keeps the placeholder. On iOS the input keeps its placeholder (only
+  // transparent), so VoiceOver reads it as the value instead.
   const placeholderDescription =
-    label && inputLength === 0 ? props.placeholder : undefined;
+    Platform.OS !== 'ios' && label && inputLength === 0
+      ? props.placeholder
+      : undefined;
 
   // Generated IDs only link the label and descriptions on web.
   const labelId = Platform.OS === 'web' ? `${id}-label` : undefined;
@@ -648,14 +653,23 @@ export const getAccessibilityData = ({
           .filter(Boolean)
           .join(', ') || undefined;
 
+  // React Native reuses native text inputs. On iOS, when a multiline field
+  // gets a view last used by a single-line one (or the other way round), it
+  // swaps the native text view but only applies the label and hint if they
+  // differ from the old view's, so both get lost. A trailing space, which
+  // VoiceOver does not read, keeps a multiline field's label and hint
+  // different from a single-line field's.
+  const keepApart = (text: string | undefined) =>
+    Platform.OS === 'ios' && props.multiline && text ? `${text} ` : text;
+
   return {
     input: {
-      'aria-label': explicitLabel ?? label ?? props.placeholder,
+      'aria-label': keepApart(explicitLabel ?? label ?? props.placeholder),
       'aria-labelledby': labelledBy,
       'aria-describedby': describedBy,
       'aria-disabled': isDisabled || (props['aria-disabled'] ?? false),
       'aria-invalid': props['aria-invalid'] ?? (hasError || isCounterExceeded),
-      accessibilityHint: hint,
+      accessibilityHint: keepApart(hint),
     },
     label: { nativeID: labelId },
     placeholder: { nativeID: placeholderId, 'aria-hidden': true },
@@ -663,11 +677,13 @@ export const getAccessibilityData = ({
     // field instead of as separate text next to it.
     prefix: { nativeID: prefixId, 'aria-hidden': true },
     suffix: { nativeID: suffixId, 'aria-hidden': true },
-    // On native, the hint above already contains these texts. Hide their nodes
-    // so they are not read twice or merged into the field wrapper's label.
+    // On Android, the hint above already contains these texts. Hide their
+    // nodes so they are not read twice or merged into the field wrapper's
+    // label. VoiceOver users can turn hints off, so on iOS the supporting text
+    // and error stay reachable as the element after the field.
     supportingText: {
       nativeID: supportingTextId,
-      'aria-hidden': Platform.OS !== 'web',
+      'aria-hidden': Platform.OS === 'android',
       role:
         Platform.OS === 'web' && hasError && supportingText
           ? 'alert'

@@ -1628,15 +1628,18 @@ Supporting text, the character counter, `prefix` and `suffix` describe the field
 instead of becoming part of its accessible name, and the prefix and suffix are
 no longer read as separate text. On web, the input references them with
 `aria-describedby` (the prefix and suffix while they are shown), and IDs you
-pass in `aria-describedby` are kept. On Android and iOS, they are only exposed
+pass in `aria-describedby` are kept. On Android and iOS, they are exposed
 through `accessibilityHint`, alongside any hint you pass, and the visible text
 is hidden from assistive technology, so tests that find these texts with
-`getByText` need `{ includeHiddenElements: true }`. Users who turn hints off,
-for example with the VoiceOver Speak Hints setting, do not hear them. The
-placeholder of an empty field with a label stays blank until the label floats,
-so it describes the field as well: on web until the input shows it, and on
-Android and iOS in the hint. The input no longer sets `aria-valuenow` and
-`aria-valuemax` when the counter reaches `maxLength`.
+`getByText` need `{ includeHiddenElements: true }`. The exception is the
+supporting text and error on iOS: VoiceOver can still reach them as the element
+after the field, for users who turn off Speak Hints. The placeholder of an empty field with a label is
+hidden until the label floats, so it describes the field as well: on web until
+the input shows it, and on Android in the hint. On iOS the input keeps its placeholder, only
+transparent, and VoiceOver reads it as the empty field's value. On iOS a
+multiline field's label and hint end with a space, which VoiceOver does not
+read. The input no longer sets `aria-valuenow` and `aria-valuemax` when the
+counter reaches `maxLength`.
 
 When no label or explicit accessible name is supplied, the placeholder names the
 field, including after text is entered. A disabled field always exposes its
