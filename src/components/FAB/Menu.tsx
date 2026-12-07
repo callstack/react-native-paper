@@ -604,7 +604,12 @@ const MorphingTrigger = ({
       <Shell
         size={size}
         variant={triggerVariant}
-        containerColor={triggerContainerColor}
+        // The color planes in `overlay` paint the FAB. The container color
+        // only gives the shadow a solid background, so it follows the plane
+        // that is fading in.
+        containerColor={
+          expanded ? closeColors.container : triggerContainerColor
+        }
         // Shell draws its press and hover state layers in its content color.
         // The open trigger is the close button, so they take its color then.
         contentColor={expanded ? closeColors.content : triggerContentColor}

@@ -2,7 +2,9 @@ import {
   AccessibilityInfo,
   BackHandler as RNBackHandler,
   Platform,
+  StyleSheet,
 } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import {
   afterAll,
@@ -14,6 +16,7 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
+import color from 'color';
 import * as Reanimated from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
@@ -79,6 +82,53 @@ it('renders FAB.Menu open', async () => {
   ).toJSON();
   expect(tree).toMatchSnapshot();
 });
+
+// iOS draws a shadow from the view's outline only when the view has a solid
+// background. Otherwise it logs a warning and draws it from the pixels, on
+// every frame of the trigger's morph.
+/* eslint-disable no-restricted-syntax --
+   The views that carry the shadows are unnamed Surface layers, with no role or
+   testID to query them by, so the tree has to be walked to find them. */
+const shadowBackgrounds = (
+  node: typeof screen.root | string | undefined
+): unknown[] => {
+  if (!node || typeof node === 'string') {
+    return [];
+  }
+
+  const style: ViewStyle = StyleSheet.flatten(node.props.style) ?? {};
+  const own =
+    typeof style.shadowOpacity === 'number' && style.shadowOpacity > 0
+      ? [style.backgroundColor]
+      : [];
+
+  return [...own, ...node.children.flatMap(shadowBackgrounds)];
+};
+/* eslint-enable no-restricted-syntax */
+
+it.each([
+  ['closed', false],
+  ['open', true],
+])(
+  'gives every shadow of the %s menu a solid background on iOS',
+  async (_, expanded) => {
+    await render(
+      <FAB.Menu
+        expanded={expanded}
+        onDismiss={jest.fn()}
+        trigger={{ icon: 'plus', onPress: jest.fn() }}
+        items={makeItems()}
+      />
+    );
+    const backgrounds = shadowBackgrounds(screen.root);
+
+    expect(backgrounds.length).toBeGreaterThan(0);
+    for (const background of backgrounds) {
+      expect(typeof background).toBe('string');
+      expect(color(String(background)).alpha()).toBe(1);
+    }
+  }
+);
 
 // A trigger without onPress has nothing to open the menu with, so it is off
 // while closed. Turning it off instead of dropping its handler keeps the same
