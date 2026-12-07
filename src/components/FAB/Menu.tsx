@@ -10,7 +10,6 @@ import Animated, {
   cubicBezier,
   interpolate,
   ReduceMotion,
-  useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withSpring,
@@ -566,18 +565,6 @@ const MorphingTrigger = ({
   const closePlaneStyle: AnimatedStyle<ViewStyle> = {
     opacity: expanded ? 1 : 0,
   };
-  const openIconAnimStyle = useAnimatedStyle(() => {
-    const offset = (widthShared.value - closedIconSize) / 2;
-    return {
-      transform: [{ translateX: offset }, { translateY: offset }],
-    };
-  });
-  const closeIconAnimStyle = useAnimatedStyle(() => {
-    const offset = (widthShared.value - openIconSize) / 2;
-    return {
-      transform: [{ translateX: offset }, { translateY: offset }],
-    };
-  });
 
   // Outer slot is fixed at the trigger's resting size; the FAB itself
   // shrinks toward the top-{start|center|end} corner of that slot when
@@ -645,8 +632,14 @@ const MorphingTrigger = ({
         }
         theme={theme}
       >
-        <View style={styles.iconOrigin}>
-          <Animated.View style={[styles.iconAbsolute, openIconAnimStyle]}>
+        {/*
+          The icons are stacked and centered by layout, so they follow the
+          button as it morphs. Offsets from the left edge would push them out
+          of the button in right-to-left, where React Native moves `left` to
+          the right edge but leaves `translateX` alone.
+        */}
+        <View style={styles.iconCenter}>
+          <View style={styles.iconLayer}>
             <Animated.View style={[openPlaneStyle, fadeTransition]}>
               <Icon
                 source={openIcon}
@@ -654,8 +647,8 @@ const MorphingTrigger = ({
                 color={triggerColors.content}
               />
             </Animated.View>
-          </Animated.View>
-          <Animated.View style={[styles.iconAbsolute, closeIconAnimStyle]}>
+          </View>
+          <View style={styles.iconLayer}>
             <Animated.View style={[closePlaneStyle, fadeTransition]}>
               <Icon
                 source={closeIcon}
@@ -663,7 +656,7 @@ const MorphingTrigger = ({
                 color={closeColors.content}
               />
             </Animated.View>
-          </Animated.View>
+          </View>
         </View>
       </Shell>
     </View>
@@ -1077,16 +1070,14 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     pointerEvents: 'none',
   },
-  iconOrigin: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
+  iconCenter: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
     pointerEvents: 'none',
   },
-  iconAbsolute: {
+  iconLayer: {
     position: 'absolute',
-    top: 0,
-    left: 0,
     pointerEvents: 'none',
   },
   pointerEventsAuto: {
