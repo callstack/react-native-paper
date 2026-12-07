@@ -263,7 +263,7 @@ const TouchableRipple = ({
           borderRadius: '50%',
 
           /* Transition configuration */
-          transitionProperty: 'transform opacity',
+          transitionProperty: 'transform, opacity',
           transitionDuration: `${Math.min(size * 1.5, 350)}ms`,
           transitionTimingFunction: 'linear',
           transformOrigin: 'center',
