@@ -196,6 +196,93 @@ describe('getAndroidRippleColor', () => {
   });
 });
 
+// Android 12 and 13 apply the ripple's alpha twice, so it's passed as its
+// square root there.
+describe('getAndroidRippleColor on Android 12 and 13', () => {
+  const setAndroidVersion = (version: number) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(version);
+  };
+  const unsquared = (value: string, alpha: number) =>
+    withAlpha(value, Math.sqrt(alpha));
+
+  it.each([31, 32, 33])(
+    'passes the root of the pressed alpha with a PlatformColor on API %i',
+    (version) => {
+      setReactNativeMinor(86);
+      setAndroidVersion(version);
+
+      expect(
+        getAndroidRippleColor({ theme: LightTheme, rippleColor: platformColor })
+      ).toEqual({
+        color: platformColor,
+        alpha: Math.sqrt(stateOpacity.pressed),
+      });
+    }
+  );
+
+  it.each([30, 34, 36])(
+    'passes the pressed alpha as it is on API %i',
+    (version) => {
+      setReactNativeMinor(86);
+      setAndroidVersion(version);
+
+      expect(
+        getAndroidRippleColor({ theme: LightTheme, rippleColor: '#123456' })
+      ).toEqual({ color: '#123456', alpha: stateOpacity.pressed });
+    }
+  );
+
+  it("puts the root of a string color's whole alpha into the color", () => {
+    setReactNativeMinor(86);
+    setAndroidVersion(33);
+
+    expect(
+      getAndroidRippleColor({
+        theme: LightTheme,
+        rippleColor: 'rgba(18, 52, 86, 0.5)',
+      })
+    ).toEqual({
+      color: unsquared('#123456', 0.5 * stateOpacity.pressed),
+    });
+  });
+
+  it("takes the root of a background's own alpha", () => {
+    setReactNativeMinor(86);
+    setAndroidVersion(33);
+
+    expect(
+      getAndroidRippleBackground({
+        theme: LightTheme,
+        background: { color: 'red', alpha: 0.5, borderless: true },
+      })
+    ).toEqual({ color: unsquared('red', 0.5), borderless: true });
+  });
+
+  it('takes the root of the alpha in the color on React Native 0.85', () => {
+    setReactNativeMinor(85);
+    setAndroidVersion(33);
+
+    expect(
+      getAndroidRippleColor({ theme: LightTheme, rippleColor: platformColor })
+    ).toEqual({
+      color: unsquared(
+        String(LightTheme.colors.onSurface),
+        stateOpacity.pressed
+      ),
+    });
+  });
+
+  it('keeps a transparent color transparent', () => {
+    setReactNativeMinor(86);
+    setAndroidVersion(33);
+
+    expect(
+      getAndroidRippleColor({ theme: LightTheme, rippleColor: 'transparent' })
+    ).toEqual({ color: withAlpha('transparent', 0) });
+  });
+});
+
 describe('getAndroidRippleBackground', () => {
   it('fills in the pressed alpha when the background sets it to undefined', () => {
     setReactNativeMinor(86);
