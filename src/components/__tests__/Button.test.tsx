@@ -1,6 +1,18 @@
-import { Platform, PlatformColor, StyleSheet } from 'react-native';
+import {
+  Platform,
+  PlatformColor,
+  processColor,
+  StyleSheet,
+} from 'react-native';
 
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
 import { fireEvent } from '@testing-library/react-native';
 
 import { LocaleProvider } from '../../core/locale';
@@ -24,6 +36,7 @@ import {
   getButtonTransitionDuration,
 } from '../Button/utils';
 import type { ButtonLabelVariant, ButtonSize } from '../Button/utils';
+import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
 
 const stateOpacity = tokens.md.sys.state.opacity;
 
@@ -1491,4 +1504,47 @@ describe('with reduce motion', () => {
     await fireEvent(screen.getByTestId('button'), 'onPressIn');
     expect(containerTransitionDuration()).toEqual([0, 0, 0, 0, 0]);
   });
+});
+
+// Button passes its opaque label color as the ripple color, and
+// TouchableRipple applies the pressed opacity once, as the ripple's `alpha`.
+describe('ripple on Android', () => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.replaceProperty(TouchableRipple, 'supported', true);
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(34);
+    const constants = Platform.constants;
+    jest.spyOn(Platform, 'constants', 'get').mockReturnValue({
+      ...constants,
+      reactNativeVersion: {
+        major: 0,
+        minor: 86,
+        patch: 0,
+        prerelease: undefined,
+      },
+    });
+  });
+
+  it.each([
+    { mode: 'text', labelColor: LightTheme.colors.primary },
+    { mode: 'filled', labelColor: LightTheme.colors.onPrimary },
+  ] as const)(
+    'draws the $mode button ripple in its opaque label color at the pressed alpha',
+    async ({ mode, labelColor }) => {
+      await render(
+        <Button mode={mode} testID="button" onPress={() => {}}>
+          Save
+        </Button>
+      );
+
+      expect(screen.getByTestId('button')).toHaveProp(
+        'nativeForegroundAndroid',
+        expect.objectContaining({
+          type: 'RippleAndroid',
+          color: processColor(labelColor),
+          alpha: stateOpacity.pressed,
+        })
+      );
+    }
+  );
 });
