@@ -147,6 +147,24 @@ const nativeRippleTakesAlpha = () => {
   return major > 0 || minor >= 86;
 };
 
+const ANDROID_VERSION_S = 31;
+const ANDROID_VERSION_TIRAMISU = 33;
+
+// Android 12 and 13 apply the ripple color's alpha twice, in the ripple shader
+// and again in the paint it draws with, so an alpha of 0.10 draws at about
+// 0.01. Android 14 paints with an opaque color and applies it once.
+const nativeRippleSquaresAlpha = () =>
+  Platform.OS === 'android' &&
+  Platform.Version >= ANDROID_VERSION_S &&
+  Platform.Version <= ANDROID_VERSION_TIRAMISU;
+
+// Takes the square root of a string color's alpha, so it draws at its alpha
+// where the native ripple squares it.
+const unsquareAlpha = (value: string) => {
+  const parsed = color(value);
+  return parsed.alpha(Math.sqrt(parsed.alpha())).rgb().string();
+};
+
 /**
  * The `color` and `alpha` of the native Android ripple, with the MD3 pressed
  * state layer opacity by default.
@@ -156,6 +174,11 @@ const nativeRippleTakesAlpha = () => {
  * multiplied into the color instead, and a color that can't take it, such as a
  * `PlatformColor` from the dynamic themes, is swapped for the `onSurface` of
  * the default theme.
+ *
+ * Android 12 and 13 square the ripple's alpha, so there it gets the square
+ * root. A string color takes the whole alpha in the color, its own included.
+ * A `PlatformColor` is taken as opaque, and gets the root of the opacity as
+ * `alpha`.
  */
 export const getAndroidRippleColor = ({
   theme,
@@ -167,16 +190,20 @@ export const getAndroidRippleColor = ({
   alpha?: number | null;
 }): { color: ColorValue; alpha?: number } => {
   const factor = alpha ?? stateOpacity.pressed;
+  const squared = nativeRippleSquaresAlpha();
+  const stringColor = multiplyAlpha(rippleColor, factor);
 
-  if (nativeRippleTakesAlpha()) {
-    return { color: rippleColor, alpha: factor };
+  if (nativeRippleTakesAlpha() && !(squared && stringColor)) {
+    return {
+      color: rippleColor,
+      alpha: squared ? Math.sqrt(factor) : factor,
+    };
   }
 
-  return {
-    color:
-      multiplyAlpha(rippleColor, factor) ??
-      applyAlpha(getFallbackRippleColor(theme), factor),
-  };
+  const resolved =
+    stringColor ?? applyAlpha(getFallbackRippleColor(theme), factor);
+
+  return { color: squared ? unsquareAlpha(resolved) : resolved };
 };
 
 /**
@@ -196,13 +223,12 @@ export const getAndroidRippleBackground = ({
     return background;
   }
 
+  // The alpha is left out, as it may go into the color instead.
+  const { alpha, ...rest } = background;
+
   return {
-    ...background,
-    ...getAndroidRippleColor({
-      theme,
-      rippleColor: background.color,
-      alpha: background.alpha,
-    }),
+    ...rest,
+    ...getAndroidRippleColor({ theme, rippleColor: background.color, alpha }),
   };
 };
 

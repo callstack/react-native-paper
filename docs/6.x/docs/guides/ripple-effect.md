@@ -24,6 +24,8 @@ The `rippleColor` prop of `TouchableRipple` sets the color of the ripple effect,
 
 The opacity multiplies the color's own alpha, so a translucent color draws fainter still.
 
+Android 12 and 13 apply the ripple's alpha twice, so `TouchableRipple` passes its square root there, and the ripple draws at the same opacity as on Android 14 and newer. A `PlatformColor` is taken as opaque, so a translucent one draws fainter on those versions.
+
 On web, the opacity can't be put into a CSS variable such as `var(--ripple)`. A `rippleColor` that is one falls back to `theme.colors.onSurface`, and if that's a CSS variable too, to the `onSurface` color of `LightTheme` or `DarkTheme`, so the pressed and hover layers stay translucent.
 
 On Android with React Native 0.85 or older, the native ripple can't take a `PlatformColor` or an `alpha`. There, the opacity goes into the color, and a `rippleColor` that can't take it, such as any color of `DynamicLightTheme` and `DynamicDarkTheme`, is replaced by the `onSurface` color of `LightTheme` or `DarkTheme`, without a warning. So on those versions, apps on the dynamic themes don't get a ripple in their system colors.
