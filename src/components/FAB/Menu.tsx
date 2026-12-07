@@ -295,9 +295,23 @@ const MenuItem = ({
   testID,
 }: ItemProps) => {
   const colors = resolveColors({ theme, variant });
-  const { height, iconSize, leading, trailing, iconLabelGap, shape } =
-    MenuTokens.listItem;
+  const {
+    height,
+    iconSize,
+    leading,
+    trailing,
+    iconLabelGap,
+    shape,
+    labelTypescale,
+  } = MenuTokens.listItem;
   const borderRadius = resolveCornerRadius(theme, shape);
+  // `height` is a minimum, so the item grows with its label at large font
+  // sizes instead of cutting it off. The padding centers a label of the
+  // typescale's line height in `height`.
+  const labelPaddingVertical = Math.max(
+    0,
+    (height - theme.fonts[labelTypescale].lineHeight) / 2
+  );
 
   const { rippleEffectEnabled } = React.useContext(SettingsContext);
   const isWeb = Platform.OS === 'web';
@@ -372,13 +386,13 @@ const MenuItem = ({
         backgroundColor={colors.container}
         borderRadius={borderRadius}
         elevation={MenuTokens.listItem.elevation[interaction]}
-        style={{ height }}
+        style={{ minHeight: height }}
         theme={theme}
       >
         <View
           style={[
             styles.menuItem,
-            { height, borderRadius },
+            { minHeight: height, borderRadius },
             ...focusRing.style,
           ]}
           {...focusRing.dataSetProps}
@@ -432,7 +446,8 @@ const MenuItem = ({
               leading={leading}
               trailing={trailing}
               iconLabelGap={iconLabelGap}
-              labelTypescale={MenuTokens.listItem.labelTypescale}
+              labelTypescale={labelTypescale}
+              labelPaddingVertical={labelPaddingVertical}
             />
           </TouchableRipple>
         </View>
