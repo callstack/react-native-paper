@@ -109,7 +109,7 @@ it('indents expanded accordion children without their own left/right when the ac
   );
 
   expect(screen.getByTestId('accordion-child')).toHaveStyle({
-    paddingLeft: 40,
+    paddingStart: 40,
   });
 });
 

@@ -144,6 +144,10 @@ Components no longer read values from the `style` prop to derive other styles, s
 
 `Tooltip` no longer reads positioning styles from the wrapped element. Apply them to a parent `View` wrapping the `Tooltip`, see [Tooltip](#tooltip).
 
+#### Logical spacing
+
+`Appbar.Content`, `List.Item`, `List.Accordion`, `List.Image` and `Menu.Item` now use logical spacing (`marginStart`, `marginEnd`, `paddingStart`, `paddingEnd`) instead of `marginLeft`, `marginRight`, `paddingLeft` and `paddingRight`. On Android and iOS, logical properties take precedence over physical ones, so a physical override such as `contentStyle={{ paddingLeft: 80 }}` on `List.Item` or `style={{ marginLeft: 80 }}` on `Appbar.Content` no longer takes effect. Use the logical property (`paddingStart`, `paddingEnd`, `marginStart`, `marginEnd`) instead.
+
 ### Ripple color
 
 These components no longer take a `rippleColor` prop. They derive the ripple color from their content color, as Material Design 3 specifies:
@@ -2051,7 +2055,7 @@ To keep the 24dp trailing space of 5.x, set it in `style`:
 
 ```diff
 -<List.Item title="Inbox" />
-+<List.Item title="Inbox" style={{ paddingRight: 24 }} />
++<List.Item title="Inbox" style={{ paddingEnd: 24 }} />
 ```
 
 #### `List.Item`
