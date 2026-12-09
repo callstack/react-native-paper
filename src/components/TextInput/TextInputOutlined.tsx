@@ -192,14 +192,19 @@ const TextInputOutlined = ({
 
   const baseLabelTranslateY = -labelHalfHeight - (topPosition + yOffset);
 
-  const { current: placeholderOpacityAnims } = React.useRef([
-    new Animated.Value(0),
-    new Animated.Value(1),
-  ]);
+  // Update one value in place: swapping between two Animated.Values is missed on
+  // Android with the New Architecture, leaving the label invisible until a re-render.
+  const { current: placeholderOpacityAnim } = React.useRef(
+    new Animated.Value(parentState.labelLayout.measured ? 1 : 0)
+  );
+
+  React.useEffect(() => {
+    placeholderOpacityAnim.setValue(parentState.labelLayout.measured ? 1 : 0);
+  }, [parentState.labelLayout.measured, placeholderOpacityAnim]);
 
   const placeholderOpacity = hasActiveOutline
     ? parentState.labeled
-    : placeholderOpacityAnims[parentState.labelLayout.measured ? 1 : 0];
+    : placeholderOpacityAnim;
 
   const placeholderStyle = {
     position: 'absolute',
