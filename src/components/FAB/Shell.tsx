@@ -140,6 +140,11 @@ export type ShellProps = {
    */
   'aria-haspopup'?: boolean | 'menu';
   /**
+   * Accessibility hint read after the label on iOS and Android, e.g. a
+   * tooltip's title.
+   */
+  accessibilityHint?: string;
+  /**
    * Largest scale the label font can reach (auto-built content only).
    */
   labelMaxFontSizeMultiplier?: number;
@@ -240,6 +245,7 @@ const Shell = ({
   'aria-expanded': ariaExpanded,
   'aria-describedby': ariaDescribedBy,
   'aria-haspopup': ariaHasPopup,
+  accessibilityHint,
   labelMaxFontSizeMultiplier,
   labelAnimatedStyle,
   background,
@@ -540,6 +546,7 @@ const Shell = ({
           aria-expanded={ariaExpanded}
           aria-describedby={ariaDescribedBy}
           aria-haspopup={ariaHasPopup}
+          accessibilityHint={accessibilityHint}
           testID={testID}
           style={[children ? styles.fill : null, ...focusTarget.style]}
         >

@@ -93,6 +93,11 @@ export type Props = {
    */
   'aria-describedby'?: string;
   /**
+   * Accessibility hint read after the label on iOS and Android, e.g. a
+   * tooltip's title.
+   */
+  accessibilityHint?: string;
+  /**
    * Type of background drawable to display the feedback (Android).
    * https://reactnative.dev/docs/pressable#rippleconfig
    */
@@ -161,6 +166,7 @@ const FAB = ({
   'aria-busy': ariaBusy,
   'aria-expanded': ariaExpanded,
   'aria-describedby': ariaDescribedBy,
+  accessibilityHint,
   background,
   style,
   testID,
@@ -187,6 +193,7 @@ const FAB = ({
     aria-busy={ariaBusy}
     aria-expanded={ariaExpanded}
     aria-describedby={ariaDescribedBy}
+    accessibilityHint={accessibilityHint}
     background={background}
     style={style}
     testID={testID}
