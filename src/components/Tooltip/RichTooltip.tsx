@@ -26,7 +26,7 @@ import {
 } from './registry';
 import { Tokens } from './tokens';
 import { useRichTooltipFocus } from './useRichTooltipFocus';
-import { getActiveElement, getTooltipPosition } from './utils';
+import { getActiveElement, getElementText, getTooltipPosition } from './utils';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
@@ -68,7 +68,10 @@ export type Props = {
   title?: string;
   /**
    * Supporting body text. A string is rendered with the `bodyMedium` type
-   * style; pass an element to compose inline links or custom content.
+   * style; pass an element to compose inline links or custom content. On iOS
+   * and Android the trigger's `accessibilityHint` reads the text an element
+   * passes as `children`, so text a custom component renders itself isn't
+   * read.
    */
   content: string | React.ReactElement;
   /**
@@ -289,9 +292,9 @@ const RichTooltip = ({
   });
 
   const description =
-    typeof content === 'string'
-      ? [title, content].filter(Boolean).join('. ')
-      : title;
+    [title, typeof content === 'string' ? content : getElementText(content)]
+      .filter(Boolean)
+      .join('. ') || undefined;
 
   // A tooltip can't hold focusable content, so with actions it's a non-modal
   // dialog (WAI-ARIA APG tooltip pattern). Either way the trigger is described

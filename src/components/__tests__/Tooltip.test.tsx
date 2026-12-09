@@ -1120,6 +1120,27 @@ describe('Tooltip.Rich', () => {
       expect(screen.getByHintText('Heading. Body text')).toBe(getTrigger());
     });
 
+    it('describes the trigger with the text of an element content', async () => {
+      await setup({
+        title: 'Heading',
+        content: (
+          <Text>
+            Read our <Text onPress={() => {}}>terms</Text> first
+          </Text>
+        ),
+      });
+
+      expect(screen.getByHintText('Heading. Read our terms first')).toBe(
+        getTrigger()
+      );
+    });
+
+    it('describes the trigger with an element content when it has no title', async () => {
+      await setup({ content: <Text>Custom node</Text> });
+
+      expect(screen.getByHintText('Custom node')).toBe(getTrigger());
+    });
+
     it('opens another tooltip when the backdrop is pressed over its trigger', async () => {
       // Triggers register their page coordinates, which on Android differ from
       // the window coordinates, so `measureInWindow` reports a rect to ignore

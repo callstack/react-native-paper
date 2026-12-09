@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { Dimensions, PixelRatio, Platform } from 'react-native';
 import type { LayoutRectangle } from 'react-native';
 
@@ -151,4 +152,26 @@ export const getTooltipPosition = (
         left: PixelRatio.roundToNearestPixel(left),
         top: PixelRatio.roundToNearestPixel(top),
       };
+};
+
+/**
+ * The text in an element tree, read from the `children` props, e.g. a `Text`
+ * with nested `Text` links. Text that a component renders itself, rather than
+ * receives as children, isn't read.
+ */
+export const getElementText = (node: React.ReactNode): string => {
+  const collect = (child: React.ReactNode): string => {
+    if (typeof child === 'string' || typeof child === 'number') {
+      return String(child);
+    }
+    if (Array.isArray(child)) {
+      return child.map(collect).join(' ');
+    }
+    if (React.isValidElement<{ children?: React.ReactNode }>(child)) {
+      return collect(child.props.children);
+    }
+    return '';
+  };
+
+  return collect(node).replace(/\s+/g, ' ').trim();
 };
