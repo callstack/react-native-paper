@@ -3,8 +3,10 @@ import { Platform, StyleSheet, View } from 'react-native';
 import type {
   ColorValue,
   GestureResponderEvent,
+  NativeSyntheticEvent,
   PressableAndroidRippleConfig,
   StyleProp,
+  TargetedEvent,
   ViewStyle,
 } from 'react-native';
 
@@ -82,6 +84,14 @@ export type Props = {
    */
   delayLongPress?: number;
   /**
+   * Function to execute when the element receives focus.
+   */
+  onFocus?: (e: NativeSyntheticEvent<TargetedEvent>) => void;
+  /**
+   * Function to execute when the element loses focus.
+   */
+  onBlur?: (e: NativeSyntheticEvent<TargetedEvent>) => void;
+  /**
    * Accessibility label. Falls back to `label` if unset.
    */
   'aria-label'?: string;
@@ -102,6 +112,15 @@ export type Props = {
    * Indicates whether the element's controlled content is expanded.
    */
   'aria-expanded'?: boolean;
+  /**
+   * Id of the element that describes this one, e.g. a tooltip.
+   */
+  'aria-describedby'?: string;
+  /**
+   * Accessibility hint read after the label on iOS and Android, e.g. a
+   * tooltip's title.
+   */
+  accessibilityHint?: string;
   /**
    * Specifies the largest possible scale a label font can reach.
    */
@@ -177,11 +196,15 @@ const Extended = ({
   onLongPress,
   onPressOut,
   delayLongPress,
+  onFocus,
+  onBlur,
   'aria-label': ariaLabel = label,
   'aria-checked': ariaChecked,
   'aria-selected': ariaSelected,
   'aria-busy': ariaBusy,
   'aria-expanded': ariaExpanded,
+  'aria-describedby': ariaDescribedBy,
+  accessibilityHint,
   labelMaxFontSizeMultiplier,
   background,
   style,
@@ -291,11 +314,15 @@ const Extended = ({
         onLongPress={onLongPress}
         onPressOut={onPressOut}
         delayLongPress={delayLongPress}
+        onFocus={onFocus}
+        onBlur={onBlur}
         aria-label={ariaLabel}
         aria-checked={ariaChecked}
         aria-selected={ariaSelected}
         aria-busy={ariaBusy}
         aria-expanded={ariaExpanded}
+        aria-describedby={ariaDescribedBy}
+        accessibilityHint={accessibilityHint}
         background={background}
         widthShared={widthValue}
         labelMaxFontSizeMultiplier={labelMaxFontSizeMultiplier}
