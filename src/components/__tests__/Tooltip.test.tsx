@@ -27,7 +27,7 @@ import {
 } from '@testing-library/react-native';
 
 import PaperProvider from '../../core/PaperProvider';
-import { render, screen } from '../../test-utils';
+import { render, screen, transitionOf } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
 import * as overlayFocus from '../../utils/useOverlayFocus';
 import TooltipCompound from '../Tooltip';
@@ -1061,6 +1061,20 @@ describe('Tooltip.Rich', () => {
       await user.press(getTrigger());
 
       expect(getByText('Custom node')).toBeTruthy();
+    });
+
+    it('fades the surface in through an opacity transition', async () => {
+      const {
+        wrapper: { getByText },
+      } = await setup();
+
+      await user.press(getTrigger());
+
+      const surface = getByText('Body text').parent;
+      expect(transitionOf(surface)).toMatchObject({
+        transitionProperty: 'opacity',
+        transitionDuration: LightTheme.motion.duration.short3,
+      });
     });
 
     it('renders the title and content in the onSurfaceVariant color', async () => {

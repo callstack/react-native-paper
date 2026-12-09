@@ -36,8 +36,6 @@ import Portal from '../Portal/Portal';
 import Surface from '../Surface';
 import Text from '../Typography/Text';
 
-const AnimatedSurface = Reanimated.createAnimatedComponent(Surface);
-
 /**
  * Props passed to the `children` render function. Spread them onto the trigger
  * element (and merge with your own handlers when you have them).
@@ -395,7 +393,11 @@ const RichTooltip = ({
             ]}
           >
             <View {...tooltipInteractionProps}>
-              <AnimatedSurface
+              {/* The fade sits on the Surface itself so the Android elevation
+                  shadow fades with it. Surface applies `style` after its own
+                  transition list, so the fade's `transitionProperty` reaches its
+                  animated view (an animated wrapper would strip it). */}
+              <Surface
                 elevation={Tokens.rich.elevation}
                 backgroundColor={theme.colors[Tokens.rich.container]}
                 borderRadius={theme.shapes.corner[Tokens.rich.shape]}
@@ -431,7 +433,7 @@ const RichTooltip = ({
                     {actions({ dismiss: hideAndRestoreFocus })}
                   </View>
                 ) : null}
-              </AnimatedSurface>
+              </Surface>
             </View>
           </Reanimated.View>
         </Portal>
