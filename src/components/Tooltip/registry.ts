@@ -16,11 +16,13 @@ export const releaseSingletonSlot = (dismiss: () => void) => {
   }
 };
 
-// Mobile backdrop hit-forwarding: each RichTooltip registers its trigger's
-// screen rect so the backdrop can forward presses that land on another trigger
-// rather than consuming them. This allows one-tap switching between tooltips.
+// Mobile backdrop hit-forwarding: each RichTooltip registers its trigger so
+// the backdrop can forward presses that land on another trigger rather than
+// consuming them. This allows one-tap switching between tooltips. Triggers are
+// measured when the backdrop is pressed, not when they register, as a scroll or
+// an animated parent moves them without a layout event.
 type RichTriggerEntry = {
-  rect: LayoutRectangle;
+  measure: (callback: (rect: LayoutRectangle | null) => void) => void;
   onPress: () => void;
 };
 
@@ -37,30 +39,42 @@ export const unregisterRichTrigger = (id: symbol): void => {
   richTriggerRegistry.delete(id);
 };
 
-// Returns true if a registered trigger was hit and pressed (caller should NOT
-// also call hide() in this case — the singleton dismisses the current tooltip).
+// Presses the first registered trigger under the point, or calls `onMiss`
+// when there is none. A pressed trigger takes the singleton slot, which
+// dismisses the current tooltip.
 export const forwardPressToTriggerAt = (
   pageX: number,
-  pageY: number
-): boolean => {
-  for (const { rect, onPress } of richTriggerRegistry.values()) {
-    if (isWithinRect(pageX, pageY, rect)) {
-      onPress();
-      return true;
+  pageY: number,
+  onMiss: () => void
+): void => {
+  const entries = [...richTriggerRegistry.values()];
+  const rects: (LayoutRectangle | null)[] = entries.map(() => null);
+  let pending = entries.length;
+
+  const pressTriggerOrMiss = () => {
+    const hit = entries.find((_, index) => {
+      const rect = rects[index];
+      return rect != null && isWithinRect(pageX, pageY, rect);
+    });
+    if (hit) {
+      hit.onPress();
+    } else {
+      onMiss();
     }
+  };
+
+  if (pending === 0) {
+    onMiss();
+    return;
   }
-  return false;
-};
 
-// When a rich tooltip opens, every registered trigger re-measures itself so
-// scroll-invalidated coordinates are refreshed before the backdrop is used.
-const triggerRefreshCallbacks = new Set<() => void>();
-
-export const subscribeToTriggerRefresh = (cb: () => void): (() => void) => {
-  triggerRefreshCallbacks.add(cb);
-  return () => triggerRefreshCallbacks.delete(cb);
-};
-
-export const refreshRichTriggers = () => {
-  triggerRefreshCallbacks.forEach((cb) => cb());
+  entries.forEach(({ measure }, index) => {
+    measure((rect) => {
+      rects[index] = rect;
+      pending -= 1;
+      if (pending === 0) {
+        pressTriggerOrMiss();
+      }
+    });
+  });
 };

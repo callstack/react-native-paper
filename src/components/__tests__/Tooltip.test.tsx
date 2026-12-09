@@ -1143,15 +1143,17 @@ describe('Tooltip.Rich', () => {
           </TooltipCompound.Rich>
         </PaperProvider>
       );
-      const [firstTrigger, secondTrigger] = getAllByText('dummy component');
+      const [firstTrigger] = getAllByText('dummy component');
 
       await user.press(firstTrigger);
       expect(getByText('First tooltip')).toBeTruthy();
 
-      measure.mockImplementation((cb) => cb(0, 0, 80, 50, 200, 400));
-      await fireEvent(secondTrigger, 'layout', {
-        nativeEvent: { layout: { x: 0, y: 0, width: 80, height: 50 } },
-      });
+      // The second trigger scrolls under the press after the first tooltip
+      // opened, which fires no layout event. The backdrop measures the
+      // triggers in the order they registered.
+      measure
+        .mockImplementationOnce((cb) => cb(0, 0, 80, 50, 0, 0))
+        .mockImplementationOnce((cb) => cb(0, 0, 80, 50, 200, 400));
 
       // userEvent can't set where the press lands
       await fireEvent(

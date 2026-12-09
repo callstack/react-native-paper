@@ -19,10 +19,8 @@ import {
 import type { TooltipHostElement } from './hooks';
 import {
   forwardPressToTriggerAt,
-  refreshRichTriggers,
   registerRichTrigger,
   releaseSingletonSlot,
-  subscribeToTriggerRefresh,
   takeSingletonSlot,
   unregisterRichTrigger,
 } from './registry';
@@ -204,7 +202,6 @@ const RichTooltip = ({
     showTimer.clear();
     hideTimer.clear();
     takeSingletonSlot(dismissFromSlot);
-    refreshRichTriggers();
     setVisible(true);
   }, [showTimer, hideTimer, dismissFromSlot]);
 
@@ -334,34 +331,30 @@ const RichTooltip = ({
 
   const [triggerId] = React.useState(() => Symbol());
 
-  const updateTriggerRegistration = React.useCallback(() => {
-    if (Platform.OS === 'web') return;
-    childrenWrapperRef.current?.measure(
-      (_x, _y, width, height, pageX, pageY) => {
-        registerRichTrigger(triggerId, {
-          rect: { x: pageX, y: pageY, width, height },
-          onPress: handlePress,
-        });
-      }
-    );
-  }, [childrenWrapperRef, triggerId, handlePress]);
-
   React.useEffect(() => {
-    return () => {
-      unregisterRichTrigger(triggerId);
-    };
-  }, [triggerId]);
-
-  React.useEffect(() => {
-    return subscribeToTriggerRefresh(updateTriggerRegistration);
-  }, [updateTriggerRegistration]);
+    if (Platform.OS === 'web') {
+      return undefined;
+    }
+    registerRichTrigger(triggerId, {
+      measure: (callback) => {
+        const trigger = childrenWrapperRef.current;
+        if (trigger == null) {
+          callback(null);
+          return;
+        }
+        trigger.measure((_x, _y, width, height, pageX, pageY) =>
+          callback({ x: pageX, y: pageY, width, height })
+        );
+      },
+      onPress: handlePress,
+    });
+    return () => unregisterRichTrigger(triggerId);
+  }, [triggerId, childrenWrapperRef, handlePress]);
 
   const handleBackdropPress = ({
     nativeEvent: { pageX, pageY },
   }: GestureResponderEvent) => {
-    if (!forwardPressToTriggerAt(pageX, pageY)) {
-      hide();
-    }
+    forwardPressToTriggerAt(pageX, pageY, hide);
   };
 
   return (
@@ -441,7 +434,6 @@ const RichTooltip = ({
       <View
         ref={childrenWrapperRef}
         collapsable={false}
-        onLayout={updateTriggerRegistration}
         style={styles.pressContainer}
         {...wrapperProps}
       >
