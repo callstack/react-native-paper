@@ -489,6 +489,8 @@ const Shell = ({
           ref={setTouchableRef}
           borderless
           background={background}
+          // The state layer takes the content color, per the MD3 FAB spec.
+          rippleColor={colors.content}
           focusRing="none"
           onPress={visible ? onPress : undefined}
           onLongPress={visible ? onLongPress : undefined}

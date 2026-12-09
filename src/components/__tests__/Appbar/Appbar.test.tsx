@@ -1,4 +1,4 @@
-import { I18nManager, Text as NativeText, View } from 'react-native';
+import { I18nManager, Platform, Text as NativeText, View } from 'react-native';
 import type { ColorValue } from 'react-native';
 
 import {
@@ -16,6 +16,8 @@ import {
 } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import PaperProvider from '../../../core/PaperProvider';
+import type { Settings } from '../../../core/settings';
 import { fireEvent, render, screen, userEvent } from '../../../test-utils';
 import { DarkTheme, LightTheme } from '../../../theme/schemes';
 import { tokens } from '../../../theme/tokens';
@@ -273,6 +275,110 @@ describe('Appbar modes', () => {
       expect(screen.getByTestId('appbar')).toHaveStyle({ minHeight: 64 + 120 });
     }
   );
+
+  it.each([
+    { mode: 'medium', height: 112, contentHeight: 56 },
+    { mode: 'large', height: 152, contentHeight: 64 },
+  ] as const)(
+    'keeps the $mode height while the title stays below the actions',
+    async ({ mode, height, contentHeight }) => {
+      await render(
+        <Appbar mode={mode} safeAreaInsets={{ top: 20 }} testID="appbar">
+          <Appbar.Content title="Title" testID="content" />
+        </Appbar>
+      );
+
+      // the default title with its padding
+      await fireEvent(screen.getByTestId('content'), 'layout', {
+        nativeEvent: { layout: { width: 300, height: contentHeight } },
+      });
+
+      expect(screen.getByTestId('appbar')).toHaveStyle({ height: height + 20 });
+    }
+  );
+
+  it.each(['medium', 'large'] as const)(
+    'grows the %s Appbar so the title does not cover the actions',
+    async (mode) => {
+      await render(
+        <Appbar
+          mode={mode}
+          safeAreaInsets={{ top: 20, bottom: 10 }}
+          testID="appbar"
+        >
+          <Appbar.BackAction />
+          <Appbar.Content title="Title" testID="content" />
+        </Appbar>
+      );
+
+      // a title at a larger text size
+      await fireEvent(screen.getByTestId('content'), 'layout', {
+        nativeEvent: { layout: { width: 300, height: 120 } },
+      });
+
+      // the bottom of the touch targets of the actions, the content and the safe area insets
+      expect(screen.getByTestId('appbar')).toHaveStyle({
+        height: 56 + 120 + 20 + 10,
+      });
+    }
+  );
+
+  it.each([
+    { mode: 'medium', contentHeight: 57 },
+    { mode: 'large', contentHeight: 97 },
+  ] as const)(
+    'grows the $mode Appbar one point past the threshold',
+    async ({ mode, contentHeight }) => {
+      await render(
+        <Appbar mode={mode} safeAreaInsets={{ top: 20 }} testID="appbar">
+          <Appbar.Content title="Title" testID="content" />
+        </Appbar>
+      );
+
+      await fireEvent(screen.getByTestId('content'), 'layout', {
+        nativeEvent: { layout: { width: 300, height: contentHeight } },
+      });
+
+      // 56 (bottom of the actions) + content + the safe area inset
+      expect(screen.getByTestId('appbar')).toHaveStyle({
+        height: 56 + contentHeight + 20,
+      });
+    }
+  );
+
+  it('uses the new measurement of the title after a change from a flexible mode', async () => {
+    const { rerender } = await render(
+      <Appbar
+        mode="large-flexible"
+        safeAreaInsets={{ top: 20 }}
+        testID="appbar"
+      >
+        <Appbar.Content title="Title" testID="content" />
+      </Appbar>
+    );
+
+    // a title that wraps onto two lines in the flexible mode
+    await fireEvent(screen.getByTestId('content'), 'layout', {
+      nativeEvent: { layout: { width: 300, height: 120 } },
+    });
+
+    expect(screen.getByTestId('appbar')).toHaveStyle({
+      minHeight: 64 + 120 + 20,
+    });
+
+    await rerender(
+      <Appbar mode="medium" safeAreaInsets={{ top: 20 }} testID="appbar">
+        <Appbar.Content title="Title" testID="content" />
+      </Appbar>
+    );
+
+    // the title on one line in the `medium` mode
+    await fireEvent(screen.getByTestId('content'), 'layout', {
+      nativeEvent: { layout: { width: 300, height: 56 } },
+    });
+
+    expect(screen.getByTestId('appbar')).toHaveStyle({ height: 112 + 20 });
+  });
 
   it('allows the title of a flexible Appbar to wrap onto two lines', async () => {
     await render(
@@ -1057,6 +1163,39 @@ describe('getAppbarColors', () => {
   it('returns the dark surface container color for an elevated appbar', () => {
     expect(getAppbarBackgroundColor(DarkTheme, elevated)).toBe(
       tokens.md.ref.palette.neutral12
+    );
+  });
+});
+
+describe('Appbar.BackAction icon', () => {
+  describe.each(['ios', 'android', 'web'] as const)('on %s', (os) => {
+    beforeEach(() => {
+      jest.replaceProperty(Platform, 'OS', os);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it.each(['ltr', 'rtl'] as const)(
+      'draws the icon from the settings in a %s layout',
+      async (direction) => {
+        const icon = jest.fn<NonNullable<Settings['icon']>>(() => null);
+        await render(
+          <PaperProvider direction={direction} settings={{ icon }}>
+            <Appbar.BackAction color="red" onPress={() => {}} />
+          </PaperProvider>
+        );
+
+        expect(icon).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: 'arrow-left',
+            direction,
+            color: 'red',
+            size: expect.any(Number),
+          })
+        );
+      }
     );
   });
 });

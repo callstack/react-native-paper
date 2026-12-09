@@ -12,7 +12,13 @@ import type {
 
 import type { PressableProps } from './Pressable';
 import { Pressable } from './Pressable';
-import { IDLE_STATE, getTouchableRippleColors, resolveChildren } from './utils';
+import {
+  IDLE_STATE,
+  getAndroidRippleBackground,
+  getAndroidRippleColor,
+  getTouchableRippleColors,
+  resolveChildren,
+} from './utils';
 import { SettingsContext } from '../../core/settings';
 import type { Settings } from '../../core/settings';
 import { useInternalTheme } from '../../core/theming';
@@ -89,12 +95,15 @@ const TouchableRipple = ({
     target.onBlur?.();
   };
 
-  const { calculatedRippleColor, calculatedUnderlayColor } =
-    getTouchableRippleColors({
-      theme,
-      rippleColor,
-      underlayColor,
-    });
+  const {
+    calculatedRippleColor,
+    calculatedUnderlayColor,
+    calculatedUnderlayOpacity,
+  } = getTouchableRippleColors({
+    theme,
+    rippleColor,
+    underlayColor,
+  });
 
   const useForeground =
     Platform.OS === 'android' && Platform.Version >= ANDROID_VERSION_PIE;
@@ -131,8 +140,11 @@ const TouchableRipple = ({
 
   if (TouchableRipple.supported) {
     const androidRipple = rippleEffectEnabled
-      ? (background ?? {
-          color: calculatedRippleColor,
+      ? (getAndroidRippleBackground({ theme, background }) ?? {
+          ...getAndroidRippleColor({
+            theme,
+            rippleColor: calculatedRippleColor,
+          }),
           borderless,
           foreground: useForeground,
         })
@@ -172,7 +184,10 @@ const TouchableRipple = ({
             <View
               style={[
                 styles.underlay,
-                { backgroundColor: calculatedUnderlayColor },
+                {
+                  backgroundColor: calculatedUnderlayColor,
+                  opacity: calculatedUnderlayOpacity,
+                },
               ]}
             />
           )}

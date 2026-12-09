@@ -28,7 +28,6 @@ import Icon from '../Icon';
 import type { IconSource } from '../Icon';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
-import { getRippleColorFromContent } from '../TouchableRipple/utils';
 
 const AnimatedTouchableRipple =
   Animated.createAnimatedComponent(TouchableRipple);
@@ -248,9 +247,6 @@ const IconButton = ({
       animate: !reduceMotion,
     });
 
-  // The state layer takes the icon color, as Button's takes its label color.
-  const rippleColor = getRippleColorFromContent({ contentColor: iconColor });
-
   const handlePressIn = (e: GestureResponderEvent) => {
     setPressed(true);
     onPressInProp?.(e);
@@ -365,7 +361,9 @@ const IconButton = ({
           onPressIn={hasPassedTouchHandler ? handlePressIn : undefined}
           onPressOut={hasPassedTouchHandler ? handlePressOut : undefined}
           focusRing="none"
-          rippleColor={rippleColor}
+          // The state layer takes the icon color, as Button's takes its label
+          // color.
+          rippleColor={iconColor}
           theme={theme}
           onFocus={handleFocus}
           onBlur={handleBlur}

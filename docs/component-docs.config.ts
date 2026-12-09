@@ -46,10 +46,6 @@ const pages = {
   },
   Badge: 'Badge',
   Banner: 'Banner',
-  BottomNavigation: {
-    BottomNavigation: 'BottomNavigation/BottomNavigation',
-    BottomNavigationBar: 'BottomNavigation/BottomNavigationBar',
-  },
   Button: {
     Button: 'Button/Button',
   },
@@ -110,6 +106,9 @@ const pages = {
     MenuItem: 'Menu/MenuItem',
   },
   Modal: 'Modal',
+  NavigationBar: {
+    NavigationBar: 'NavigationBar/NavigationBar',
+  },
   Portal: {
     Portal: {
       source: 'Portal/Portal',
@@ -120,12 +119,13 @@ const pages = {
   ProgressBar: 'ProgressBar',
   RadioButton: {
     RadioButton: 'RadioButton/RadioButton',
-    RadioButtonAndroid: 'RadioButton/RadioButtonAndroid',
     RadioButtonGroup: 'RadioButton/RadioButtonGroup',
-    RadioButtonIOS: 'RadioButton/RadioButtonIOS',
     RadioButtonItem: 'RadioButton/RadioButtonItem',
   },
-  Searchbar: 'Searchbar',
+  Searchbar: {
+    Searchbar: 'Searchbar/Searchbar',
+    SearchbarResults: 'Searchbar/SearchbarResults',
+  },
   SegmentedButtons: {
     SegmentedButtons: 'SegmentedButtons/SegmentedButtons',
   },

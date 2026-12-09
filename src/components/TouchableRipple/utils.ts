@@ -1,14 +1,22 @@
-import type { ColorValue, ViewStyle } from 'react-native';
+import { Platform } from 'react-native';
+import type {
+  ColorValue,
+  PressableAndroidRippleConfig,
+  ViewStyle,
+} from 'react-native';
 
 import color from 'color';
 
 import type { PressableProps, PressableStateCallbackType } from './Pressable';
 import { tokens } from '../../theme/tokens';
+import { getRoleColor } from '../../theme/tokens/sys/color';
 import type { InternalTheme } from '../../theme/types';
 
 const stateOpacity = tokens.md.sys.state.opacity;
 
-const getUnderlayColor = ({
+// The highlight drawn on iOS while pressed. An `underlayColor` is drawn as it
+// is. Without one, the opaque ripple color takes the MD3 pressed opacity.
+const getUnderlay = ({
   calculatedRippleColor,
   underlayColor,
 }: {
@@ -16,10 +24,10 @@ const getUnderlayColor = ({
   underlayColor?: string;
 }) => {
   if (underlayColor != null) {
-    return underlayColor;
+    return { color: underlayColor, opacity: 1 };
   }
 
-  return calculatedRippleColor;
+  return { color: calculatedRippleColor, opacity: stateOpacity.pressed };
 };
 
 const getRippleColor = ({
@@ -33,9 +41,14 @@ const getRippleColor = ({
     return rippleColor;
   }
 
-  return theme.colors.stateLayerPressed;
+  return theme.colors.onSurface;
 };
 
+/**
+ * The base colors of a touchable's feedback, and the opacity of the iOS
+ * highlight. The ripple color is opaque: the MD3 pressed state layer opacity is
+ * applied where it's drawn, so it also works for a `PlatformColor`.
+ */
 export const getTouchableRippleColors = ({
   theme,
   rippleColor,
@@ -47,13 +60,148 @@ export const getTouchableRippleColors = ({
 }): {
   calculatedRippleColor: ColorValue;
   calculatedUnderlayColor: ColorValue;
+  calculatedUnderlayOpacity: number;
 } => {
   const calculatedRippleColor = getRippleColor({ theme, rippleColor });
+  const underlay = getUnderlay({ calculatedRippleColor, underlayColor });
   return {
     calculatedRippleColor,
-    calculatedUnderlayColor: getUnderlayColor({
-      calculatedRippleColor,
-      underlayColor,
+    calculatedUnderlayColor: underlay.color,
+    calculatedUnderlayOpacity: underlay.opacity,
+  };
+};
+
+// The `onSurface` of the default light or dark theme, for a ripple color that
+// can't take the state layer opacity: on Android with React Native 0.85 or
+// older, or a CSS variable on web. It's taken from the palette, so it's always
+// a string `color` can parse.
+const getFallbackRippleColor = (theme: InternalTheme) =>
+  getRoleColor(tokens.md.ref.palette, {
+    mode: theme.dark ? 'dark' : 'light',
+    role: 'onSurface',
+  });
+
+// Multiplies `factor` into the alpha of a color `color` can parse. Throws for
+// one it can't.
+const applyAlpha = (value: string, factor: number) => {
+  const parsed = color(value);
+  return parsed
+    .alpha(parsed.alpha() * factor)
+    .rgb()
+    .string();
+};
+
+/**
+ * Multiplies `factor` into the alpha of a string color, so an opaque color
+ * ends up at `factor` and a transparent one stays transparent. Returns
+ * `undefined` for a color that isn't a string `color` can parse, such as a
+ * `PlatformColor`, or `var(--x)` on web.
+ */
+export const multiplyAlpha = (
+  value: ColorValue,
+  factor: number
+): string | undefined => {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+
+  try {
+    return applyAlpha(value, factor);
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * The ripple color for web at the given state layer opacity. A string `color`
+ * can't parse, such as `var(--x)`, falls back to the theme's `onSurface`, and
+ * then to the default theme's, so the layer always keeps its opacity. A color
+ * that isn't a string is returned as it is, and gets no hover layer.
+ */
+export const getWebStateLayerColor = ({
+  theme,
+  rippleColor,
+  opacity,
+}: {
+  theme: InternalTheme;
+  rippleColor: ColorValue;
+  opacity: number;
+}): ColorValue => {
+  if (typeof rippleColor !== 'string') {
+    return rippleColor;
+  }
+
+  return (
+    multiplyAlpha(rippleColor, opacity) ??
+    multiplyAlpha(theme.colors.onSurface, opacity) ??
+    applyAlpha(getFallbackRippleColor(theme), opacity)
+  );
+};
+
+// React Native 0.86 made `android_ripple` take a `PlatformColor` and an
+// `alpha`. Older versions throw "Unexpected color given for Ripple color" from
+// `Pressable` for a color `processColor` doesn't turn into a number, and
+// ignore `alpha`.
+const nativeRippleTakesAlpha = () => {
+  const { major, minor } = Platform.constants.reactNativeVersion;
+  return major > 0 || minor >= 86;
+};
+
+/**
+ * The `color` and `alpha` of the native Android ripple, with the MD3 pressed
+ * state layer opacity by default.
+ *
+ * On React Native 0.86 and newer, the color is passed as it is, with the
+ * opacity as `alpha`. On older versions, which ignore `alpha`, the opacity is
+ * multiplied into the color instead, and a color that can't take it, such as a
+ * `PlatformColor` from the dynamic themes, is swapped for the `onSurface` of
+ * the default theme.
+ */
+export const getAndroidRippleColor = ({
+  theme,
+  rippleColor,
+  alpha,
+}: {
+  theme: InternalTheme;
+  rippleColor: ColorValue;
+  alpha?: number | null;
+}): { color: ColorValue; alpha?: number } => {
+  const factor = alpha ?? stateOpacity.pressed;
+
+  if (nativeRippleTakesAlpha()) {
+    return { color: rippleColor, alpha: factor };
+  }
+
+  return {
+    color:
+      multiplyAlpha(rippleColor, factor) ??
+      applyAlpha(getFallbackRippleColor(theme), factor),
+  };
+};
+
+/**
+ * A caller's own `background` for the native Android ripple, with its color
+ * run through `getAndroidRippleColor`: the pressed opacity fills in its
+ * `alpha` when it sets none. A `background` without a color is returned as it
+ * is, so Android draws its own default ripple color.
+ */
+export const getAndroidRippleBackground = ({
+  theme,
+  background,
+}: {
+  theme: InternalTheme;
+  background?: PressableAndroidRippleConfig | null;
+}): PressableAndroidRippleConfig | null | undefined => {
+  if (background?.color == null) {
+    return background;
+  }
+
+  return {
+    ...background,
+    ...getAndroidRippleColor({
+      theme,
+      rippleColor: background.color,
+      alpha: background.alpha,
     }),
   };
 };
@@ -71,31 +219,6 @@ export const resolveChildren = (
   children: PressableProps['children'],
   state: PressableStateCallbackType
 ) => (typeof children === 'function' ? children(state) : children);
-
-/**
- * Returns the ripple / state layer color for a component's content: the
- * content color at the pressed-state opacity (per Material Design 3).
- *
- * When the content color is not a plain string (e.g. an Android Material You
- * `PlatformColor`), or is a string `color` can't parse (e.g. `var(--x)` or
- * `currentColor` on web), `undefined` is returned so `TouchableRipple` falls
- * back to its own default state-layer color.
- */
-export const getRippleColorFromContent = ({
-  contentColor,
-}: {
-  contentColor: ColorValue;
-}): ColorValue | undefined => {
-  if (typeof contentColor !== 'string') {
-    return undefined;
-  }
-
-  try {
-    return color(contentColor).alpha(stateOpacity.pressed).rgb().string();
-  } catch {
-    return undefined;
-  }
-};
 
 /**
  * The hover layer of a touchable on web. It is a background image, so it
