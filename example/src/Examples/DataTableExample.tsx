@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Card, Checkbox, DataTable } from 'react-native-paper';
+import { Card, Checkbox, DataTable, Text } from 'react-native-paper';
 import type { DataTableColumn } from 'react-native-paper';
 
 import ScreenWrapper from '../ScreenWrapper';
@@ -21,6 +21,89 @@ const columns: readonly DataTableColumn[] = [
   { key: 'calories', numeric: true },
   { key: 'fat', numeric: true },
 ];
+
+const orderColumns: readonly DataTableColumn[] = [
+  { key: 'order', flex: 2 },
+  { key: 'items', numeric: true },
+  { key: 'total', numeric: true },
+];
+
+const orders = [
+  { key: 1041, items: 3, total: 18.5 },
+  { key: 1042, items: 1, total: 4.2 },
+  { key: 1043, items: 5, total: 31.0 },
+  { key: 1044, items: 2, total: 9.8 },
+  { key: 1045, items: 4, total: 22.4 },
+];
+
+const ordersPerPage = 2;
+
+const formatPrice = (value: number) => `$${value.toFixed(2)}`;
+
+// Rows of plain text: on iOS and Android each row is announced as one item.
+const OrdersTable = () => {
+  const [page, setPage] = React.useState(0);
+  const [opened, setOpened] = React.useState<number | null>(null);
+  const from = page * ordersPerPage;
+  const to = Math.min(from + ordersPerPage, orders.length);
+  const sum = orders.reduce((total, order) => total + order.total, 0);
+
+  return (
+    <Card style={styles.card}>
+      <Card.Content>
+        <Text variant="bodyMedium" aria-live="polite">
+          {opened == null
+            ? 'Press an order to open it.'
+            : `Opened order #${opened}.`}
+        </Text>
+      </Card.Content>
+      <DataTable
+        aria-label="Orders"
+        columns={orderColumns}
+        rowCount={orders.length + 1}
+      >
+        <DataTable.Header>
+          <DataTable.Title column="order">Order</DataTable.Title>
+          <DataTable.Title column="items">Items</DataTable.Title>
+          <DataTable.Title column="total">Total</DataTable.Title>
+        </DataTable.Header>
+
+        {orders.slice(from, to).map((order, i) => (
+          // No control in any cell, so `tabIndex` keeps the row a Tab stop on
+          // the web.
+          <DataTable.Row
+            key={order.key}
+            index={from + i}
+            onPress={() => setOpened(order.key)}
+            tabIndex={0}
+          >
+            <DataTable.Cell column="order">{`#${order.key}`}</DataTable.Cell>
+            <DataTable.Cell column="items">{order.items}</DataTable.Cell>
+            <DataTable.Cell column="total">
+              {formatPrice(order.total)}
+            </DataTable.Cell>
+          </DataTable.Row>
+        ))}
+
+        {/* A static row: no ripple, no focus, read by screen readers only. */}
+        <DataTable.Row index={orders.length}>
+          <DataTable.Cell column="order">All orders</DataTable.Cell>
+          <DataTable.Cell column="items">
+            {orders.reduce((count, order) => count + order.items, 0)}
+          </DataTable.Cell>
+          <DataTable.Cell column="total">{formatPrice(sum)}</DataTable.Cell>
+        </DataTable.Row>
+
+        {/* No `label`: screen readers read "Page 1 of 3" instead. */}
+        <DataTable.Pagination
+          page={page}
+          numberOfPages={Math.ceil(orders.length / ordersPerPage)}
+          onPageChange={setPage}
+        />
+      </DataTable>
+    </Card>
+  );
+};
 
 const DataTableExample = () => {
   const [sortAscending, setSortAscending] = React.useState<boolean>(true);
@@ -131,9 +214,7 @@ const DataTableExample = () => {
             >
               Dessert
             </DataTable.Title>
-            <DataTable.Title column="calories" numberOfLines={2}>
-              Calories per piece
-            </DataTable.Title>
+            <DataTable.Title column="calories">Calories</DataTable.Title>
             <DataTable.Title column="fat">Fat (g)</DataTable.Title>
           </DataTable.Header>
 
@@ -171,6 +252,7 @@ const DataTableExample = () => {
           />
         </DataTable>
       </Card>
+      <OrdersTable />
     </ScreenWrapper>
   );
 };
@@ -180,6 +262,9 @@ DataTableExample.title = 'Data Table';
 const styles = StyleSheet.create({
   content: {
     padding: 8,
+  },
+  card: {
+    marginTop: 16,
   },
 });
 
