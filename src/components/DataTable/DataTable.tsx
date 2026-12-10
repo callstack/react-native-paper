@@ -23,7 +23,9 @@ import webAriaProps from '../../utils/webAriaProps';
 
 export type Props = ViewProps & {
   /**
-   * Content of the `DataTable`.
+   * Content of the `DataTable`. On the web, a `DataTable.Pagination` passed
+   * directly as a child is rendered next to the table element instead of
+   * inside it, where only rows are valid.
    */
   children: React.ReactNode;
   /**
@@ -192,6 +194,11 @@ const DataTable = ({
 
       return () =>
         setColumnLabels((previous) => {
+          // A title that took this index since registering keeps its label.
+          if (previous[index] !== label) {
+            return previous;
+          }
+
           const next = [...previous];
           next[index] = undefined;
           return next;
@@ -236,26 +243,43 @@ const DataTable = ({
 
   const { 'aria-label': ariaLabel, accessibilityLabel, ...viewProps } = rest;
 
-  const nameProps =
-    Platform.OS === 'web'
-      ? { 'aria-label': ariaLabel, accessibilityLabel }
-      : null;
+  const isWeb = Platform.OS === 'web';
 
-  const content = (
-    <View
-      role="table"
-      {...nameProps}
-      {...webAriaProps({
-        'aria-rowcount':
-          rowCount == null ? undefined : rowCount + (hasHeader ? 1 : 0),
-        'aria-colcount': columns?.length,
-      })}
-      {...viewProps}
-      style={[layout === 'fluid' && styles.fluid, style]}
-    >
-      {children}
-    </View>
-  );
+  const nameProps = isWeb
+    ? { 'aria-label': ariaLabel, accessibilityLabel }
+    : null;
+
+  const tableProps = {
+    role: 'table' as const,
+    ...nameProps,
+    ...webAriaProps({
+      'aria-rowcount':
+        rowCount == null ? undefined : rowCount + (hasHeader ? 1 : 0),
+      'aria-colcount': columns?.length,
+    }),
+  };
+
+  // A table may only contain rows on the web, so pagination goes next to it.
+  const { leading, body, trailing } = isWeb
+    ? splitPagination(children)
+    : { leading: [], body: children, trailing: [] };
+
+  const content =
+    leading.length > 0 || trailing.length > 0 ? (
+      <View {...viewProps} style={[layout === 'fluid' && styles.fluid, style]}>
+        {leading}
+        <View {...tableProps}>{body}</View>
+        {trailing}
+      </View>
+    ) : (
+      <View
+        {...tableProps}
+        {...viewProps}
+        style={[layout === 'fluid' && styles.fluid, style]}
+      >
+        {children}
+      </View>
+    );
 
   return (
     <DataTableContext.Provider value={tableContext}>
@@ -268,6 +292,26 @@ const DataTable = ({
       )}
     </DataTableContext.Provider>
   );
+};
+
+/**
+ * Splits direct `DataTable.Pagination` children from the table's rows. Those
+ * before the first row go above the table, the rest below it.
+ */
+const splitPagination = (children: React.ReactNode) => {
+  const leading: React.ReactNode[] = [];
+  const body: React.ReactNode[] = [];
+  const trailing: React.ReactNode[] = [];
+
+  React.Children.toArray(children).forEach((child) => {
+    if (React.isValidElement(child) && child.type === DataTablePagination) {
+      (body.length === 0 ? leading : trailing).push(child);
+    } else {
+      body.push(child);
+    }
+  });
+
+  return { leading, body, trailing };
 };
 
 // @component ./DataTableHeader.tsx

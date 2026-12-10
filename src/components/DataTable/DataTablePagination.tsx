@@ -40,8 +40,8 @@ export type DataTablePaginationLabels = {
    */
   lastPage?: string;
   /**
-   * Accessible name for the visible-range label, used when no `label` is
-   * given. Receives 1-based page numbers. Defaults to
+   * Page position read by screen readers when no `label` is given. It is not
+   * shown on screen. Receives 1-based page numbers. Defaults to
    * `` ({ page, numberOfPages }) => `Page ${page} of ${numberOfPages}` ``.
    */
   pageStatus?: (info: { page: number; numberOfPages: number }) => string;
@@ -73,7 +73,8 @@ export type Props = ViewProps &
      */
     label?: React.ReactNode;
     /**
-     * AccessibilityLabel for `label`.
+     * Accessible name for `label`. Without a `label`, the page position read
+     * to screen readers instead of `labels.pageStatus`.
      */
     'aria-label'?: string;
     /**
@@ -381,21 +382,35 @@ const DataTablePagination = ({
             />
           </View>
         )}
-      <Text
-        variant="bodySmall"
-        theme={themeOverrides}
-        style={[styles.label, { color: labelColor }]}
-        numberOfLines={3}
-        accessible={textIsFocusUnit}
-        aria-label={
-          accessibilityLabel ??
-          (label != null
-            ? undefined
-            : labels.pageStatus({ page: page + 1, numberOfPages }))
-        }
-      >
-        {label}
-      </Text>
+      {label != null ? (
+        <Text
+          variant="bodySmall"
+          theme={themeOverrides}
+          style={[styles.label, { color: labelColor }]}
+          numberOfLines={3}
+          accessible={textIsFocusUnit}
+          aria-label={accessibilityLabel}
+        >
+          {label}
+        </Text>
+      ) : (
+        // Without a visible range, the page position is still text for screen
+        // readers: a name on an empty element is dropped on the web and
+        // Android, and a zero-size element is skipped on iOS. The spacer keeps
+        // the gap the empty label used to take.
+        <View style={styles.label}>
+          <Text
+            variant="bodySmall"
+            theme={themeOverrides}
+            style={styles.visuallyHidden}
+            numberOfLines={1}
+            accessible={textIsFocusUnit}
+          >
+            {accessibilityLabel ??
+              labels.pageStatus({ page: page + 1, numberOfPages })}
+          </Text>
+        </View>
+      )}
       <View style={styles.iconsContainer}>
         <PaginationControls
           showFastPaginationControls={showFastPaginationControls}
@@ -411,6 +426,8 @@ const DataTablePagination = ({
 };
 
 DataTablePagination.displayName = 'DataTable.Pagination';
+
+const TRANSPARENT = 'transparent';
 
 const styles = StyleSheet.create({
   container: {
@@ -433,6 +450,14 @@ const styles = StyleSheet.create({
   },
   iconsContainer: {
     flexDirection: 'row',
+  },
+  visuallyHidden: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    overflow: 'hidden',
+    // Hides the one pixel of text the box still shows.
+    color: TRANSPARENT,
   },
 });
 

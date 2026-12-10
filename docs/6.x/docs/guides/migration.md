@@ -1928,7 +1928,7 @@ Rows, cells and titles with no touch handler render a plain `View` instead of a 
 </DataTable.Row>
 ```
 
-On the web, a pressable row is clickable but is no longer a Tab stop, because a table row cannot also be a button. Put a control in a cell so keyboard and screen reader users can reach the action:
+On the web, a pressable row is clickable but is no longer a Tab stop, because a table row cannot also be a button. **A row whose only action is `onPress`, with no control in any of its cells, can't be reached by keyboard on the web anymore.** Check every `DataTable.Row` with `onPress`, such as a row that opens a details screen. Put a control in a cell so keyboard and screen reader users can reach the action:
 
 ```tsx
 <DataTable.Row onPress={() => toggle(item)}>
@@ -1943,7 +1943,13 @@ On the web, a pressable row is clickable but is no longer a Tab stop, because a 
 </DataTable.Row>
 ```
 
-Pass `tabIndex={0}` on the row to keep it a Tab stop anyway.
+Or pass `tabIndex={0}` on the row to keep it a Tab stop, which Enter activates:
+
+```tsx
+<DataTable.Row onPress={() => open(item)} tabIndex={0}>
+  <DataTable.Cell column="name">{item.name}</DataTable.Cell>
+</DataTable.Row>
+```
 
 #### Screen reader announcements
 
@@ -1996,6 +2002,8 @@ Pass `tabIndex={0}` on the row to keep it a Tab stop anyway.
 - `labels` is new, and localizes every control
 - the page buttons are named with readable text instead of their icon names: `page-first` → `First page`, `chevron-left` → `Previous page`, `chevron-right` → `Next page`, `page-last` → `Last page`
 - `aria-label="pagination-container"` and `aria-label="Options Select"` were removed: reach the controls by role or text, e.g. `getByRole('button', { name: 'Rows per page, 2' })`
+- without a `label`, screen readers read the page position, such as "Page 1 of 3", from `labels.pageStatus`. It isn't shown on screen
+- on the web, a `DataTable.Pagination` passed directly to `DataTable` is rendered next to the table element instead of inside it. The `DataTable`'s `style` and other view props then go to a wrapper around both, and the table element keeps the `aria-label`. A pagination wrapped in your own component or a fragment stays inside the table, so render it after `</DataTable>` instead
 
 ```tsx
 // After (v6)

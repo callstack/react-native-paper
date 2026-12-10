@@ -139,6 +139,79 @@ describe('DataTable', () => {
     expect(table).toHaveProp('aria-label', 'Nutrition');
   });
 
+  it('renders a pagination next to the table on the web, where a table holds only rows', async () => {
+    Platform.OS = 'web';
+
+    await render(
+      <Table testID="wrapper" style={{ margin: 4 }}>
+        <DataTable.Row index={0}>
+          <DataTable.Cell column="name">Cupcake</DataTable.Cell>
+          <DataTable.Cell column="calories">356</DataTable.Cell>
+        </DataTable.Row>
+        <DataTable.Pagination
+          testID="pager"
+          page={0}
+          numberOfPages={3}
+          onPageChange={() => {}}
+        />
+      </Table>
+    );
+
+    const wrapper = screen.getByTestId('wrapper');
+    const table = within(wrapper).getByLabelText('Nutrition');
+
+    expect(wrapper).not.toHaveProp('role');
+    expect(wrapper).toHaveStyle({ margin: 4 });
+    expect(table).toHaveProp('role', 'table');
+    expect(table).toHaveProp('aria-rowcount', 7);
+    expect(within(table).queryByTestId('pager')).toBeNull();
+    expect(within(wrapper).getByTestId('pager')).toBeOnTheScreen();
+  });
+
+  it('keeps a pagination inside the table on native', async () => {
+    await render(
+      <Table testID="table">
+        <DataTable.Pagination
+          testID="pager"
+          page={0}
+          numberOfPages={3}
+          onPageChange={() => {}}
+        />
+      </Table>
+    );
+
+    const table = screen.getByTestId('table');
+
+    expect(table).toHaveProp('role', 'table');
+    expect(within(table).getByTestId('pager')).toBeOnTheScreen();
+  });
+
+  it('keeps a column title that took over an index when the previous one unmounts', async () => {
+    const TitledTable = ({ first }: { first: boolean }) => (
+      <DataTable columns={tableColumns}>
+        <DataTable.Header>
+          {first ? (
+            <DataTable.Title column="name">Dessert</DataTable.Title>
+          ) : null}
+          <DataTable.Title column="name">Treat</DataTable.Title>
+          <DataTable.Title column="calories">Calories</DataTable.Title>
+        </DataTable.Header>
+        <DataTable.Row>
+          <DataTable.Cell column="name">Cupcake</DataTable.Cell>
+          <DataTable.Cell column="calories">356</DataTable.Cell>
+        </DataTable.Row>
+      </DataTable>
+    );
+
+    const view = await render(<TitledTable first />);
+
+    await view.rerender(<TitledTable first={false} />);
+
+    expect(
+      screen.getByRole('row', { name: 'Treat, Cupcake, Calories, 356' })
+    ).toBeOnTheScreen();
+  });
+
   it('keeps grid attributes off native, where they mean nothing', async () => {
     await render(<Table testID="table" columns={columns} />);
 
@@ -1554,7 +1627,36 @@ describe('DataTable.Pagination', () => {
       />
     );
 
-    expect(screen.getByLabelText('Page 4 of 15')).toBeOnTheScreen();
+    // Text content, not a name on an empty element: the web and Android drop
+    // a name on an element with nothing in it.
+    expect(screen.getByText('Page 4 of 15')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Page 4 of 15')).toBeNull();
+  });
+
+  it('keeps the page position a screen reader stop on iOS', async () => {
+    await render(
+      <DataTable.Pagination
+        page={3}
+        numberOfPages={15}
+        onPageChange={() => {}}
+      />
+    );
+
+    expect(screen.getByText('Page 4 of 15')).toHaveProp('accessible', true);
+  });
+
+  it('reads the given name as the page position when there is no visible range', async () => {
+    await render(
+      <DataTable.Pagination
+        page={3}
+        numberOfPages={15}
+        onPageChange={() => {}}
+        aria-label="Strona 4 z 15"
+      />
+    );
+
+    expect(screen.getByText('Strona 4 z 15')).toBeOnTheScreen();
+    expect(screen.queryByText('Page 4 of 15')).toBeNull();
   });
 
   it('lets the visible range speak for itself', async () => {
@@ -1567,7 +1669,7 @@ describe('DataTable.Pagination', () => {
       />
     );
 
-    expect(screen.queryByLabelText('Page 4 of 15')).toBeNull();
+    expect(screen.queryByText('Page 4 of 15')).toBeNull();
     expect(screen.getByText('11-20 of 150')).toBeOnTheScreen();
   });
 

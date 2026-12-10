@@ -38,7 +38,8 @@ export type Props = Omit<
    * On the web, a pressable row is clickable but is no Tab stop, because a
    * table row cannot also be a button. Put a control in a cell, such as a
    * `Checkbox` or a `Button`, so keyboard and screen reader users can reach
-   * the action.
+   * the action, or pass `tabIndex={0}` to make the row a Tab stop that Enter
+   * activates.
    */
   onPress?: (e: GestureResponderEvent) => void;
   /**
