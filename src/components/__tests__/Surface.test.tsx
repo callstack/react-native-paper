@@ -3,6 +3,7 @@ import {
   Platform,
   PlatformColor,
   Pressable,
+  type ColorValue,
 } from 'react-native';
 
 import {
@@ -21,8 +22,13 @@ import {
 } from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
-import { render, screen } from '../../test-utils';
-import { LightTheme } from '../../theme/schemes';
+import { render, screen, transitionOf } from '../../test-utils';
+import { DarkTheme, LightTheme } from '../../theme/schemes';
+import type { Theme } from '../../theme/types';
+import Banner from '../Banner';
+import Button from '../Button/Button';
+import Chip from '../Chip/Chip';
+import Menu from '../Menu/Menu';
 import Surface from '../Surface';
 
 const SPOT_SHADOW_OPACITY = 0.19;
@@ -68,6 +74,24 @@ const AnimatedVisualSurface = () => {
       </Surface>
     </>
   );
+};
+
+// The Android dynamic theme picks its colors when it loads, and Jest loads the
+// fallback of the other platforms, so load it as on Android 14.
+const loadAndroidDynamicTheme = (
+  scheme: 'DynamicLightTheme' | 'DynamicDarkTheme'
+) => {
+  let theme: Theme = LightTheme;
+  jest.isolateModules(() => {
+    const {
+      Platform: AndroidPlatform,
+    }: typeof import('react-native') = require('react-native');
+    jest.replaceProperty(AndroidPlatform, 'OS', 'android');
+    jest.spyOn(AndroidPlatform, 'Version', 'get').mockReturnValue(34);
+    const schemes: typeof import('../../theme/schemes/DynamicTheme.android') = require('../../theme/schemes/DynamicTheme.android');
+    theme = schemes[scheme];
+  });
+  return theme;
 };
 
 afterEach(() => {
@@ -243,6 +267,132 @@ describe('Surface', () => {
         getAnimatedStyle(screen.getByTestId('surface-container'))
       ).toMatchObject({
         transitionProperty: expect.not.arrayContaining(['backgroundColor']),
+      });
+    });
+
+    describe('when the background changes', () => {
+      const surfaceWith = (backgroundColor: ColorValue) => (
+        <Surface testID="surface-container" backgroundColor={backgroundColor}>
+          {null}
+        </Surface>
+      );
+      const transitionedProperties = () =>
+        transitionOf(screen.getByTestId('surface-container'))
+          .transitionProperty;
+
+      it('changes a PlatformColor background to a string one at once, then transitions the next change', async () => {
+        await render(surfaceWith(PlatformColor('systemBlue')));
+
+        await screen.rerender(surfaceWith('red'));
+        expect(transitionedProperties()).not.toContain('backgroundColor');
+
+        await screen.rerender(surfaceWith('blue'));
+        expect(transitionedProperties()).toContain('backgroundColor');
+      });
+
+      it('changes a string background to a PlatformColor at once', async () => {
+        await render(surfaceWith('red'));
+
+        await screen.rerender(surfaceWith(PlatformColor('systemBlue')));
+        expect(transitionedProperties()).not.toContain('backgroundColor');
+      });
+
+      it('transitions a string background to another string', async () => {
+        await render(surfaceWith('red'));
+
+        await screen.rerender(surfaceWith('blue'));
+        expect(transitionedProperties()).toContain('backgroundColor');
+      });
+    });
+
+    describe('when the theme switches from DynamicLightTheme to LightTheme', () => {
+      let DynamicLightTheme: Theme;
+
+      beforeEach(() => {
+        DynamicLightTheme = loadAndroidDynamicTheme('DynamicLightTheme');
+      });
+
+      it('changes the background of a selected, elevated Chip at once', async () => {
+        const chipWith = (theme: Theme) => (
+          <PaperProvider theme={theme}>
+            <Chip selected elevated onPress={() => {}} testID="chip">
+              Europe
+            </Chip>
+          </PaperProvider>
+        );
+
+        await render(chipWith(DynamicLightTheme));
+
+        await screen.rerender(chipWith(LightTheme));
+        // The chip's container is the touchable's parent.
+        const chipSurface = screen.getByTestId('chip').parent;
+        expect(chipSurface).toHaveStyle({
+          backgroundColor: LightTheme.colors.secondaryContainer,
+        });
+        expect(transitionOf(chipSurface).transitionProperty).not.toContain(
+          'backgroundColor'
+        );
+      });
+
+      it('changes the background of a visible Menu and a Banner at once', async () => {
+        const menuAndBannerWith = (theme: Theme) => (
+          <PaperProvider theme={theme}>
+            <Banner visible testID="banner" message="Text" />
+            <Menu
+              visible
+              onDismiss={() => {}}
+              anchor={<Button mode="outlined">Open menu</Button>}
+              testID="menu"
+            >
+              <Menu.Item onPress={() => {}} title="Undo" />
+            </Menu>
+          </PaperProvider>
+        );
+
+        await render(menuAndBannerWith(DynamicLightTheme));
+
+        await screen.rerender(menuAndBannerWith(LightTheme));
+        const menu = screen.getByTestId('menu');
+        const banner = screen.getByTestId('banner');
+        expect(menu).toHaveStyle({
+          backgroundColor: LightTheme.colors.surfaceContainer,
+        });
+        expect(transitionOf(menu).transitionProperty).not.toContain(
+          'backgroundColor'
+        );
+        expect(banner).toHaveStyle({
+          backgroundColor: LightTheme.colors.surfaceContainerLow,
+        });
+        expect(transitionOf(banner).transitionProperty).not.toContain(
+          'backgroundColor'
+        );
+      });
+    });
+
+    describe('when the theme switches from DynamicDarkTheme to DarkTheme', () => {
+      let DynamicDarkTheme: Theme;
+
+      beforeEach(() => {
+        DynamicDarkTheme = loadAndroidDynamicTheme('DynamicDarkTheme');
+      });
+
+      it('changes the background of a visible Banner at once', async () => {
+        const bannerWith = (theme: Theme) => (
+          <PaperProvider theme={theme}>
+            <Banner visible testID="banner" message="Text" />
+          </PaperProvider>
+        );
+
+        await render(bannerWith(DynamicDarkTheme));
+
+        await screen.rerender(bannerWith(DarkTheme));
+        const banner = screen.getByTestId('banner');
+        expect(banner).toHaveStyle({
+          backgroundColor: DarkTheme.colors.surfaceContainerLow,
+        });
+        expect(transitionOf(banner).transitionProperty).not.toContain(
+          'backgroundColor'
+        );
       });
     });
   });

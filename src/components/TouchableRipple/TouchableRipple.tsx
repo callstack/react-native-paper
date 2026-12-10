@@ -7,20 +7,27 @@ import type {
   ViewStyle,
 } from 'react-native';
 
-import color from 'color';
-
 import type { PressableProps, PressableStateCallbackType } from './Pressable';
 import { Pressable } from './Pressable';
-import { IDLE_STATE, getTouchableRippleColors, resolveChildren } from './utils';
+import {
+  IDLE_STATE,
+  getHoverStyle,
+  getTouchableRippleColors,
+  getWebStateLayerColor,
+  resolveChildren,
+} from './utils';
 import { SettingsContext } from '../../core/settings';
 import type { Settings } from '../../core/settings';
 import { useInternalTheme } from '../../core/theming';
+import { tokens } from '../../theme/tokens';
 import type { ThemeProp } from '../../theme/types';
 import hasTouchHandler, {
   getNonControlA11yProps,
 } from '../../utils/hasTouchHandler';
 import type { FocusRingPlacement } from '../../utils/useFocusRing';
 import { mergeDataSetProps, useFocusRing } from '../../utils/useFocusRing';
+
+const stateOpacity = tokens.md.sys.state.opacity;
 
 export type Props = PressableProps & {
   /**
@@ -33,7 +40,11 @@ export type Props = PressableProps & {
    */
   borderless?: boolean;
   /**
-   * Type of background drawable to display the feedback (Android).
+   * Type of background drawable to display the feedback (Android). Its
+   * `color` gets the MD3 pressed opacity (0.10) as its `alpha` when it sets
+   * none. On React Native 0.85 or older, which ignore `alpha`, the opacity is
+   * put into the color instead, and a `color` that can't take it, such as a
+   * `PlatformColor`, falls back to the default theme's `onSurface`.
    * https://reactnative.dev/docs/pressable#rippleconfig
    */
   background?: Object;
@@ -81,11 +92,20 @@ export type Props = PressableProps & {
    */
   onPressOut?: (e: GestureResponderEvent) => void;
   /**
-   * Color of the ripple effect (Android >= 5.0 and Web).
+   * Color of the ripple effect, `theme.colors.onSurface` by default. Pass an
+   * opaque color, such as the color of the content: the MD3 pressed opacity
+   * (0.10) is applied on top, multiplied into the color's own alpha, and the
+   * hover layer on web takes the hovered opacity (0.08). It also colors the
+   * highlight on iOS when there's no `underlayColor`. On Android with React
+   * Native 0.85 or older, a color the native ripple can't take, such as a
+   * `PlatformColor`, falls back to the default theme's `onSurface`. On web, a
+   * color the opacity can't be put into, such as a CSS variable, falls back to
+   * `theme.colors.onSurface`, and then to the default theme's `onSurface`.
    */
   rippleColor?: ColorValue;
   /**
    * Color of the underlay for the highlight effect (Android < 5.0 and iOS).
+   * Drawn as it is, without the pressed opacity.
    */
   underlayColor?: string;
   /**
@@ -122,7 +142,7 @@ export type Props = PressableProps & {
  * const MyComponent = () => (
  *   <TouchableRipple
  *     onPress={() => console.log('Pressed')}
- *     rippleColor="rgba(0, 0, 0, .32)"
+ *     rippleColor="rgb(0, 0, 0)"
  *   >
  *     <Text>Press anywhere</Text>
  *   </TouchableRipple>
@@ -153,12 +173,18 @@ const TouchableRipple = ({
     theme,
     rippleColor,
   });
-  // Web-only style. PlatformColor doesn't exist on web, so the calculated
-  // ripple color is effectively always a string here.
-  const hoverColor =
-    typeof calculatedRippleColor === 'string'
-      ? color(calculatedRippleColor).fade(0.5).rgb().string()
-      : calculatedRippleColor;
+  // The ripple color is opaque: the pressed and hovered layers take the MD3
+  // state layer opacities here.
+  const pressedColor = getWebStateLayerColor({
+    theme,
+    rippleColor: calculatedRippleColor,
+    opacity: stateOpacity.pressed,
+  });
+  const hoverColor = getWebStateLayerColor({
+    theme,
+    rippleColor: calculatedRippleColor,
+    opacity: stateOpacity.hovered,
+  });
   const { rippleEffectEnabled } = React.useContext<Settings>(SettingsContext);
 
   const { onPress, onLongPress, onPressIn, onPressOut } = rest;
@@ -233,7 +259,7 @@ const TouchableRipple = ({
         Object.assign(ripple.style, {
           position: 'absolute',
           pointerEvents: 'none',
-          backgroundColor: calculatedRippleColor,
+          backgroundColor: pressedColor,
           borderRadius: '50%',
 
           /* Transition configuration */
@@ -270,7 +296,7 @@ const TouchableRipple = ({
         });
       }
     },
-    [onPressIn, rest, rippleEffectEnabled, calculatedRippleColor]
+    [onPressIn, rest, rippleEffectEnabled, pressedColor]
   );
 
   const handlePressOut = React.useCallback(
@@ -352,12 +378,13 @@ const TouchableRipple = ({
       {...mergeDataSetProps(rest, ring.dataSetProps)}
       style={(state) => [
         styles.touchable,
+        !isInteractive && styles.disabled,
+        typeof style === 'function' ? style(state) : style,
+        // After `style`, so a background set there does not hide the hover.
+        state.hovered && isInteractive && getHoverStyle(hoverColor),
         // RNW's own `state.focused` fires for mouse clicks too, which is
         // exactly the distinction `:focus-visible` exists to make.
         // https://github.com/necolas/react-native-web/issues/1849
-        state.hovered && isInteractive && { backgroundColor: hoverColor },
-        !isInteractive && styles.disabled,
-        typeof style === 'function' ? style(state) : style,
         ...ring.style,
       ]}
     >
@@ -404,6 +431,9 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...(Platform.OS === 'web' && {
       cursor: 'pointer',
+      // Eases a `backgroundColor` change from `style`, such as a row that
+      // becomes selected. The hover layer is a gradient, which CSS can't
+      // transition, so hover shows at once, as in Material Web (15ms).
       transition: '150ms background-color',
     }),
   },
