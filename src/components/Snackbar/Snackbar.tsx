@@ -1,5 +1,11 @@
 import * as React from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import type {
   ColorValue,
   GestureResponderEvent,
@@ -163,6 +169,7 @@ const {
   actionSpacing,
   actionBottomSpacing,
   iconSize,
+  iconHorizontalSpacing,
   containerColor,
   messageColor,
   actionColor,
@@ -238,12 +245,14 @@ const Snackbar = ({
   const theme = useInternalTheme(themeOverrides);
   const { direction } = useLocale();
   const { bottom, right, left } = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
 
   const opacity = useSharedValue(0);
 
   const hideTimeout = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
+  const isMountedRef = React.useRef(false);
 
   const [mounted, setMounted] = React.useState(visible);
   const [isMultiline, setIsMultiline] = React.useState(false);
@@ -251,6 +260,35 @@ const Snackbar = ({
 
   if (visible && !mounted) {
     setMounted(true);
+  }
+
+  const isIconButton = Boolean(onIconPress);
+  const hasActions = Boolean(action) || isIconButton;
+
+  // Match Material Components Android: stack the action only when the message
+  // already wraps and the action is wider than the inline limit.
+  const stacked =
+    Boolean(action) && isMultiline && actionWidth > maxInlineActionWidth;
+
+  // The line count is only measured in the inline layout. When something that
+  // changes the width the message gets there changes while stacked, go back to
+  // the inline layout to measure it again.
+  const inlineLayoutKey = [
+    message,
+    action?.label,
+    isIconButton,
+    windowWidth,
+    maxFontSizeMultiplier,
+  ].join('|');
+  const [measuredLayoutKey, setMeasuredLayoutKey] =
+    React.useState(inlineLayoutKey);
+
+  if (measuredLayoutKey !== inlineLayoutKey) {
+    setMeasuredLayoutKey(inlineLayoutKey);
+
+    if (stacked) {
+      setIsMultiline(false);
+    }
   }
 
   const clearHideTimeout = React.useCallback(() => {
@@ -263,9 +301,15 @@ const Snackbar = ({
   // The auto-dismiss timer starts once the enter animation has settled, so the
   // message stays on screen for the whole `duration`.
   const handleShown = useLatestCallback(() => {
+    // The enter animation reports back from the UI thread, so the Snackbar may
+    // already be hidden or unmounted by the time this runs.
+    if (!visible || !isMountedRef.current) {
+      return;
+    }
+
     clearHideTimeout();
 
-    if (duration !== Number.POSITIVE_INFINITY) {
+    if (Number.isFinite(duration)) {
       hideTimeout.current = setTimeout(onDismiss, duration);
     }
   });
@@ -329,7 +373,14 @@ const Snackbar = ({
     }
   }, [message, visible]);
 
-  React.useEffect(() => clearHideTimeout, [clearHideTimeout]);
+  React.useEffect(() => {
+    isMountedRef.current = true;
+
+    return () => {
+      isMountedRef.current = false;
+      clearHideTimeout();
+    };
+  }, [clearHideTimeout]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -356,23 +407,34 @@ const Snackbar = ({
     [direction]
   );
 
-  const handleMessageTextLayout = React.useCallback(
-    (event: TextLayoutEvent) => {
-      setIsMultiline(event.nativeEvent.lines.length > 1);
-    },
-    []
-  );
+  const updateMultiline = useLatestCallback((multiline: boolean) => {
+    // The stacked layout gives the message the full width, so a count taken
+    // there doesn't tell whether it fits next to the action. Using it would
+    // unstack the action, wrap the message again, and loop.
+    if (stacked) {
+      return;
+    }
 
-  const handleActionsLayout = React.useCallback((event: LayoutChangeEvent) => {
+    setIsMultiline(multiline);
+  });
+
+  const handleMessageTextLayout = (event: TextLayoutEvent) => {
+    updateMultiline(event.nativeEvent.lines.length > 1);
+  };
+
+  // react-native-web doesn't support `onTextLayout`, so tell a wrapped message
+  // by its height there. Halfway to a second line leaves room for a
+  // `messageStyle` that changes the line height.
+  const { lineHeight: messageLineHeight } = theme.fonts.bodyMedium;
+
+  const handleMessageLayout = (event: LayoutChangeEvent) => {
+    updateMultiline(event.nativeEvent.layout.height > messageLineHeight * 1.5);
+  };
+
+  // Only the action counts toward the inline limit, not the close icon next to it.
+  const handleActionLayout = React.useCallback((event: LayoutChangeEvent) => {
     setActionWidth(event.nativeEvent.layout.width);
   }, []);
-
-  const isIconButton = Boolean(onIconPress);
-  const hasActions = Boolean(action) || isIconButton;
-  // Match Material Components Android: stack the action only when the message
-  // already wraps and the action is wider than the inline limit.
-  const stacked =
-    Boolean(action) && isMultiline && actionWidth > maxInlineActionWidth;
 
   const handleActionPress = (event: GestureResponderEvent) => {
     if (!visible) {
@@ -439,7 +501,10 @@ const Snackbar = ({
           ]}
           maxFontSizeMultiplier={maxFontSizeMultiplier}
           numberOfLines={messageMaxLines}
-          onTextLayout={handleMessageTextLayout}
+          onTextLayout={
+            Platform.OS === 'web' ? undefined : handleMessageTextLayout
+          }
+          onLayout={Platform.OS === 'web' ? handleMessageLayout : undefined}
         >
           {message}
         </Text>
@@ -459,13 +524,12 @@ const Snackbar = ({
                     ? styles.actionsStackedTrailing
                     : styles.actionsTrailing,
               ]}
-              onLayout={handleActionsLayout}
-              testID={testID ? `${testID}-actions` : undefined}
             >
               {action ? (
                 <Button
                   aria-label={action.accessibilityLabel ?? action.label}
                   mode="text"
+                  onLayout={handleActionLayout}
                   onPress={handleActionPress}
                   style={action.style}
                   testID={action.testID}
@@ -571,13 +635,16 @@ const styles = StyleSheet.create({
   },
   actionsStacked: {
     paddingStart: actionSpacing,
+    paddingBottom: actionBottomSpacing,
   },
   actionsStackedTrailing: {
     paddingEnd: actionSpacing,
-    paddingBottom: actionBottomSpacing,
   },
   icon: {
     margin: 0,
+    // Grows the 40dp small icon button to the 48dp close affordance, which
+    // keeps the glyph 12dp from the trailing edge.
+    marginHorizontal: iconHorizontalSpacing,
   },
 });
 

@@ -1,7 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
+import * as Worklets from 'react-native-worklets';
 
 import { render, screen } from '../../../test-utils';
 import Portal from '../../Portal/Portal';
@@ -46,6 +53,7 @@ const settle = async () => {
 describe('Snackbar', () => {
   afterEach(() => {
     jest.runOnlyPendingTimers();
+    jest.restoreAllMocks();
   });
 
   it('renders the message', async () => {
@@ -176,6 +184,21 @@ describe('Snackbar', () => {
     expect(screen.getByTestId('snackbar')).toHaveProp('aria-live', 'polite');
   });
 
+  it('announces the message to VoiceOver once it is shown on iOS', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const announce = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockImplementation(() => {});
+    // The React Native preset already mocks it, so earlier tests count too.
+    announce.mockClear();
+
+    await renderSnackbar();
+    await settle();
+
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Snackbar content');
+  });
+
   it('invokes onDismiss once the duration has elapsed', async () => {
     const onDismiss = jest.fn();
 
@@ -188,14 +211,77 @@ describe('Snackbar', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it('does not dismiss on its own when the duration is infinite', async () => {
-    const onDismiss = jest.fn();
+  it.each([Infinity, -Infinity])(
+    'does not dismiss on its own when the duration is %s',
+    async (duration) => {
+      const onDismiss = jest.fn();
 
-    await renderSnackbar({ onDismiss });
+      await renderSnackbar({ onDismiss, duration });
+      await settle();
+
+      expect(onDismiss).not.toHaveBeenCalled();
+      expect(screen.getByText('Snackbar content')).toBeOnTheScreen();
+    }
+  );
+
+  /**
+   * Holds back the work the animations hand to the JS thread, so that a test
+   * can change the Snackbar before it runs, as it can happen on a device.
+   */
+  const deferJsHandOff = () => {
+    const pending: (() => void)[] = [];
+    const { scheduleOnRN } = Worklets;
+
+    jest.spyOn(Worklets, 'scheduleOnRN').mockImplementation((...params) => {
+      pending.push(() => scheduleOnRN(...params));
+    });
+
+    // Lets the held back work through. Timers need to run afterwards, as the
+    // fake timers also hold back the microtask it's scheduled in.
+    return async () => {
+      await act(() => {
+        pending.splice(0).forEach((run) => run());
+      });
+    };
+  };
+
+  it('does not start the dismiss timer when hidden before the enter animation hands off', async () => {
+    const runHandOff = deferJsHandOff();
+    const onDismiss = jest.fn();
+    const props = { onDismiss, message: 'Snackbar content', duration: 1000 };
+
+    const { rerender } = await renderSnackbar(props);
+    await act(() => {
+      jest.runAllTimers();
+    });
+
+    await rerender(
+      <Portal.Host>
+        <Snackbar visible={false} {...props} />
+      </Portal.Host>
+    );
+    await runHandOff();
     await settle();
 
     expect(onDismiss).not.toHaveBeenCalled();
-    expect(screen.getByText('Snackbar content')).toBeOnTheScreen();
+  });
+
+  it('does not dismiss after being unmounted before the enter animation hands off', async () => {
+    const runHandOff = deferJsHandOff();
+    const onDismiss = jest.fn();
+
+    const { unmount } = await renderSnackbar({ onDismiss, duration: 1000 });
+    await act(() => {
+      jest.runAllTimers();
+    });
+
+    await unmount();
+    await runHandOff();
+    await act(() => {
+      jest.runAllTimers();
+    });
+
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 
   it('removes itself from the tree after being dismissed', async () => {
@@ -304,29 +390,77 @@ describe('Snackbar', () => {
     expect(screen.getByTestId('snackbar')).toBeOnTheScreen();
   });
 
-  it('stacks the action under a multiline message when the action is too wide', async () => {
+  const LONG_MESSAGE =
+    'Snackbar with longer message which does not fit in one line';
+
+  const reportMessageLines = (lineCount: number) =>
+    fireEvent(screen.getByText(LONG_MESSAGE), 'textLayout', {
+      nativeEvent: {
+        lines: Array.from({ length: lineCount }, (_, i) => ({
+          text: `line ${i + 1}`,
+        })),
+      },
+    });
+
+  // Serialized, so that the comparison skips handler identities and
+  // compares only what gets rendered.
+  const renderedLayout = () => JSON.stringify(screen.toJSON());
+
+  const reportActionWidth = (name: string, width: number) =>
+    fireEvent(screen.getByRole('button', { name }), 'layout', {
+      nativeEvent: { layout: { width, height: 40, x: 0, y: 0 } },
+    });
+
+  it('moves a wide action onto its own line under a multiline message', async () => {
     await renderSnackbar({
-      message: 'Snackbar with longer message which does not fit in one line',
+      message: LONG_MESSAGE,
       action: { label: 'Toggle theme', onPress: jest.fn() },
-      testID: 'snackbar',
     });
     await settle();
 
-    await fireEvent(
-      screen.getByText(/Snackbar with longer message/),
-      'textLayout',
-      {
-        nativeEvent: {
-          lines: [{ text: 'line 1' }, { text: 'line 2' }],
-        },
-      }
-    );
-    await fireEvent(screen.getByTestId('snackbar-actions'), 'layout', {
-      nativeEvent: { layout: { width: 160, height: 40, x: 0, y: 0 } },
+    const inline = renderedLayout();
+
+    await reportActionWidth('Toggle theme', 160);
+    await reportMessageLines(2);
+
+    expect(renderedLayout()).not.toBe(inline);
+  });
+
+  it('keeps the action on its own line once the message fits one line at full width', async () => {
+    await renderSnackbar({
+      message: LONG_MESSAGE,
+      action: { label: 'Toggle theme', onPress: jest.fn() },
+      onIconPress: jest.fn(),
+    });
+    await settle();
+
+    await reportActionWidth('Toggle theme', 160);
+    await reportMessageLines(2);
+
+    const stacked = renderedLayout();
+
+    // The stacked layout gives the message the full width, where it fits.
+    await reportMessageLines(1);
+
+    expect(renderedLayout()).toBe(stacked);
+  });
+
+  it('counts the message lines from its height on web', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    await renderSnackbar({
+      message: LONG_MESSAGE,
+      action: { label: 'Toggle theme', onPress: jest.fn() },
+    });
+    await settle();
+
+    const inline = renderedLayout();
+
+    await reportActionWidth('Toggle theme', 160);
+    await fireEvent(screen.getByText(LONG_MESSAGE), 'layout', {
+      nativeEvent: { layout: { width: 200, height: 40, x: 0, y: 0 } },
     });
 
-    expect(screen.getByTestId('snackbar')).toHaveStyle({
-      flexDirection: 'column',
-    });
+    expect(renderedLayout()).not.toBe(inline);
   });
 });

@@ -36,12 +36,17 @@ const sizes = {
   /** Gap between the action area and the trailing edge of the container. */
   actionSpacing: 8,
   /**
-   * Bottom padding of a stacked action row. Keeps the text button from growing
-   * the container past the Figma longer-action height.
+   * Bottom padding of a stacked action row, with or without the close icon,
+   * matching the Figma longer-action layout.
    */
-  actionBottomSpacing: 4,
+  actionBottomSpacing: 8,
   /** Size of the icon inside the trailing icon button. */
   iconSize: 24,
+  /**
+   * Horizontal margin of the 40dp close icon button, which makes the close
+   * affordance 48dp wide with the glyph 12dp from the trailing edge.
+   */
+  iconHorizontalSpacing: 4,
 } as const;
 
 /**
