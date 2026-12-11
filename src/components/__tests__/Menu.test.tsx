@@ -22,6 +22,7 @@ import * as Reanimated from 'react-native-reanimated';
 import PaperProvider from '../../core/PaperProvider';
 import { render } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
+import { Palette } from '../../theme/tokens';
 import type { Elevation } from '../../theme/types';
 import Button from '../Button/Button';
 import Divider from '../Divider';
@@ -426,7 +427,59 @@ it('still renders Divider between items', async () => {
       </Menu>
     </Portal.Host>
   );
-  expect(screen.getByTestId('menu-divider')).toBeOnTheScreen();
+  // Divider is decorative (`aria-hidden`), so include hidden elements.
+  expect(
+    screen.getByTestId('menu-divider', { includeHiddenElements: true })
+  ).toBeOnTheScreen();
+});
+
+it('renders menu with a custom background color', async () => {
+  const testID = 'menu-with-background-color';
+
+  await render(
+    <Portal.Host>
+      <Menu
+        visible
+        onDismiss={jest.fn()}
+        anchor={<Button mode="outlined">Open menu</Button>}
+        mode="flat"
+        backgroundColor={Palette.error60}
+        testID={testID}
+      >
+        <Menu.Item onPress={jest.fn()} title="Undo" />
+      </Menu>
+    </Portal.Host>
+  );
+
+  expect(screen.getByTestId(testID)).toHaveStyle({
+    backgroundColor: Palette.error60,
+  });
+});
+
+it('lets backgroundColor override the vibrant container but keeps vibrant item colors', async () => {
+  const testID = 'vibrant-menu-with-background-color';
+
+  await render(
+    <Portal.Host>
+      <Menu
+        visible
+        colorScheme="vibrant"
+        onDismiss={jest.fn()}
+        anchor={<Button mode="outlined">Open menu</Button>}
+        backgroundColor={Palette.error60}
+        testID={testID}
+      >
+        <Menu.Item onPress={jest.fn()} title="Undo" />
+      </Menu>
+    </Portal.Host>
+  );
+
+  expect(screen.getByTestId(testID)).toHaveStyle({
+    backgroundColor: Palette.error60,
+  });
+  expect(screen.getByText('Undo')).toHaveStyle({
+    color: LightTheme.colors.onTertiaryContainer,
+  });
 });
 
 it('uses the default anchorPosition of top', async () => {

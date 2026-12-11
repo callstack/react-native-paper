@@ -38,7 +38,6 @@ import Surface from '../Surface';
 import type { SurfaceStyle } from '../Surface';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
-import { getRippleColorFromContent } from '../TouchableRipple/utils';
 import Text from '../Typography/Text';
 
 // Elevation levels (MD3) used by the `elevated` mode: level 1 at rest,
@@ -194,8 +193,9 @@ export type Props = Omit<ViewProps, 'style'> & {
    * Use this prop to apply custom height and width or to set a custom padding.
    *
    * The content takes `minHeight`, `paddingStart` and `paddingEnd` from `size`.
-   * To change them, set these same properties. On Android and iOS, `padding`
-   * and `paddingHorizontal` do not override them, and a `height` below
+   * To change them, set these same properties. On Android and iOS, `padding`,
+   * `paddingHorizontal`, `paddingLeft` and `paddingRight` do not override
+   * them, and on the web `paddingHorizontal` doesn't either. A `height` below
    * `minHeight` has no effect.
    */
   contentStyle?: StyleProp<ViewStyle>;
@@ -397,11 +397,6 @@ const Button = ({
     ]
   );
 
-  const rippleColor = React.useMemo(
-    () => getRippleColorFromContent({ contentColor: labelColor }),
-    [labelColor]
-  );
-
   const containerColor =
     backgroundOpacity < 1 ? 'transparent' : backgroundColor;
 
@@ -505,7 +500,7 @@ const Button = ({
           onBlur={focusTarget.onBlur}
           style={[innerClipStyle, ...focusTarget.style]}
           background={background}
-          rippleColor={rippleColor}
+          rippleColor={labelColor}
           onPress={onPress}
           onLongPress={onLongPress}
           onPressIn={hasPassedTouchHandler ? handlePressIn : undefined}

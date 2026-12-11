@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import type { KeyboardEvent as RNKeyboardEvent } from 'react-native';
 import type {
+  ColorValue,
   EmitterSubscription,
   LayoutRectangle,
   NativeEventSubscription,
@@ -87,17 +88,20 @@ export type Props = {
   contentStyle?: StyleProp<SurfaceStyle>;
   style?: StyleProp<ViewStyle>;
   /**
-   * Elevation level of the menu's content. Controls shadow only.
-   * Default fill is MD3 `surfaceContainerLow` (standard scheme) regardless of
-   * elevation — Paper's `elevation.levelN` tones are not the same as that role.
-   * By default equals `2`.
+   * Elevation level of the menu's content. Shadow styles are calculated based on this value. The menu background comes from `colorScheme` (`theme.colors.surfaceContainerLow` by default) and is not affected by `elevation`. By default equals `2`.
    * @supported Available in v5.x with theme version 3
    */
   elevation?: Elevation;
   /**
+   * Background color of the menu's content. Overrides the container color of
+   * the `colorScheme` (`theme.colors.surfaceContainerLow` for `standard`,
+   * `theme.colors.tertiaryContainer` for `vibrant`). Item colors are unchanged.
+   */
+  backgroundColor?: ColorValue;
+  /**
    * Mode of the menu's content.
-   * - `elevated` - Surface with a shadow; fill from MD3 menu container role.
-   * - `flat` - Surface without a shadow; same fill role.
+   * - `elevated` - Surface with a shadow corresponding to set `elevation` value.
+   * - `flat` - Surface without a shadow.
    *
    * @supported Available in v5.x with theme version 3
    */
@@ -255,6 +259,7 @@ const Menu = ({
   contentStyle,
   style,
   elevation = DEFAULT_ELEVATION,
+  backgroundColor,
   mode = DEFAULT_MODE,
   colorScheme = 'standard',
   children,
@@ -766,7 +771,7 @@ const Menu = ({
               <Surface
                 mode={mode}
                 borderRadius={getMenuContainerBorderRadius(theme)}
-                backgroundColor={surfaceBackground}
+                backgroundColor={backgroundColor ?? surfaceBackground}
                 style={[
                   styles.shadowMenuContainer,
                   { pointerEvents },
