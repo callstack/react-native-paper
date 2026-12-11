@@ -1345,8 +1345,7 @@ The misspelled `traileringIcon` props have been renamed:
 
 ### Snackbar
 
-The message is passed via the `message` prop instead of `children`, and the
-`action` prop takes a narrow set of options instead of every `Button` prop:
+The message is passed via the `message` prop instead of `children`:
 
 ```diff
 <Snackbar
@@ -1364,30 +1363,45 @@ Passing arbitrary nodes as the message is no longer supported, so compose the
 message as a string. The `contentStyle` prop was renamed to `messageStyle`, and
 it styles the message text rather than a wrapper around arbitrary children.
 
-The Snackbar now renders in a `Portal` on its own, so it overlays all other
-content, and you no longer need to wrap it in a `Portal`. Set
-`portal={false}` to keep it inside the parent instead — for example when the
-Snackbar should appear above a React Native `Modal`, which sits above the root
-Portal host.
+The message shows at most two lines. Longer text, which used to wrap onto as
+many lines as it needed, is now truncated, so keep the message short.
 
-```diff
--<Portal>
--  <Snackbar visible={visible} onDismiss={onDismiss} message="Changes saved" />
--</Portal>
-+<Snackbar visible={visible} onDismiss={onDismiss} message="Changes saved" />
-```
-
-The action dismisses the Snackbar on its own, so calling `onDismiss` from
-`action.onPress` is no longer needed:
+The `action` prop no longer accepts every `Button` prop. Only `label`,
+`onPress`, `accessibilityLabel`, `testID` and `style` are used, and other keys,
+such as `labelStyle`, `numberOfLines`, `accessibilityRole` or `hitSlop`, are
+ignored. The action button's own horizontal margins were replaced by the MD3
+layout, so a `style` that compensated for them may need to be removed.
 
 ```diff
 <Snackbar
   visible={visible}
   onDismiss={onDismiss}
   message="Changes saved"
-- action={{ label: 'Undo', onPress: () => { doUndo(); onDismiss(); } }}
-+ action={{ label: 'Undo', onPress: () => doUndo() }}
+  action={{
+    label: 'Undo',
+    onPress: () => {},
+    accessibilityLabel: 'Undo deleting the item',
+-   labelStyle: { fontWeight: 'bold' },
+-   compact: true,
+  }}
 />
+```
+
+The default `elevation` changed from `2` to `3`. Pass `elevation={2}` to keep
+the previous shadow.
+
+The Snackbar now renders in a `Portal` on its own, so it overlays all other
+content, and you no longer need to wrap it in a `Portal`. It needs a
+`Portal.Host`, which `PaperProvider` already provides, and it's pinned to the
+bottom of the Portal host rather than of its parent. Set `portal={false}` to
+keep it inside the parent instead — for example when the Snackbar should appear above a React
+Native `Modal`, which sits above the root Portal host.
+
+```diff
+-<Portal>
+-  <Snackbar visible={visible} onDismiss={onDismiss} message="Changes saved" />
+-</Portal>
++<Snackbar visible={visible} onDismiss={onDismiss} message="Changes saved" />
 ```
 
 ### Divider
