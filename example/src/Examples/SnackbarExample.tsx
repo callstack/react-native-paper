@@ -32,7 +32,7 @@ const SnackbarExample = () => {
   } = options;
 
   const toggleOption = (option: keyof typeof options) =>
-    setOptions({ ...options, [option]: !options[option] });
+    setOptions((prev) => ({ ...prev, [option]: !prev[option] }));
 
   return (
     <>
@@ -90,7 +90,9 @@ const SnackbarExample = () => {
         action={
           showAction
             ? {
-                label: showLongerAction ? 'Toggle theme' : 'Action',
+                // Wider than the 128dp inline limit, so that it moves under a
+                // message that wraps.
+                label: showLongerAction ? 'Toggle app theme' : 'Action',
                 onPress: () => {
                   preferences?.toggleTheme();
                 },
