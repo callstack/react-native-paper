@@ -245,7 +245,7 @@ const Snackbar = ({
   const theme = useInternalTheme(themeOverrides);
   const { direction } = useLocale();
   const { bottom, right, left } = useSafeAreaInsets();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, fontScale } = useWindowDimensions();
 
   const opacity = useSharedValue(0);
 
@@ -271,15 +271,19 @@ const Snackbar = ({
     Boolean(action) && isMultiline && actionWidth > maxInlineActionWidth;
 
   // The line count is only measured in the inline layout. When something that
-  // changes the width the message gets there changes while stacked, go back to
-  // the inline layout to measure it again.
-  const inlineLayoutKey = [
+  // changes how the message wraps there changes while stacked, such as the
+  // room next to the action or the text size, go back to the inline layout to
+  // measure it again.
+  const inlineLayoutKey = JSON.stringify([
     message,
     action?.label,
     isIconButton,
     windowWidth,
+    fontScale,
     maxFontSizeMultiplier,
-  ].join('|');
+    theme.fonts.bodyMedium,
+    messageStyle,
+  ]);
   const [measuredLayoutKey, setMeasuredLayoutKey] =
     React.useState(inlineLayoutKey);
 

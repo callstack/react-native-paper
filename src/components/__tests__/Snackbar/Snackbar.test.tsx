@@ -445,6 +445,37 @@ describe('Snackbar', () => {
     expect(renderedLayout()).toBe(stacked);
   });
 
+  it('measures the message again when its style changes while stacked', async () => {
+    const props = {
+      message: LONG_MESSAGE,
+      action: { label: 'Toggle theme', onPress: jest.fn() },
+    };
+    const { rerender } = await renderSnackbar(props);
+    await settle();
+
+    await reportActionWidth('Toggle theme', 160);
+    await reportMessageLines(2);
+
+    await rerender(
+      <Portal.Host>
+        <Snackbar
+          visible
+          onDismiss={jest.fn()}
+          duration={Infinity}
+          messageStyle={{ fontSize: 12 }}
+          {...props}
+        />
+      </Portal.Host>
+    );
+
+    // Back in the inline layout, so a count from there stacks it again.
+    const remeasuring = renderedLayout();
+
+    await reportMessageLines(2);
+
+    expect(renderedLayout()).not.toBe(remeasuring);
+  });
+
   it('counts the message lines from its height on web', async () => {
     jest.replaceProperty(Platform, 'OS', 'web');
 
