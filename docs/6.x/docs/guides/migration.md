@@ -348,7 +348,7 @@ In 5.x, each of these components multiplied `roundness` by a fixed number, and t
 
 | Role             | Default | 5.x multiplier | Components                                     |
 | ---------------- | ------- | -------------- | ---------------------------------------------- |
-| `extraSmall`     | 4       | 1              | `Menu`, `Snackbar`, `Tooltip`                  |
+| `extraSmall`     | 4       | 1              | `Snackbar`, `Tooltip`                          |
 | `small`          | 8       | 2              | `Chip`                                         |
 | `medium`         | 12      | 3              | `Card`                                         |
 | `large`          | 16      | 4              | `FAB` and `FAB.Extended` at the default `size` |
@@ -1207,7 +1207,7 @@ If your 5.x style set its own `gap`, drop `columnGap` from the copied style or s
 
 ### Menu
 
-The menu background is now `theme.colors.surfaceContainer` by default, following the Material Design 3 spec, and no longer depends on the `elevation` prop, which only controls the shadow. If you customized `theme.colors.elevation.level2` to change the menu background, customize `theme.colors.surfaceContainer` instead. With `LightTheme` and `DarkTheme`, the rendered color at the default `elevation` of `2` is unchanged. A menu with `elevation={0}` is no longer transparent. With `DynamicLightTheme` and `DynamicDarkTheme` on Android 14 and newer, the menu now uses the system surface color. To change the background of a single menu, use the new `backgroundColor` prop.
+`Menu` and `Menu.Item` now follow the Material Design 3 menu specs. The menu background is now `theme.colors.surfaceContainerLow` by default and no longer depends on the `elevation` prop, which only controls the shadow. If you customized `theme.colors.elevation.level2` to change the menu background, customize `theme.colors.surfaceContainerLow` instead. A menu with `elevation={0}` is no longer transparent. With `DynamicLightTheme` and `DynamicDarkTheme` on Android 14 and newer, the menu now uses the system surface color. To change the background of a single menu, use the new `backgroundColor` prop, which also overrides the `vibrant` color scheme's container.
 
 ```diff
 const theme = {
@@ -1218,10 +1218,14 @@ const theme = {
 -     ...LightTheme.colors.elevation,
 -     level2: '#ffd8e4',
 -   },
-+   surfaceContainer: '#ffd8e4',
++   surfaceContainerLow: '#ffd8e4',
   },
 };
 ```
+
+The menu corners are 16dp instead of 4dp. Item titles use `labelLarge` instead of `bodyLarge`, and items have 4dp corners, or 12dp when `selected`.
+
+New: `Menu` takes `colorScheme` (`standard` or `vibrant`), and `Menu.Item` takes `selected`, `supportingText` and `trailingSupportingText`.
 
 The `overlayAccessibilityLabel` prop was renamed to `dismissAccessibilityLabel`:
 
@@ -1238,6 +1242,8 @@ The `overlayAccessibilityLabel` prop was renamed to `dismissAccessibilityLabel`:
 ```
 
 On web, a menu now closes on the Escape key when it is pressed down, instead of when it is released. Back and Escape dismiss only the topmost overlay, so a menu opened from a `Modal` or `Dialog` closes first and leaves the modal open.
+
+On Android, opening a menu now moves screen reader focus to its first enabled item, and closing it moves focus back to the anchor. With a hardware keyboard, the Up and Down arrow keys move between the enabled items and skip disabled ones. Moving keyboard focus into the menu when it opens also needs React Native's `enableImperativeFocus` feature flag, which is off by default; without it, TalkBack still works, but the keyboard focus stays where it was.
 
 On Android, an open menu now also keeps the back press: it calls `onDismiss`, and the screen behind no longer goes back. Previously the press reached that screen as well. Without an `onDismiss`, the menu leaves the press to whatever is underneath, so pass one to close the menu on back.
 
