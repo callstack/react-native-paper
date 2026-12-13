@@ -290,6 +290,24 @@ describe('Modal', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
+  it('positions the visually hidden dismiss button at the bottom-end corner', async () => {
+    await render(
+      <Portal.Host>
+        <Modal visible onDismiss={() => {}}>
+          <Text>Modal content</Text>
+        </Modal>
+      </Portal.Host>
+    );
+
+    expect(screen.getByRole('button', { name: 'Close modal' })).toHaveStyle({
+      position: 'absolute',
+      bottom: 0,
+      end: 0,
+      width: 1,
+      height: 1,
+    });
+  });
+
   it('invokes onDismiss on the accessibility escape gesture', async () => {
     const onDismiss = jest.fn();
 

@@ -654,6 +654,8 @@ exports[`Modal invokes onDismiss immediately when the backdrop is pressed 1`] = 
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -904,6 +906,8 @@ exports[`Modal invokes onDismiss immediately when the backdrop is pressed 2`] = 
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -1154,6 +1158,8 @@ exports[`Modal invokes onDismiss when the Android back button is pressed 1`] = `
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -1404,6 +1410,8 @@ exports[`Modal invokes onDismiss when the Android back button is pressed 2`] = `
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -1654,6 +1662,8 @@ exports[`Modal invokes onDismiss when the Android back button is pressed 3`] = `
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -3158,6 +3168,8 @@ exports[`Modal keeps the modal closed when visible changes back to false while o
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -3408,6 +3420,8 @@ exports[`Modal keeps the modal open when visible changes back to true while clos
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -3658,6 +3672,8 @@ exports[`Modal keeps the modal open when visible changes back to true while clos
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -3908,6 +3924,8 @@ exports[`Modal keeps the modal open when visible changes back to true while clos
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -4158,6 +4176,8 @@ exports[`Modal receives appropriate top and bottom insets 1`] = `
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -4408,6 +4428,8 @@ exports[`Modal runs the closing animation when visible changes to false after di
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -4658,6 +4680,8 @@ exports[`Modal runs the closing animation when visible changes to false after di
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -4908,6 +4932,8 @@ exports[`Modal runs the closing animation when visible changes to false after di
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -5158,6 +5184,8 @@ exports[`Modal runs the fade-in animation when visible changes from false to tru
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -5408,6 +5436,8 @@ exports[`Modal runs the fade-in animation when visible changes from false to tru
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -5658,6 +5688,8 @@ exports[`Modal runs the fade-out animation when visible changes from true to fal
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
@@ -5908,6 +5940,8 @@ exports[`Modal runs the fade-out animation when visible changes from true to fal
             role="button"
             style={
               {
+                "bottom": 0,
+                "end": 0,
                 "height": 1,
                 "position": "absolute",
                 "width": 1,
