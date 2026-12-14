@@ -60,7 +60,14 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   iconTestID?: string;
   /**
-   * The duration for which the Snackbar is shown.
+   * The duration for which the Snackbar is shown, in milliseconds. Pass
+   * `Infinity` to keep it open until it is dismissed.
+   *
+   * A Snackbar with an `action` should use `Infinity`, as the Material Design
+   * accessibility guidance says: someone who reads slowly, uses a screen
+   * reader or moves to the action with a keyboard can otherwise lose the
+   * action before they reach it. The timer also doesn't run while focus is
+   * inside the Snackbar.
    */
   duration?: number;
   /**
@@ -128,6 +135,9 @@ const DURATION_LONG = 10000;
  *       <Snackbar
  *         visible={visible}
  *         onDismiss={onDismissSnackBar}
+ *         // A snackbar with an action stays until it is dismissed, so
+ *         // nobody loses the action before they reach it.
+ *         duration={Infinity}
  *         action={{
  *           label: 'Undo',
  *           onPress: () => {
@@ -181,6 +191,10 @@ const Snackbar = ({
     undefined
   );
   const isMounted = React.useRef(true);
+  // the timer runs only once the show animation is done, and never while
+  // focus is inside: a keyboard user on the action would lose it, and focus
+  const shown = React.useRef(false);
+  const focusInside = React.useRef(false);
 
   const [hidden, setHidden] = React.useState(!visible);
 
@@ -190,25 +204,51 @@ const Snackbar = ({
     setHidden(false);
   }
 
-  const handleShowAnimationFinished = useLatestCallback((finished: boolean) => {
-    if (!finished || !visible || !isMounted.current) {
-      return;
+  const clearHideTimeout = useLatestCallback(() => {
+    if (hideTimeout.current) {
+      clearTimeout(hideTimeout.current);
+      hideTimeout.current = undefined;
     }
+  });
+
+  const startHideTimeout = useLatestCallback(() => {
+    clearHideTimeout();
 
     const isInfinity =
       duration === Number.POSITIVE_INFINITY ||
       duration === Number.NEGATIVE_INFINITY;
 
-    if (!isInfinity) {
+    if (shown.current && !focusInside.current && !isInfinity) {
       hideTimeout.current = setTimeout(onDismiss, duration);
     }
   });
 
-  React.useEffect(() => {
-    if (hideTimeout.current) {
-      clearTimeout(hideTimeout.current);
-      hideTimeout.current = undefined;
+  const handleShowAnimationFinished = useLatestCallback((finished: boolean) => {
+    if (!finished || !visible || !isMounted.current) {
+      return;
     }
+
+    shown.current = true;
+    startHideTimeout();
+  });
+
+  // focus and blur bubble up from the action, the close button and any
+  // focusable content. blur comes before the focus that follows it, so moving
+  // between them restarts and clears the timer right away. leaving starts the
+  // full duration again
+  const handleFocus = () => {
+    focusInside.current = true;
+    clearHideTimeout();
+  };
+
+  const handleBlur = () => {
+    focusInside.current = false;
+    startHideTimeout();
+  };
+
+  React.useEffect(() => {
+    shown.current = false;
+    clearHideTimeout();
 
     opacity.value = withTiming(
       visible ? 1 : 0,
@@ -225,7 +265,20 @@ const Snackbar = ({
         }
       }
     );
-  }, [getDuration, handleShowAnimationFinished, opacity, visible]);
+  }, [
+    clearHideTimeout,
+    getDuration,
+    handleShowAnimationFinished,
+    opacity,
+    visible,
+  ]);
+
+  // unmounting the content takes focus away without a blur event
+  React.useEffect(() => {
+    if (hidden) {
+      focusInside.current = false;
+    }
+  }, [hidden]);
 
   React.useEffect(() => {
     isMounted.current = true;
@@ -293,6 +346,8 @@ const Snackbar = ({
   return (
     <View
       pointerEvents="box-none"
+      onFocus={handleFocus}
+      onBlur={handleBlur}
       style={[styles.wrapper, wrapperPaddings, wrapperStyle]}
     >
       <Surface

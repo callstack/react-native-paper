@@ -4,6 +4,8 @@ exports[`renders not visible snackbar with content wrapper but no actual content
 
 exports[`renders snackbar with Text as a child 1`] = `
 <View
+  onBlur={[Function]}
+  onFocus={[Function]}
   pointerEvents="box-none"
   style={
     [
@@ -145,6 +147,8 @@ exports[`renders snackbar with Text as a child 1`] = `
 
 exports[`renders snackbar with View & Text as a child 1`] = `
 <View
+  onBlur={[Function]}
+  onFocus={[Function]}
   pointerEvents="box-none"
   style={
     [
@@ -312,6 +316,8 @@ exports[`renders snackbar with View & Text as a child 1`] = `
 
 exports[`renders snackbar with action button 1`] = `
 <View
+  onBlur={[Function]}
+  onFocus={[Function]}
   pointerEvents="box-none"
   style={
     [
@@ -718,6 +724,8 @@ exports[`renders snackbar with action button 1`] = `
 
 exports[`renders snackbar with content 1`] = `
 <View
+  onBlur={[Function]}
+  onFocus={[Function]}
   pointerEvents="box-none"
   style={
     [

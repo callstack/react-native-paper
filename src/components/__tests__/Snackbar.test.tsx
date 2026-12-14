@@ -4,7 +4,7 @@ import { expect, it, jest } from '@jest/globals';
 import * as Reanimated from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
-import { act, render } from '../../test-utils';
+import { act, fireEvent, render, screen } from '../../test-utils';
 import { red200, white } from '../../theme/colors';
 import Snackbar from '../Snackbar';
 
@@ -173,4 +173,70 @@ it('keeps its dismiss timer when the OS reduce motion setting changes', async ()
   });
 
   expect(onDismiss).toHaveBeenCalledTimes(1);
+});
+
+it('does not dismiss itself while focus is inside it', async () => {
+  const onDismiss = jest.fn();
+
+  await render(
+    <Snackbar
+      visible
+      testID="snackbar"
+      duration={1000}
+      onDismiss={onDismiss}
+      action={{ label: 'Undo', onPress: jest.fn() }}
+    >
+      Snackbar content
+    </Snackbar>
+  );
+
+  // The snackbar appears in 200 ms, then its 1000 ms timer starts.
+  await act(() => {
+    jest.advanceTimersByTime(500);
+  });
+
+  // Focus and blur bubble up from the action on every platform; the testing
+  // library calls only the nearest handler, so they start at the container.
+  const snackbar = screen.getByTestId('snackbar');
+  await fireEvent(snackbar, 'focus');
+  await act(() => {
+    jest.advanceTimersByTime(5000);
+  });
+
+  expect(onDismiss).not.toHaveBeenCalled();
+
+  // Leaving starts the full duration again.
+  await fireEvent(snackbar, 'blur');
+  await act(() => {
+    jest.advanceTimersByTime(999);
+  });
+
+  expect(onDismiss).not.toHaveBeenCalled();
+
+  await act(() => {
+    jest.advanceTimersByTime(1);
+  });
+
+  expect(onDismiss).toHaveBeenCalledTimes(1);
+});
+
+it('stays open with an infinite duration', async () => {
+  const onDismiss = jest.fn();
+
+  await render(
+    <Snackbar
+      visible
+      duration={Infinity}
+      onDismiss={onDismiss}
+      action={{ label: 'Undo', onPress: jest.fn() }}
+    >
+      Snackbar content
+    </Snackbar>
+  );
+
+  await act(() => {
+    jest.advanceTimersByTime(60000);
+  });
+
+  expect(onDismiss).not.toHaveBeenCalled();
 });
