@@ -558,12 +558,19 @@ A library that reads `theme.animation.scale` to turn its own animations off shou
 #### Removed props
 
 - **`compact`** The chip is 32dp tall by default (the label's 20dp line height, 5dp of vertical padding above and below it, and the 1dp border). To change the size, set `lineHeight` and `paddingVertical` in `textStyle`.
-- **`showSelectedOverlay`** A selected chip shows a check icon (`showSelectedCheck`, on by default). With an `avatar`, the check is drawn over the avatar automatically.
-- **`avatar`** is rendered as is inside a clipped 24dp circle; Chip no longer injects a `style` into it. Size the avatar to 24dp yourself.
+- **`showSelectedOverlay`** A selected chip shows a check icon (`showSelectedCheck`, on by default). With an `avatar`, the avatar is replaced by a check on an `onSecondaryContainer` circle while the chip is selected, and comes back when it is deselected.
+- **`avatar`** is rendered as is inside a clipped 24dp circle; Chip no longer injects a `style` into it. Size the avatar to 24dp yourself. An unsized `<Image>` keeps its natural size, so the circle shows a cropped corner of it (or a flat color).
+
+```diff
+- <Chip avatar={<Image source={source} />}>Example Chip</Chip>
++ <Chip avatar={<Image source={source} style={{ width: 24, height: 24 }} />}>Example Chip</Chip>
+```
+
+`<Avatar.Image size={24} source={source} />` works too.
 
 #### New props
 
-- **`trailingIcon`** / **`onTrailingIconPress`** / **`trailingIconAccessibilityLabel`** add a trailing action (e.g. a dropdown) independent of the close button. `trailingIcon` takes precedence over `onClose`'s close icon when both are specified.
+- **`trailingIcon`** / **`onTrailingIconPress`** / **`trailingIconAccessibilityLabel`** / **`trailingIconTestID`** add a trailing action (e.g. a dropdown) independent of the close button. `trailingIcon` takes precedence over `onClose`'s close icon when both are specified.
 - **`backgroundColor`** / **`borderRadius`** replace overriding the chip's background color or border radius through `style`. `style` no longer accepts `backgroundColor` or `borderRadius`.
 
 ```tsx
@@ -574,17 +581,33 @@ A library that reads `theme.animation.scale` to turn its own animations off shou
 <Chip onPress={() => {}} backgroundColor="purple" borderRadius={16}>Example Chip</Chip>
 ```
 
+#### Layout
+
+The chip no longer stretches to fill its parent: it has `alignSelf: 'flex-start'`, which wins over the parent's `alignItems`, so a chip in a column with `alignItems: 'center'` sits at the start, not in the middle. The chip needs it to size itself to its content, and custom sizes (a `width`, or a taller chip through `textStyle`) rely on it. To fill the parent, or to center the chip, override it in `style`:
+
+```tsx
+// Before (v5) - stretched to fill a column
+<Chip>Example Chip</Chip>
+
+// After (v6) - fill the parent again
+<Chip style={{ alignSelf: 'stretch' }}>Example Chip</Chip>
+
+// After (v6) - center it in a column
+<Chip style={{ alignSelf: 'center' }}>Example Chip</Chip>
+```
+
 #### Colors and states
 
 - **`selectedColor`** now also tints the trailing icon and the border of an unselected outlined chip, at full strength (the border used to be at 29% opacity). A disabled chip ignores it.
 - An unselected `flat` chip uses `surfaceContainerLow` instead of `secondaryContainer`, with an `onSurfaceVariant` label and a `primary` leading icon.
 - A selected chip uses the `secondaryContainer` color in both modes (outlined chips used to stay on `surface`), and `elevated` chips use `surfaceContainerLow`.
-- Disabled chips use the `stateLayerPressed` container color.
+- Disabled chips use `onSurface` at 12% for the container and, on an outlined chip, the outline. The outline used to be `outlineVariant`.
+- The ripple and the focus fill follow the content color: `onSecondaryContainer` for a selected chip and `onSurfaceVariant` for an unselected one, or `selectedColor` when it is set. They used to be `onSurface`.
 - A focused chip body uses the focus state layer color on every platform.
 
 #### Close button and touch targets
 
-- The close button (`onClose`) is now a 32dp circle flush with the trailing edge of the chip, instead of a column. Its touch target extends to 48dp above, below and past the trailing edge (not over the label), and taps in that area that used to activate the chip's `onPress` now activate `onClose`.
+- The close button (`onClose`) is now a 32dp circle flush with the trailing edge of the chip, instead of a column. In a taller chip it stays a 32dp circle, centered vertically. Its touch target extends to 48dp above, below and past the trailing edge (not over the label), and taps in that area that used to activate the chip's `onPress` now activate `onClose`.
 - The chip's own touch target is 48dp tall by default. A custom **`hitSlop`** replaces that default entirely.
 - A `trailingIcon` without `onTrailingIconPress` is decorative: it is not focusable and not announced as a button.
 

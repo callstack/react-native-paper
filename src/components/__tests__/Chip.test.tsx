@@ -9,6 +9,7 @@ import {
   jest,
 } from '@jest/globals';
 import { fireEvent, userEvent } from '@testing-library/react-native';
+import color from 'color';
 
 import PaperProvider from '../../core/PaperProvider';
 import { ownFocusEvent, render, screen, transitionOf } from '../../test-utils';
@@ -93,18 +94,6 @@ it('renders chip with custom close button', async () => {
   expect(tree).toMatchSnapshot();
 });
 
-it('renders chip with a generic trailing icon', async () => {
-  const tree = (
-    await render(
-      <Chip icon="information" trailingIcon="menu-down">
-        Example Chip
-      </Chip>
-    )
-  ).toJSON();
-
-  expect(tree).toMatchSnapshot();
-});
-
 it('calls onTrailingIconPress when the trailing icon is pressed', async () => {
   const onTrailingIconPress = jest.fn();
   const onClose = jest.fn();
@@ -127,15 +116,19 @@ it('calls onTrailingIconPress when the trailing icon is pressed', async () => {
 });
 
 it('prefers trailingIcon over the close icon when both trailingIcon and onClose are specified', async () => {
-  const tree = (
-    await render(
-      <Chip trailingIcon="menu-down" onClose={() => {}}>
-        Example Chip
-      </Chip>
-    )
-  ).toJSON();
+  await render(
+    <Chip
+      trailingIcon="menu-down"
+      trailingIconTestID="trailing"
+      onClose={() => {}}
+      closeIconTestID="close"
+    >
+      Example Chip
+    </Chip>
+  );
 
-  expect(tree).toMatchSnapshot();
+  expect(screen.getByTestId('trailing')).toBeOnTheScreen();
+  expect(screen.queryByTestId('close')).not.toBeOnTheScreen();
 });
 
 it('renders a trailing icon without a handler as a decorative view', async () => {
@@ -192,6 +185,9 @@ it('drops the hover elevation of an elevated chip that stops being pressable whi
   expect(JSON.stringify(screen.toJSON())).toBe(resting);
 });
 
+const onSurfaceAt = (theme: typeof LightTheme, alpha: number) =>
+  color(String(theme.colors.onSurface)).alpha(alpha).rgb().string();
+
 describe('keyboard focus fill (web)', () => {
   const original = Platform.OS;
   beforeEach(() => {
@@ -201,7 +197,7 @@ describe('keyboard focus fill (web)', () => {
     Platform.OS = original;
   });
 
-  const { rippleColor } = getChipColors({
+  const { focusedColor } = getChipColors({
     theme: LightTheme,
     isOutlined: true,
   });
@@ -215,12 +211,12 @@ describe('keyboard focus fill (web)', () => {
 
     await fireEvent(screen.getByTestId('chip'), 'focus', ownFocusEvent());
     expect(screen.getByTestId('chip')).toHaveStyle({
-      backgroundColor: rippleColor,
+      backgroundColor: focusedColor,
     });
 
     await fireEvent(screen.getByTestId('chip'), 'blur');
     expect(screen.getByTestId('chip')).not.toHaveStyle({
-      backgroundColor: rippleColor,
+      backgroundColor: focusedColor,
     });
   });
 
@@ -233,7 +229,7 @@ describe('keyboard focus fill (web)', () => {
 
     await fireEvent(screen.getByTestId('chip'), 'focus', ownFocusEvent());
     expect(screen.getByTestId('chip')).toHaveStyle({
-      backgroundColor: rippleColor,
+      backgroundColor: focusedColor,
     });
 
     await rerender(
@@ -248,7 +244,7 @@ describe('keyboard focus fill (web)', () => {
     );
 
     expect(screen.getByTestId('chip')).not.toHaveStyle({
-      backgroundColor: rippleColor,
+      backgroundColor: focusedColor,
     });
   });
 });
@@ -271,38 +267,14 @@ it('renders selected chip', async () => {
   expect(tree).toMatchSnapshot();
 });
 
-it('renders chip with avatar', async () => {
-  const tree = (
-    await render(
-      <Chip avatar={<Avatar.Text label="XD" size={24} />}>Example Chip</Chip>
-    )
-  ).toJSON();
-
-  expect(tree).toMatchSnapshot();
-});
-
-it('renders selected chip with avatar and a check overlay', async () => {
-  const tree = (
-    await render(
-      <Chip selected avatar={<Avatar.Text label="XD" size={24} />}>
-        Example Chip
-      </Chip>
-    )
-  ).toJSON();
-
-  expect(tree).toMatchSnapshot();
-});
-
 it('prefers icon over avatar when both are specified', async () => {
-  const tree = (
-    await render(
-      <Chip icon="information" avatar={<Avatar.Text label="XD" size={24} />}>
-        Example Chip
-      </Chip>
-    )
-  ).toJSON();
+  await render(
+    <Chip icon="information" avatar={<Avatar.Text label="XD" size={24} />}>
+      Example Chip
+    </Chip>
+  );
 
-  expect(tree).toMatchSnapshot();
+  expect(screen.queryByLabelText('XD')).not.toBeOnTheScreen();
 });
 
 it('does not announce a chip without a touch handler as disabled', async () => {
@@ -386,6 +358,27 @@ it('renders close button with a circular state layer', async () => {
   expect(screen.getByTestId('chip-close')).toHaveStyle({
     borderRadius: 16,
     overflow: 'hidden',
+  });
+});
+
+it('keeps the trailing touch target a 32dp circle in a taller chip', async () => {
+  await render(
+    <Chip
+      onClose={() => {}}
+      closeIconTestID="chip-close"
+      textStyle={{ paddingVertical: 20 }}
+    >
+      Tall chip
+    </Chip>
+  );
+
+  expect(screen.getByTestId('chip-close')).toHaveStyle({
+    height: 32,
+    borderRadius: 16,
+  });
+  expect(screen.getByTestId('chip-close').parent).toHaveStyle({
+    width: 32,
+    justifyContent: 'center',
   });
 });
 
@@ -562,7 +555,7 @@ describe('getChipColor - background color', () => {
     });
   });
 
-  it('uses the precomputed state layer color for disabled filled chips', () => {
+  it('uses onSurface at 12% for disabled filled chips', () => {
     const theme = LightTheme;
 
     expect(
@@ -572,7 +565,7 @@ describe('getChipColor - background color', () => {
         isOutlined: false,
       })
     ).toMatchObject({
-      backgroundColor: theme.colors.stateLayerPressed,
+      backgroundColor: onSurfaceAt(theme, 0.12),
     });
   });
 
@@ -587,7 +580,7 @@ describe('getChipColor - background color', () => {
         isOutlined: true,
       })
     ).toMatchObject({
-      backgroundColor: theme.colors.stateLayerPressed,
+      backgroundColor: onSurfaceAt(theme, 0.12),
     });
   });
 
@@ -607,26 +600,81 @@ describe('getChipColor - background color', () => {
   });
 });
 
-describe('getChipColor - ripple color', () => {
-  it('uses the precomputed state layer color', () => {
+describe('getChipColors - ripple and focus colors', () => {
+  it.each<[string, boolean, 'onSurfaceVariant' | 'onSecondaryContainer']>([
+    ['unselected', false, 'onSurfaceVariant'],
+    ['selected', true, 'onSecondaryContainer'],
+  ])('follow the content color of an %s chip', (_, selected, role) => {
+    const colors = getChipColors({
+      theme: LightTheme,
+      isOutlined: true,
+      selected,
+    });
+
+    // The ripple is opaque: `TouchableRipple` applies the pressed opacity.
+    expect(colors.rippleColor).toBe(LightTheme.colors[role]);
+    expect(colors.focusedColor).toBe(
+      color(String(LightTheme.colors[role]))
+        .alpha(stateOpacity.focused)
+        .rgb()
+        .string()
+    );
+  });
+
+  it('follows a custom selectedColor', () => {
+    expect(
+      getChipColors({
+        theme: LightTheme,
+        isOutlined: true,
+        selectedColor: 'rgb(255, 0, 0)',
+      })
+    ).toMatchObject({
+      rippleColor: 'rgb(255, 0, 0)',
+      focusedColor: 'rgba(255, 0, 0, 0.1)',
+    });
+  });
+
+  it('falls back to the default theme color for a PlatformColor', () => {
     const theme = {
       ...LightTheme,
       colors: {
         ...LightTheme.colors,
-        stateLayerPressed: 'rgba(29, 27, 32, 0.1)',
+        onSurface: PlatformColor('label'),
+        onSurfaceVariant: PlatformColor('label'),
       },
     };
 
     expect(
-      getChipColors({
-        theme,
-        isOutlined: true,
-      })
+      getChipColors({ theme, isOutlined: true, disabled: true, selected: true })
     ).toMatchObject({
-      rippleColor: 'rgba(29, 27, 32, 0.1)',
-      avatarOverlayColor: 'rgba(29, 27, 32, 0.1)',
+      backgroundColor: onSurfaceAt(LightTheme, 0.12),
+    });
+    expect(getChipColors({ theme, isOutlined: true })).toMatchObject({
+      focusedColor: color(String(LightTheme.colors.onSurfaceVariant))
+        .alpha(stateOpacity.focused)
+        .rgb()
+        .string(),
     });
   });
+});
+
+describe('getChipColors - selected avatar', () => {
+  it.each([
+    ['light', LightTheme],
+    ['dark', DarkTheme],
+  ])(
+    'replaces the avatar with onSecondary on onSecondaryContainer in the %s theme',
+    (_, theme) => {
+      [false, true].forEach((disabled) => {
+        expect(
+          getChipColors({ theme, isOutlined: true, selected: true, disabled })
+        ).toMatchObject({
+          avatarSelectedBackgroundColor: theme.colors.onSecondaryContainer,
+          avatarSelectedCheckColor: theme.colors.onSecondary,
+        });
+      });
+    }
+  );
 });
 
 describe('getChipColor - border color', () => {
@@ -677,7 +725,7 @@ describe('getChipColor - border color', () => {
     });
   });
 
-  it('uses the tokenized outline color for disabled outlined chips', () => {
+  it('uses onSurface at 12% for the outline of disabled outlined chips', () => {
     const theme = LightTheme;
 
     expect(
@@ -687,7 +735,7 @@ describe('getChipColor - border color', () => {
         isOutlined: true,
       })
     ).toMatchObject({
-      borderColor: theme.colors.outlineVariant,
+      borderColor: onSurfaceAt(theme, 0.12),
     });
   });
 

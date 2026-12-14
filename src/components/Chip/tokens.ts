@@ -39,6 +39,8 @@ const colors = {
   selectedTrailingIconColor: 'onSecondaryContainer',
   outlineColor: 'outlineVariant',
   disabledColor: 'onSurface',
+  avatarSelectedBackgroundColor: 'onSecondaryContainer',
+  avatarSelectedCheckColor: 'onSecondary',
 } as const satisfies Record<string, ColorRole>;
 
 export const ChipTokens = { ...sizes, ...colors };

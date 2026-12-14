@@ -1,7 +1,28 @@
 import type { ColorValue } from 'react-native';
 
 import { ChipTokens } from './tokens';
+import { tokens } from '../../theme/tokens';
+import { getRoleColor } from '../../theme/tokens/sys/color';
 import type { ColorRole, InternalTheme } from '../../theme/types';
+import { multiplyAlpha } from '../TouchableRipple/utils';
+
+const stateOpacity = tokens.md.sys.state.opacity;
+
+const getColorLayer = (
+  theme: InternalTheme,
+  role: ColorRole,
+  opacity: number,
+  value: ColorValue = theme.colors[role]
+): string =>
+  multiplyAlpha(value, opacity) ??
+  multiplyAlpha(
+    getRoleColor(tokens.md.ref.palette, {
+      mode: theme.dark ? 'dark' : 'light',
+      role,
+    }),
+    opacity
+  ) ??
+  'transparent';
 
 type BaseProps = {
   theme: InternalTheme;
@@ -20,7 +41,8 @@ export type ChipColors = {
   backgroundColor: ColorValue;
   rippleColor: ColorValue;
   focusedColor: ColorValue;
-  avatarOverlayColor: ColorValue;
+  avatarSelectedBackgroundColor: ColorValue;
+  avatarSelectedCheckColor: ColorValue;
 };
 
 const getContainerColor = ({
@@ -38,7 +60,7 @@ const getContainerColor = ({
     // disabled unselected outlined chip stays unfilled.
     return isOutlined && !selected
       ? 'transparent'
-      : theme.colors.stateLayerPressed;
+      : getColorLayer(theme, 'onSurface', stateOpacity.disabledContainer);
   }
 
   if (customBackgroundColor !== undefined) {
@@ -72,7 +94,7 @@ const getBorderColor = ({
   }
 
   if (disabled) {
-    return theme.colors.outlineVariant;
+    return getColorLayer(theme, 'onSurface', stateOpacity.disabledContainer);
   }
 
   if (selectedColor !== undefined) {
@@ -125,6 +147,10 @@ export const getChipColors = ({
   };
 
   const contentOpacity = disabled ? ChipTokens.disabledContentOpacity : 1;
+  const stateLayerRole = selected
+    ? ChipTokens.selectedLabelColor
+    : ChipTokens.labelColor;
+  const stateLayerValue = selectedColor ?? theme.colors[stateLayerRole];
 
   return {
     borderColor: getBorderColor({
@@ -154,8 +180,15 @@ export const getChipColors = ({
       ...baseChipColorProps,
       customBackgroundColor,
     }),
-    rippleColor: theme.colors.stateLayerPressed,
-    focusedColor: theme.colors.stateLayerPressed,
-    avatarOverlayColor: theme.colors.stateLayerPressed,
+    rippleColor: stateLayerValue,
+    focusedColor: getColorLayer(
+      theme,
+      stateLayerRole,
+      stateOpacity.focused,
+      stateLayerValue
+    ),
+    avatarSelectedBackgroundColor:
+      theme.colors[ChipTokens.avatarSelectedBackgroundColor],
+    avatarSelectedCheckColor: theme.colors[ChipTokens.avatarSelectedCheckColor],
   };
 };

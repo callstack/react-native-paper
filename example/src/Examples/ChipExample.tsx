@@ -111,6 +111,7 @@ const ChipExample = () => {
               avatar={
                 <Image
                   source={require('../../assets/images/avatar.png')}
+                  style={styles.avatar}
                   accessibilityIgnoresInvertColors
                 />
               }

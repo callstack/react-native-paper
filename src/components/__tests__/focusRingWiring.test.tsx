@@ -27,7 +27,6 @@ import Button from '../Button/Button';
 import Card from '../Card/Card';
 import CheckboxItem from '../Checkbox/CheckboxItem';
 import Chip from '../Chip/Chip';
-import { ChipTokens } from '../Chip/tokens';
 import DataTableCell from '../DataTable/DataTableCell';
 import DataTableRow from '../DataTable/DataTableRow';
 import DataTableTitle from '../DataTable/DataTableTitle';
@@ -175,11 +174,13 @@ describe('focus ring wiring', () => {
       await fireEvent(screen.getByLabelText('Close'), 'focus', ownFocusEvent());
     });
 
-    // The ring sits on an unclipped wrapper around the close ripple, a circle
-    // as tall as the chip, so the ripple's own clipping can't cut it.
+    // The ring sits on a childless circle around the glyph, inside the close
+    // ripple: 24dp across once the shared ring adds its 2dp offset.
+    const size = 24 - 2 * tokens.md.sys.state.focusIndicator.outerOffset;
     expect(ringedStyle()).toMatchObject({
-      width: ChipTokens.containerHeight,
-      borderRadius: ChipTokens.containerHeight / 2,
+      width: size,
+      height: size,
+      borderRadius: size / 2,
     });
   });
 
@@ -1039,14 +1040,25 @@ describe('focus ring wiring (web)', () => {
     expect(walk(ringed[0], (n) => n === button)).toHaveLength(1);
   });
 
-  it('Chip marks the wrapper around its close button as the ring', async () => {
+  it('Chip marks its close button as the focus target and rings a circle inside it', async () => {
     await render(
       <Chip onPress={() => {}} onClose={() => {}}>
         chip
       </Chip>
     );
 
-    const wrapper = screen.getByLabelText('Close').parent;
-    expect(wrapper?.props.dataSet).toEqual({ focusRingWithin: 'outward' });
+    const button = screen.getByLabelText('Close');
+    expect(button.props.dataSet).toEqual({ focusRingTarget: 'true' });
+
+    const ringed = walk(
+      button,
+      (n) =>
+        (n.props?.dataSet as Record<string, string> | undefined)
+          ?.focusRingDescendant !== undefined
+    );
+    expect(ringed).toHaveLength(1);
+    expect(
+      (ringed[0].props?.dataSet as Record<string, string>).focusRingDescendant
+    ).toBe('outward');
   });
 });

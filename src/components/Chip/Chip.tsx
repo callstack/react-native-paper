@@ -14,6 +14,7 @@ import type {
 import { ChipTokens } from './tokens';
 import { getChipColors } from './utils';
 import { useInternalTheme } from '../../core/theming';
+import { tokens } from '../../theme/tokens';
 import type { ThemeProp } from '../../theme/types';
 import hasTouchHandler from '../../utils/hasTouchHandler';
 import { isKeyboardFocusEvent } from '../../utils/isKeyboardFocusEvent';
@@ -25,14 +26,10 @@ import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
 
-// The trailing icon's touch target is a square flush with the chip's
-// top/bottom edges (so its ripple/state layer stays circular per MD3),
-// sized to the chip height rather than a fixed value of its own.
 const TRAILING_ICON_AREA_SIZE = ChipTokens.containerHeight;
-
-// The icon glyph is centered inside that (larger) touch target, so its own
-// edge sits this far in from the touch target's edge.
 const TRAILING_ICON_INSET = (TRAILING_ICON_AREA_SIZE - ChipTokens.iconSize) / 2;
+const TRAILING_FOCUS_RING_SIZE =
+  24 - 2 * tokens.md.sys.state.focusIndicator.outerOffset;
 
 export type Props = Omit<ViewProps, 'style'> & {
   /**
@@ -50,7 +47,7 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   icon?: IconSource;
   /**
-   * Leading avatar to display for the `Chip`, rendered as is inside a clipped 24dp circle (size it to 24dp). Ignored when `icon` is also specified.
+   * Leading avatar to display for the `Chip`, rendered as is inside a clipped 24dp circle. Size it to 24dp yourself, for example `<Avatar.Image size={24} />` or an `<Image>` with a 24x24 `style`: an unsized `<Image>` keeps its natural size and is cropped to the circle. Ignored when `icon` is also specified.
    */
   avatar?: React.ReactNode;
   /**
@@ -289,7 +286,8 @@ const Chip = ({
     backgroundColor,
     rippleColor,
     focusedColor,
-    avatarOverlayColor,
+    avatarSelectedBackgroundColor,
+    avatarSelectedCheckColor,
   } = getChipColors({
     isOutlined,
     selected,
@@ -310,14 +308,16 @@ const Chip = ({
   const onTrailingPress = hasTrailingIcon ? onTrailingIconPress : onClose;
   const isTrailingInteractive = !!onTrailingPress;
 
-  // The trailing ripple clips to a circle, so its ring sits on an unclipped
-  // wrapper around it. Off without a trailing control too: a focused node that
-  // unmounts sends no blur.
+  // The ring follows the glyph's round shape, so it goes on a childless circle
+  // inside the trailing touchable (`'descendant'`), not on the touchable
+  // itself: Android draws a ring on the view holding the icon as a square.
+  // Off without a trailing control too: a focused node that unmounts sends no
+  // blur.
   const { target: trailingFocusTarget, ring: trailingFocusRing } = useFocusRing(
     disabled || !isTrailingInteractive,
     theme.colors.secondary,
     'outward',
-    'within'
+    'descendant'
   );
 
   const leftPadding = hasAvatar
@@ -423,12 +423,12 @@ const Chip = ({
                 <View
                   style={[
                     styles.avatarSelectedOverlay,
-                    { backgroundColor: avatarOverlayColor },
+                    { backgroundColor: avatarSelectedBackgroundColor },
                   ]}
                 >
                   <Icon
                     source="check"
-                    color={theme.colors.surface}
+                    color={avatarSelectedCheckColor}
                     size={ChipTokens.iconSize}
                     theme={theme}
                   />
@@ -461,8 +461,7 @@ const Chip = ({
       {showTrailingIcon ? (
         <View
           pointerEvents={isTrailingInteractive ? undefined : 'none'}
-          style={[styles.trailingIconWrapper, ...trailingFocusRing.style]}
-          {...trailingFocusRing.dataSetProps}
+          style={styles.trailingIconWrapper}
         >
           <TouchableRipple
             borderless
@@ -485,8 +484,12 @@ const Chip = ({
             rippleColor={rippleColor}
             onFocus={trailingFocusTarget.onFocus}
             onBlur={trailingFocusTarget.onBlur}
+            {...trailingFocusTarget.dataSetProps}
             style={[
               styles.closeButton,
+              // Web's hit slop is a child element, which this would clip. The
+              // web ripple clips itself to the button's radius.
+              Platform.OS !== 'web' && styles.closeButtonClip,
               ...trailingFocusTarget.style,
               disabled ? { opacity: contentOpacity } : null,
             ]}
@@ -497,6 +500,11 @@ const Chip = ({
               color={trailingIconColor}
               size={ChipTokens.iconSize}
               theme={theme}
+            />
+            <View
+              pointerEvents="none"
+              style={[styles.trailingFocusRing, ...trailingFocusRing.style]}
+              {...trailingFocusRing.dataSetProps}
             />
           </TouchableRipple>
         </View>
@@ -555,14 +563,26 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     width: TRAILING_ICON_AREA_SIZE,
-    borderRadius: TRAILING_ICON_AREA_SIZE / 2,
+    justifyContent: 'center',
+  },
+  trailingFocusRing: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    width: TRAILING_FOCUS_RING_SIZE,
+    height: TRAILING_FOCUS_RING_SIZE,
+    marginTop: -TRAILING_FOCUS_RING_SIZE / 2,
+    marginLeft: -TRAILING_FOCUS_RING_SIZE / 2,
+    borderRadius: TRAILING_FOCUS_RING_SIZE / 2,
   },
   closeButton: {
-    flex: 1,
+    height: TRAILING_ICON_AREA_SIZE,
     borderRadius: TRAILING_ICON_AREA_SIZE / 2,
-    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  closeButtonClip: {
+    overflow: 'hidden',
   },
 });
 
