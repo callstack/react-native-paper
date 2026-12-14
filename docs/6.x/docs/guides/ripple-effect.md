@@ -28,6 +28,18 @@ On web, the opacity can't be put into a CSS variable such as `var(--ripple)`. A 
 
 On Android with React Native 0.85 or older, the native ripple can't take a `PlatformColor` or an `alpha`. There, the opacity goes into the color, and a `rippleColor` that can't take it, such as any color of `DynamicLightTheme` and `DynamicDarkTheme`, is replaced by the `onSurface` color of `LightTheme` or `DarkTheme`, without a warning. So on those versions, apps on the dynamic themes don't get a ripple in their system colors.
 
+`rippleColor` can't raise the pressed opacity, since the opacity multiplies its alpha. For a stronger pressed layer, pass an `underlayColor` for iOS, which is drawn as it is, and a `background` with its own `alpha` for Android: the opacity only fills in an `alpha` that the `background` doesn't set. On React Native 0.85 or older, that `alpha` goes into the color instead. The `background` replaces the ripple that `TouchableRipple` builds from its props, so set `borderless` and `foreground` in it if you need them. On web, which uses only `rippleColor`, there is no way to raise the opacity. For example, for a pressed layer at 0.3:
+
+```typescript
+<TouchableRipple
+  rippleColor="rgb(203, 218, 241)"
+  underlayColor="rgba(203, 218, 241, 0.3)"
+  background={{ color: 'rgb(203, 218, 241)', alpha: 0.3 }}
+  onPress={() => console.log('Pressed')}>
+  <Text>Press me</Text>
+</TouchableRipple>
+```
+
 ## Disable ripple effect in all components
 
 To disable the ripple effect in **all** of Paper's components set `rippleEffectEnabled: false` on the `settings` prop of `PaperProvider`.
