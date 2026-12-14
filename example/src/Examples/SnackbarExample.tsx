@@ -105,7 +105,10 @@ const SnackbarExample = () => {
             : undefined
         }
         portal={showInPortal}
-        duration={Snackbar.DURATION_MEDIUM}
+        // A snackbar with an action stays until it is dismissed, so someone
+        // who reads slowly or moves to the action with a keyboard doesn't
+        // lose it. Without one it goes away on its own.
+        duration={showAction ? Infinity : Snackbar.DURATION_MEDIUM}
       />
     </>
   );
