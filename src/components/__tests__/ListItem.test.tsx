@@ -13,6 +13,7 @@ import IconButton from '../IconButton/IconButton';
 import ListIcon from '../List/ListIcon';
 import ListImage from '../List/ListImage';
 import ListItem from '../List/ListItem';
+import Switch from '../Switch/Switch';
 
 const styles = StyleSheet.create({
   title: {
@@ -552,6 +553,26 @@ it.each([
     });
   }
 );
+
+it('fades a disabled item once when its trailing control is disabled too', async () => {
+  await render(
+    <ListItem
+      title="First Item"
+      disabled
+      trailing={<Switch value={false} disabled testID="switch" />}
+    />
+  );
+
+  expect(screen.getByText('First Item').parent?.parent).toHaveStyle({
+    opacity: 0.38,
+  });
+  // The Switch draws its own disabled colors, so the row does not fade it
+  let node = screen.getByTestId('switch').parent;
+  while (node) {
+    expect(node).not.toHaveStyle({ opacity: 0.38 });
+    node = node.parent;
+  }
+});
 
 it('does not fade the content of an enabled item', async () => {
   await render(

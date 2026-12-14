@@ -84,7 +84,9 @@ export type Props = Omit<
   selected?: boolean;
   /**
    * Whether the list item is disabled. A disabled item does not respond to
-   * presses, and its content is shown at 38% opacity.
+   * presses, and its content is shown at 38% opacity, except a
+   * trailing element with its own `disabled` prop, which draws its disabled
+   * state itself.
    */
   disabled?: boolean;
   /**
@@ -173,6 +175,10 @@ export type Props = Omit<
  *
  * @extends TouchableRipple props https://callstack.github.io/react-native-paper/docs/components/TouchableRipple
  */
+const isDisabledControl = (element: React.ReactNode) =>
+  React.isValidElement<{ disabled?: boolean }>(element) &&
+  element.props.disabled === true;
+
 const ListItem = ({
   left,
   right,
@@ -345,18 +351,24 @@ const ListItem = ({
         {selected && disabled ? (
           <ListSelectedDisabledLayer theme={theme} />
         ) : null}
-        <View
-          style={[styles.row, getRowContentStyle(disabled), containerStyle]}
-        >
-          {renderLeading()}
-          <View style={[styles.item, styles.content, contentStyle]}>
-            {renderTitle()}
+        <View style={[styles.row, containerStyle]}>
+          <View style={[styles.faded, getRowContentStyle(disabled)]}>
+            {renderLeading()}
+            <View style={[styles.item, styles.content, contentStyle]}>
+              {renderTitle()}
 
-            {description
-              ? renderDescription(descriptionColor, description)
-              : null}
+              {description
+                ? renderDescription(descriptionColor, description)
+                : null}
+            </View>
           </View>
-          {renderTrailing()}
+          {/* A control that is disabled itself draws its own disabled colors,
+              so fading it with the row would fade it twice. */}
+          <View
+            style={getRowContentStyle(disabled && !isDisabledControl(trailing))}
+          >
+            {renderTrailing()}
+          </View>
         </View>
       </TouchableRipple>
     </ListRowContext.Provider>
@@ -372,6 +384,11 @@ const styles = StyleSheet.create({
   row: {
     width: '100%',
     flexDirection: 'row',
+  },
+  faded: {
+    flexDirection: 'row',
+    flexShrink: 1,
+    flexGrow: 1,
   },
   item: {
     paddingLeft: ListTokens.leadingSpace,

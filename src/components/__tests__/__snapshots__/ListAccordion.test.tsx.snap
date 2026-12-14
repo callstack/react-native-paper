@@ -238,7 +238,6 @@ exports[`renders expanded accordion 1`] = `
                 "flexDirection": "row",
                 "width": "100%",
               },
-              null,
               undefined,
             ]
           }
@@ -247,50 +246,66 @@ exports[`renders expanded accordion 1`] = `
             style={
               [
                 {
-                  "paddingLeft": 16,
-                },
-                {
+                  "flexDirection": "row",
                   "flexGrow": 1,
                   "flexShrink": 1,
-                  "justifyContent": "center",
                 },
-                undefined,
+                null,
               ]
             }
           >
-            <Text
-              numberOfLines={1}
-              selectable={false}
+            <View
               style={
                 [
                   {
-                    "textAlign": "left",
+                    "paddingLeft": 16,
                   },
                   {
-                    "color": "rgba(29, 27, 32, 1)",
-                    "writingDirection": "ltr",
+                    "flexGrow": 1,
+                    "flexShrink": 1,
+                    "justifyContent": "center",
                   },
-                  [
-                    {
-                      "fontFamily": "System",
-                      "fontSize": 16,
-                      "fontWeight": "400",
-                      "letterSpacing": 0.5,
-                      "lineHeight": 24,
-                    },
-                    [
-                      {
-                        "color": "rgba(29, 27, 32, 1)",
-                      },
-                      undefined,
-                    ],
-                  ],
+                  undefined,
                 ]
               }
             >
-              List item 1
-            </Text>
+              <Text
+                numberOfLines={1}
+                selectable={false}
+                style={
+                  [
+                    {
+                      "textAlign": "left",
+                    },
+                    {
+                      "color": "rgba(29, 27, 32, 1)",
+                      "writingDirection": "ltr",
+                    },
+                    [
+                      {
+                        "fontFamily": "System",
+                        "fontSize": 16,
+                        "fontWeight": "400",
+                        "letterSpacing": 0.5,
+                        "lineHeight": 24,
+                      },
+                      [
+                        {
+                          "color": "rgba(29, 27, 32, 1)",
+                        },
+                        undefined,
+                      ],
+                    ],
+                  ]
+                }
+              >
+                List item 1
+              </Text>
+            </View>
           </View>
+          <View
+            style={null}
+          />
         </View>
       </View>
     </View>
