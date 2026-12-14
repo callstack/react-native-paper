@@ -10,6 +10,7 @@ import type {
   ColorValue,
   GestureResponderEvent,
   LayoutChangeEvent,
+  NativeSyntheticEvent,
   StyleProp,
   TextLayoutEvent,
   TextStyle,
@@ -109,7 +110,10 @@ export type Props = Omit<ViewProps, 'children' | 'style'> & {
    */
   duration?: number;
   /**
-   * Callback called when Snackbar is dismissed. The `visible` prop needs to be updated when this is called.
+   * Callback called when Snackbar is dismissed: when its duration ends, its
+   * action is pressed, or Escape (web) or the VoiceOver escape gesture (iOS) is
+   * used while focus is inside it. The `visible` prop needs to be updated when
+   * this is called.
    */
   onDismiss: () => void;
   /**
@@ -242,6 +246,7 @@ const Snackbar = ({
   style,
   theme: themeOverrides,
   testID,
+  onAccessibilityEscape,
   ...rest
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
@@ -482,6 +487,38 @@ const Snackbar = ({
     onIconPress?.();
   };
 
+  // Escape (web) and the VoiceOver escape gesture (iOS) dismiss the Snackbar
+  // like its close icon. Both only reach it while focus is inside it, so a
+  // dialog or menu that is open at the same time keeps its own Escape.
+  const handleAccessibilityEscape = () => {
+    onAccessibilityEscape?.();
+
+    if (visible) {
+      onDismiss();
+    }
+  };
+
+  const handleKeyDown = (
+    event: NativeSyntheticEvent<{ key: string; isComposing?: boolean }>
+  ) => {
+    // Escape cancels an IME composition, it doesn't dismiss the Snackbar.
+    if (
+      event.nativeEvent.key !== 'Escape' ||
+      event.nativeEvent.isComposing ||
+      !visible
+    ) {
+      return;
+    }
+
+    // Marks the key as used, so the overlay under the Snackbar stays open.
+    event.preventDefault();
+    onDismiss();
+  };
+
+  // React Native Web's `View` takes `onKeyDown`; key events from the focused
+  // action or close icon bubble up to it.
+  const webProps = Platform.OS === 'web' ? { onKeyDown: handleKeyDown } : {};
+
   if (!mounted) {
     return null;
   }
@@ -514,6 +551,8 @@ const Snackbar = ({
         ]}
         testID={testID}
         elevation={elevation}
+        onAccessibilityEscape={handleAccessibilityEscape}
+        {...webProps}
         {...rest}
       >
         <Text

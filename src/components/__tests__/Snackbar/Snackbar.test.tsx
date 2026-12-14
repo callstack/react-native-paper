@@ -177,6 +177,116 @@ describe('Snackbar', () => {
     expect(onIconPress).toHaveBeenCalledTimes(1);
   });
 
+  describe('Escape on web', () => {
+    const pressKey = async (
+      key: string,
+      { isComposing = false }: { isComposing?: boolean } = {}
+    ) => {
+      const preventDefault = jest.fn();
+
+      await fireEvent(screen.getByTestId('snackbar'), 'keyDown', {
+        nativeEvent: { key, isComposing },
+        preventDefault,
+      });
+
+      return preventDefault;
+    };
+
+    it('dismisses the Snackbar while focus is inside it', async () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+      const onDismiss = jest.fn();
+
+      await renderSnackbar({ onDismiss, testID: 'snackbar' });
+      await settle();
+
+      const preventDefault = await pressKey('Escape');
+
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+      // Keeps a dialog or menu under the Snackbar from closing on the same key.
+      expect(preventDefault).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores other keys', async () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+      const onDismiss = jest.fn();
+
+      await renderSnackbar({ onDismiss, testID: 'snackbar' });
+      await settle();
+
+      const preventDefault = await pressKey('Enter');
+
+      expect(onDismiss).not.toHaveBeenCalled();
+      expect(preventDefault).not.toHaveBeenCalled();
+    });
+
+    it('lets Escape cancel an IME composition instead', async () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+      const onDismiss = jest.fn();
+
+      await renderSnackbar({ onDismiss, testID: 'snackbar' });
+      await settle();
+
+      await pressKey('Escape', { isComposing: true });
+
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
+
+    it('does not dismiss again while it is already hiding', async () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+      const onDismiss = jest.fn();
+
+      const { rerender } = await renderSnackbar({
+        onDismiss,
+        testID: 'snackbar',
+      });
+      await settle();
+
+      await rerender(
+        <Portal.Host>
+          <Snackbar
+            visible={false}
+            onDismiss={onDismiss}
+            message="Snackbar content"
+            duration={Infinity}
+            testID="snackbar"
+          />
+        </Portal.Host>
+      );
+
+      await pressKey('Escape');
+
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
+
+    it('only listens on web', async () => {
+      const onDismiss = jest.fn();
+
+      await renderSnackbar({ onDismiss, testID: 'snackbar' });
+      await settle();
+
+      await pressKey('Escape');
+
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
+  });
+
+  it('dismisses on the VoiceOver escape gesture', async () => {
+    const onDismiss = jest.fn();
+    const onAccessibilityEscape = jest.fn();
+
+    await renderSnackbar({
+      onDismiss,
+      onAccessibilityEscape,
+      testID: 'snackbar',
+    });
+    await settle();
+
+    await fireEvent(screen.getByTestId('snackbar'), 'accessibilityEscape');
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onAccessibilityEscape).toHaveBeenCalledTimes(1);
+  });
+
   it('announces the message to assistive technology', async () => {
     await renderSnackbar({ testID: 'snackbar' });
     await settle();
