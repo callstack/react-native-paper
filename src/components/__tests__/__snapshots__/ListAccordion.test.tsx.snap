@@ -206,7 +206,7 @@ exports[`renders expanded accordion 1`] = `
       }
     >
       <View
-        accessible={true}
+        accessible={false}
         style={
           [
             false,

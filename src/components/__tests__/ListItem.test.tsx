@@ -8,6 +8,7 @@ import { userEvent } from '@testing-library/react-native';
 import { fireEvent, render, screen } from '../../test-utils';
 import { red500 } from '../../theme/colors';
 import { LightTheme } from '../../theme/schemes';
+import Checkbox from '../Checkbox/Checkbox';
 import Chip from '../Chip/Chip';
 import IconButton from '../IconButton/IconButton';
 import ListIcon from '../List/ListIcon';
@@ -441,6 +442,29 @@ it('does not give an item without onPress the button role', async () => {
   await render(<ListItem title="First Item" />);
 
   expect(screen.queryByRole('button')).not.toBeOnTheScreen();
+});
+
+it('leaves a trailing Checkbox to the screen reader on iOS', async () => {
+  await render(
+    <ListItem
+      testID={testID}
+      title="First Item"
+      trailing={<Checkbox status="checked" aria-label="First Item" />}
+    />
+  );
+
+  expect(screen.getByTestId(testID)).toHaveProp('accessible', false);
+  expect(
+    screen.getByRole('checkbox', { name: 'First Item', checked: true })
+  ).toBeOnTheScreen();
+});
+
+it('keeps a display-only item carrying its own label as one accessibility element', async () => {
+  await render(
+    <ListItem testID={testID} title="First Item" aria-label="First Item" />
+  );
+
+  expect(screen.getByTestId(testID)).toHaveProp('accessible', true);
 });
 
 it('announces a selected item to screen readers', async () => {

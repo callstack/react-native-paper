@@ -442,7 +442,7 @@ exports[`renders list section with custom title style 1`] = `
     Some title
   </Text>
   <View
-    accessible={true}
+    accessible={false}
     style={
       [
         false,
@@ -578,7 +578,7 @@ exports[`renders list section with custom title style 1`] = `
     </View>
   </View>
   <View
-    accessible={true}
+    accessible={false}
     style={
       [
         false,
@@ -1156,7 +1156,7 @@ exports[`renders list section with subheader 1`] = `
     Some title
   </Text>
   <View
-    accessible={true}
+    accessible={false}
     style={
       [
         false,
@@ -1292,7 +1292,7 @@ exports[`renders list section with subheader 1`] = `
     </View>
   </View>
   <View
-    accessible={true}
+    accessible={false}
     style={
       [
         false,
@@ -1830,7 +1830,7 @@ exports[`renders list section without subheader 1`] = `
   }
 >
   <View
-    accessible={true}
+    accessible={false}
     style={
       [
         false,
@@ -1966,7 +1966,7 @@ exports[`renders list section without subheader 1`] = `
     </View>
   </View>
   <View
-    accessible={true}
+    accessible={false}
     style={
       [
         false,

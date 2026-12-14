@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import type {
   ColorValue,
   GestureResponderEvent,
@@ -26,6 +26,7 @@ import {
 import type { Style } from './utils';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
+import hasTouchHandler from '../../utils/hasTouchHandler';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
@@ -196,6 +197,7 @@ const ListItem = ({
   descriptionMaxFontSizeMultiplier,
   titleMaxFontSizeMultiplier,
   testID,
+  accessible,
   ref,
   ...rest
 }: Props) => {
@@ -318,6 +320,27 @@ const ListItem = ({
   const role =
     rest.role ?? (onPress && !rest.accessibilityRole ? 'button' : undefined);
 
+  const isControl =
+    hasTouchHandler({
+      onPress,
+      onLongPress: rest.onLongPress,
+      onPressIn: rest.onPressIn,
+      onPressOut: rest.onPressOut,
+    }) || Boolean(disabled);
+
+  // A display-only row is one iOS accessibility element by default, which
+  // merges a trailing control (Checkbox, Switch) into the row's label and hides
+  // it. Leave the children to the screen reader instead, unless the row names
+  // itself. Android keeps its `screenReaderFocusable` element.
+  const accessibleProp =
+    accessible ??
+    (Platform.OS === 'ios' &&
+    !isControl &&
+    rest['aria-label'] === undefined &&
+    rest.accessibilityLabel === undefined
+      ? false
+      : undefined);
+
   return (
     <ListRowContext.Provider value={rowContext}>
       <TouchableRipple
@@ -337,6 +360,7 @@ const ListItem = ({
           { backgroundColor },
           style,
         ]}
+        accessible={accessibleProp}
         onPress={onPress}
         disabled={disabled}
         theme={theme}
