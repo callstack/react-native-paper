@@ -62,7 +62,7 @@ export type SnackbarAction = {
    * Accessibility label of the action, read by the screen reader when the user
    * focuses it. Defaults to `label`.
    */
-  accessibilityLabel?: string;
+  'aria-label'?: string;
   /**
    * testID for the action.
    */
@@ -124,7 +124,8 @@ export type Props = Omit<ViewProps, 'children' | 'style'> & {
    */
   portal?: boolean;
   /**
-   * Specifies the largest possible scale a text font can reach.
+   * Specifies the largest possible scale the message and the action label can
+   * reach.
    */
   maxFontSizeMultiplier?: number;
   /**
@@ -165,6 +166,7 @@ const {
   messageVerticalSpacing,
   messageActionGap,
   maxInlineActionWidth,
+  minInlineMessageWidth,
   messageMaxLines,
   actionSpacing,
   actionBottomSpacing,
@@ -256,6 +258,7 @@ const Snackbar = ({
 
   const [mounted, setMounted] = React.useState(visible);
   const [isMultiline, setIsMultiline] = React.useState(false);
+  const [isMessageCramped, setIsMessageCramped] = React.useState(false);
   const [actionWidth, setActionWidth] = React.useState(0);
 
   if (visible && !mounted) {
@@ -265,10 +268,13 @@ const Snackbar = ({
   const isIconButton = Boolean(onIconPress);
   const hasActions = Boolean(action) || isIconButton;
 
-  // Match Material Components Android: stack the action only when the message
-  // already wraps and the action is wider than the inline limit.
+  // Match Material Components Android: stack the action when the message
+  // already wraps and the action is wider than the inline limit. Also stack it
+  // when the action leaves the message almost no room, as it can at large text
+  // sizes, where it would otherwise push the message and close icon out.
   const stacked =
-    Boolean(action) && isMultiline && actionWidth > maxInlineActionWidth;
+    Boolean(action) &&
+    ((isMultiline && actionWidth > maxInlineActionWidth) || isMessageCramped);
 
   // The line count is only measured in the inline layout. When something that
   // changes how the message wraps there changes while stacked, such as the
@@ -292,6 +298,7 @@ const Snackbar = ({
 
     if (stacked) {
       setIsMultiline(false);
+      setIsMessageCramped(false);
     }
   }
 
@@ -301,6 +308,10 @@ const Snackbar = ({
       hideTimeout.current = undefined;
     }
   }, []);
+
+  // The timer outlives the render that started it, so it calls the latest
+  // `onDismiss` rather than the one from that render.
+  const handleTimeout = useLatestCallback(() => onDismiss());
 
   // The auto-dismiss timer starts once the enter animation has settled, so the
   // message stays on screen for the whole `duration`.
@@ -314,7 +325,7 @@ const Snackbar = ({
     clearHideTimeout();
 
     if (Number.isFinite(duration)) {
-      hideTimeout.current = setTimeout(onDismiss, duration);
+      hideTimeout.current = setTimeout(handleTimeout, duration);
     }
   });
 
@@ -370,10 +381,14 @@ const Snackbar = ({
   ]);
 
   // `aria-live` only reaches Android and web; VoiceOver needs an explicit
-  // announcement when the Snackbar appears.
+  // announcement when the Snackbar appears. It's queued, so that it waits for
+  // whatever VoiceOver is reading instead of interrupting it, like a polite
+  // live region.
   React.useEffect(() => {
     if (visible && Platform.OS === 'ios') {
-      AccessibilityInfo.announceForAccessibility?.(message);
+      AccessibilityInfo.announceForAccessibilityWithOptions?.(message, {
+        queue: true,
+      });
     }
   }, [message, visible]);
 
@@ -411,10 +426,10 @@ const Snackbar = ({
     [direction]
   );
 
+  // The stacked layout gives the message the full width, so a measurement
+  // taken there doesn't tell whether it fits next to the action. Using it would
+  // unstack the action, squeeze or wrap the message again, and loop.
   const updateMultiline = useLatestCallback((multiline: boolean) => {
-    // The stacked layout gives the message the full width, so a count taken
-    // there doesn't tell whether it fits next to the action. Using it would
-    // unstack the action, wrap the message again, and loop.
     if (stacked) {
       return;
     }
@@ -432,7 +447,17 @@ const Snackbar = ({
   const { lineHeight: messageLineHeight } = theme.fonts.bodyMedium;
 
   const handleMessageLayout = (event: LayoutChangeEvent) => {
-    updateMultiline(event.nativeEvent.layout.height > messageLineHeight * 1.5);
+    const { width, height } = event.nativeEvent.layout;
+
+    if (stacked) {
+      return;
+    }
+
+    setIsMessageCramped(Boolean(action) && width < minInlineMessageWidth);
+
+    if (Platform.OS === 'web') {
+      updateMultiline(height > messageLineHeight * 1.5);
+    }
   };
 
   // Only the action counts toward the inline limit, not the close icon next to it.
@@ -508,7 +533,7 @@ const Snackbar = ({
           onTextLayout={
             Platform.OS === 'web' ? undefined : handleMessageTextLayout
           }
-          onLayout={Platform.OS === 'web' ? handleMessageLayout : undefined}
+          onLayout={handleMessageLayout}
         >
           {message}
         </Text>
@@ -531,8 +556,9 @@ const Snackbar = ({
             >
               {action ? (
                 <Button
-                  aria-label={action.accessibilityLabel ?? action.label}
+                  aria-label={action['aria-label'] ?? action.label}
                   mode="text"
+                  maxFontSizeMultiplier={maxFontSizeMultiplier}
                   onLayout={handleActionLayout}
                   onPress={handleActionPress}
                   style={action.style}
@@ -638,6 +664,11 @@ const styles = StyleSheet.create({
     marginEnd: 0,
   },
   actionsStacked: {
+    // Wraps the close icon under an action too wide to share its line, rather
+    // than pushing the icon out of the container.
+    maxWidth: '100%',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
     paddingStart: actionSpacing,
     paddingBottom: actionBottomSpacing,
   },

@@ -133,7 +133,7 @@ describe('Snackbar', () => {
       action: {
         label: 'Undo',
         onPress: jest.fn(),
-        accessibilityLabel: 'Undo changes',
+        'aria-label': 'Undo changes',
       },
     });
     await settle();
@@ -184,10 +184,10 @@ describe('Snackbar', () => {
     expect(screen.getByTestId('snackbar')).toHaveProp('aria-live', 'polite');
   });
 
-  it('announces the message to VoiceOver once it is shown on iOS', async () => {
+  it('queues the message for VoiceOver once it is shown on iOS', async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     const announce = jest
-      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
       .mockImplementation(() => {});
     // The React Native preset already mocks it, so earlier tests count too.
     announce.mockClear();
@@ -196,7 +196,21 @@ describe('Snackbar', () => {
     await settle();
 
     expect(announce).toHaveBeenCalledTimes(1);
-    expect(announce).toHaveBeenCalledWith('Snackbar content');
+    expect(announce).toHaveBeenCalledWith('Snackbar content', { queue: true });
+  });
+
+  it('caps the text size of the action label with maxFontSizeMultiplier', async () => {
+    await renderSnackbar({
+      action: { label: 'Undo', onPress: jest.fn() },
+      maxFontSizeMultiplier: 1.5,
+    });
+    await settle();
+
+    expect(screen.getByText('Undo')).toHaveProp('maxFontSizeMultiplier', 1.5);
+    expect(screen.getByText('Snackbar content')).toHaveProp(
+      'maxFontSizeMultiplier',
+      1.5
+    );
   });
 
   it('invokes onDismiss once the duration has elapsed', async () => {
@@ -282,6 +296,42 @@ describe('Snackbar', () => {
     });
 
     expect(onDismiss).not.toHaveBeenCalled();
+  });
+
+  it('calls the latest onDismiss when the duration elapses', async () => {
+    const runHandOff = deferJsHandOff();
+    const firstOnDismiss = jest.fn();
+    const latestOnDismiss = jest.fn();
+
+    const { rerender } = await renderSnackbar({
+      onDismiss: firstOnDismiss,
+      duration: 1000,
+    });
+    await act(() => {
+      jest.runAllTimers();
+    });
+    // Starts the dismiss timer with the first `onDismiss` in scope.
+    await runHandOff();
+    await act(() => {
+      jest.advanceTimersByTime(500);
+    });
+
+    await rerender(
+      <Portal.Host>
+        <Snackbar
+          visible
+          onDismiss={latestOnDismiss}
+          message="Snackbar content"
+          duration={1000}
+        />
+      </Portal.Host>
+    );
+    await act(() => {
+      jest.advanceTimersByTime(500);
+    });
+
+    expect(firstOnDismiss).not.toHaveBeenCalled();
+    expect(latestOnDismiss).toHaveBeenCalledTimes(1);
   });
 
   it('removes itself from the tree after being dismissed', async () => {
@@ -474,6 +524,62 @@ describe('Snackbar', () => {
     await reportMessageLines(2);
 
     expect(renderedLayout()).not.toBe(remeasuring);
+  });
+
+  const reportMessageWidth = (width: number) =>
+    fireEvent(screen.getByText(LONG_MESSAGE), 'layout', {
+      nativeEvent: { layout: { width, height: 20, x: 0, y: 0 } },
+    });
+
+  it('moves the action onto its own line when it leaves the message almost no room', async () => {
+    await renderSnackbar({
+      message: LONG_MESSAGE,
+      action: { label: 'Toggle app theme', onPress: jest.fn() },
+      onIconPress: jest.fn(),
+    });
+    await settle();
+
+    const inline = renderedLayout();
+
+    // At the largest text sizes the action takes the line, the message gets
+    // squeezed to nothing and never reports a second line.
+    await reportActionWidth('Toggle app theme', 387);
+    await reportMessageWidth(0);
+
+    expect(renderedLayout()).not.toBe(inline);
+  });
+
+  it('keeps the action inline while the message has room next to it', async () => {
+    await renderSnackbar({
+      message: LONG_MESSAGE,
+      action: { label: 'Toggle theme', onPress: jest.fn() },
+    });
+    await settle();
+
+    const inline = renderedLayout();
+
+    await reportActionWidth('Toggle theme', 160);
+    await reportMessageWidth(200);
+    await reportMessageLines(1);
+
+    expect(renderedLayout()).toBe(inline);
+  });
+
+  it('keeps a cramped stacked action on its own line once the message gets the full width', async () => {
+    await renderSnackbar({
+      message: LONG_MESSAGE,
+      action: { label: 'Toggle app theme', onPress: jest.fn() },
+    });
+    await settle();
+
+    await reportActionWidth('Toggle app theme', 387);
+    await reportMessageWidth(0);
+
+    const stacked = renderedLayout();
+
+    await reportMessageWidth(370);
+
+    expect(renderedLayout()).toBe(stacked);
   });
 
   it('counts the message lines from its height on web', async () => {

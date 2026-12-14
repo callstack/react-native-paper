@@ -155,6 +155,7 @@ exports[`Snackbar renders a message with an action and a close icon button 1`] =
         />
         <Text
           numberOfLines={2}
+          onLayout={[Function]}
           onTextLayout={[Function]}
           style={
             [

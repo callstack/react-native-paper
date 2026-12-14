@@ -31,6 +31,11 @@ const sizes = {
    * line. Matches Material Components Android's `design_snackbar_action_inline_max_width`.
    */
   maxInlineActionWidth: 128,
+  /**
+   * Narrowest the message may get next to the action before the action moves
+   * onto its own line, so that a large text size can't squeeze the message out.
+   */
+  minInlineMessageWidth: 96,
   /** Longest the supporting text may grow, matching the Figma two-line layouts. */
   messageMaxLines: 2,
   /** Gap between the action area and the trailing edge of the container. */
