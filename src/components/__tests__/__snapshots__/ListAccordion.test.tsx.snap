@@ -178,6 +178,7 @@ exports[`renders expanded accordion 1`] = `
     </View>
   </View>
   <View
+    aria-hidden={false}
     collapsable={false}
     style={
       [

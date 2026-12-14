@@ -149,7 +149,7 @@ it.each([
   }
 );
 
-it('keeps the content on screen until the collapse animation ends', async () => {
+it('keeps the content mounted but hidden from assistive technology after a collapse', async () => {
   await render(
     <ListAccordion title="Accordion item 1">
       <ListItem title="List item 1" />
@@ -164,13 +164,8 @@ it('keeps the content on screen until the collapse animation ends', async () => 
 
   await userEvent.press(screen.getByText('Accordion item 1'));
 
-  expect(screen.getByText('List item 1')).toBeOnTheScreen();
-
-  await act(() => {
-    jest.runAllTimers();
-  });
-
   expect(screen.queryByText('List item 1')).not.toBeOnTheScreen();
+  expect(screen.getByText('List item 1', { hidden: true })).toBeOnTheScreen();
 });
 
 it('clips the content only while it animates', async () => {
@@ -487,3 +482,26 @@ describe('ListAccordion', () => {
     expect(screen.queryByText('List item 1')).not.toBeOnTheScreen();
   });
 });
+
+it.each([
+  ['an uncontrolled', UncontrolledAccordion],
+  ['a controlled', ControlledAccordion],
+])(
+  'does not log an act warning when the collapse animation of %s accordion ends',
+  async (_label, Accordion) => {
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    await render(<Accordion />);
+
+    await userEvent.press(screen.getByText('Accordion item 1'));
+    await userEvent.press(screen.getByText('Accordion item 1'));
+
+    // The animation ends outside `act`, as it does when a test waits for it
+    jest.runAllTimers();
+    await Promise.resolve();
+
+    expect(consoleError).not.toHaveBeenCalled();
+  }
+);
