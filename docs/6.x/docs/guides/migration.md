@@ -559,7 +559,10 @@ A library that reads `theme.animation.scale` to turn its own animations off shou
 
 - **`compact`** The chip is 32dp tall by default (the label's 20dp line height, 5dp of vertical padding above and below it, and the 1dp border). To change the size, set `lineHeight` and `paddingVertical` in `textStyle`.
 - **`showSelectedOverlay`** A selected chip shows a check icon (`showSelectedCheck`, on by default). With an `avatar`, the avatar is replaced by a check on an `onSecondaryContainer` circle while the chip is selected, and comes back when it is deselected.
-- **`avatar`** is rendered as is inside a clipped 24dp circle; Chip no longer injects a `style` into it. Size the avatar to 24dp yourself. An unsized `<Image>` keeps its natural size, so the circle shows a cropped corner of it (or a flat color).
+
+#### Avatar
+
+The **`avatar`** prop still exists, but it is rendered as is inside a clipped 24dp circle; Chip no longer injects a `style` into it. Size the avatar to 24dp yourself. An unsized `<Image>` keeps its natural size, so the circle shows a cropped corner of it (or a flat color).
 
 ```diff
 - <Chip avatar={<Image source={source} />}>Example Chip</Chip>
@@ -1640,10 +1643,6 @@ This also affects tests: `aria-hidden` excludes the divider from `getByTestId` a
 - getByTestId('divider')
 + getByTestId('divider', { includeHiddenElements: true })
 ```
-
-### IconButton
-
-Corner radii set through `style` no longer shape the press, hover and disabled feedback.
 
 ### TouchableRipple
 
