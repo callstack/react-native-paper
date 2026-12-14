@@ -403,7 +403,6 @@ const DataTablePagination = ({
             variant="bodySmall"
             theme={themeOverrides}
             style={styles.visuallyHidden}
-            numberOfLines={1}
             accessible={textIsFocusUnit}
           >
             {accessibilityLabel ??
