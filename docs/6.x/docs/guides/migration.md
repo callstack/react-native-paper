@@ -353,7 +353,7 @@ In 5.x, each of these components multiplied `roundness` by a fixed number, and t
 | `medium`         | 12      | 3              | `Card`                                         |
 | `large`          | 16      | 4              | `FAB` and `FAB.Extended` at the default `size` |
 | `largeIncreased` | 20      | 5              | `SegmentedButtons`                             |
-| `extraLarge`     | 28      | 7              | `Dialog`, `Searchbar` (`mode="bar"`)           |
+| `extraLarge`     | 28      | 7              | `Dialog`, `Searchbar` (`mode="contained"`)     |
 
 `Button` (5.x multiplier 5) is a full pill by default and doesn't read a corner role at rest. With `shape="square"` it reads the corner of its `size`, as listed in the Button section's [Style](#style) notes: `medium` at the default `small` size.
 
@@ -1497,6 +1497,18 @@ The close button (`onClose`) now fills the trailing 34dp column reserved for it,
 ```
 
 The default ripple color is `theme.colors.onSurface`. The opacity also fills in the `alpha` of a `background` whose `color` is set and that sets no `alpha` of its own. An `underlayColor` is drawn on iOS as it is, without the opacity. On Android with React Native 0.85 or older, which ignore the ripple's `alpha`, the opacity goes into the color, and a color that can't take it, such as a `PlatformColor`, is swapped for the `onSurface` of `LightTheme` or `DarkTheme`.
+
+`rippleColor` can't make the pressed layer stronger than the Material Design 3 opacity, since the opacity multiplies its alpha. To keep a 5.x ripple that was stronger, pass an `underlayColor` for iOS, which is drawn as it is, and a `background` with its own `alpha` for Android: the opacity only fills in an `alpha` that the `background` doesn't set. On React Native 0.85 or older, that `alpha` goes into the color instead. The `background` replaces the ripple that `TouchableRipple` builds from its props, so set `borderless` and `foreground` in it if you need them. On web, which uses only `rippleColor`, there is no way to make the pressed layer stronger.
+
+```diff
+-<TouchableRipple rippleColor="rgba(203, 218, 241, 0.3)" onPress={onPress}>
++<TouchableRipple
++  rippleColor="rgb(203, 218, 241)"
++  underlayColor="rgba(203, 218, 241, 0.3)"
++  background={{ color: 'rgb(203, 218, 241)', alpha: 0.3 }}
++  onPress={onPress}
++>
+```
 
 On web, the hover layer is now a CSS background image. It paints on top of a `backgroundColor` that you set through `style`. While the touchable is hovered, it replaces a `backgroundImage`, such as a gradient, that you set through `style`. The hover layer no longer fades in and out. It shows and hides at once, as in Material Web.
 
