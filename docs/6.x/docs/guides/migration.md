@@ -1367,10 +1367,12 @@ The message shows at most two lines. Longer text, which used to wrap onto as
 many lines as it needed, is now truncated, so keep the message short.
 
 The `action` prop no longer accepts every `Button` prop. Only `label`,
-`onPress`, `accessibilityLabel`, `testID` and `style` are used, and other keys,
-such as `labelStyle`, `numberOfLines`, `accessibilityRole` or `hitSlop`, are
-ignored. The action button's own horizontal margins were replaced by the MD3
-layout, so a `style` that compensated for them may need to be removed.
+`onPress`, `'aria-label'`, `testID` and `style` are used, and other keys,
+such as `labelStyle`, `numberOfLines`, `accessibilityLabel` or `hitSlop`, are
+ignored. As with the other [accessibility props](#accessibility-props), the
+action's label for screen readers is now `'aria-label'`. The action button's
+own horizontal margins were replaced by the MD3 layout, so a `style` that
+compensated for them may need to be removed.
 
 ```diff
 <Snackbar
@@ -1380,7 +1382,8 @@ layout, so a `style` that compensated for them may need to be removed.
   action={{
     label: 'Undo',
     onPress: () => {},
-    accessibilityLabel: 'Undo deleting the item',
+-   accessibilityLabel: 'Undo deleting the item',
++   'aria-label': 'Undo deleting the item',
 -   labelStyle: { fontWeight: 'bold' },
 -   compact: true,
   }}
@@ -1394,14 +1397,44 @@ The Snackbar now renders in a `Portal` on its own, so it overlays all other
 content, and you no longer need to wrap it in a `Portal`. It needs a
 `Portal.Host`, which `PaperProvider` already provides, and it's pinned to the
 bottom of the Portal host rather than of its parent. Set `portal={false}` to
-keep it inside the parent instead — for example when the Snackbar should appear above a React
-Native `Modal`, which sits above the root Portal host.
+keep it inside the parent instead, for example when the Snackbar should appear
+above a React Native `Modal`, which sits above the root Portal host.
 
 ```diff
 -<Portal>
 -  <Snackbar visible={visible} onDismiss={onDismiss} message="Changes saved" />
 -</Portal>
 +<Snackbar visible={visible} onDismiss={onDismiss} message="Changes saved" />
+```
+
+Pinned to the bottom of the Portal host, the Snackbar covers a bottom tab bar.
+Lift it above the tab bar with `wrapperStyle`, or pass `portal={false}` to
+render it inside the screen. The wrapper pads the bottom by the safe area
+inset, which a tab bar's height already includes:
+
+```tsx
+<Snackbar
+  visible={visible}
+  onDismiss={onDismiss}
+  message="Changes saved"
+  wrapperStyle={{ bottom: tabBarHeight, paddingBottom: 0 }}
+/>
+```
+
+The bar is at most 600dp wide and is centered on wide windows. The 8dp gap
+to the screen edges is now the padding of the wrapper, so a horizontal margin
+in `style` no longer has any effect. Change the gap with `wrapperStyle`
+instead. The wrapper's padding also holds the safe area insets, so add them
+back if the window has any:
+
+```diff
+<Snackbar
+  visible={visible}
+  onDismiss={onDismiss}
+  message="Changes saved"
+- style={{ marginHorizontal: 16 }}
++ wrapperStyle={{ paddingHorizontal: 16 }}
+/>
 ```
 
 ### Divider
