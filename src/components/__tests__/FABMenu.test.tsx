@@ -14,7 +14,6 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
-import color from 'color';
 import * as Reanimated from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
@@ -269,11 +268,54 @@ it('presses an item with a ripple in its content color', async () => {
 
   expect(spy).toHaveBeenCalledWith(
     expect.objectContaining({
-      rippleColor: color(String(LightTheme.colors.onPrimaryContainer))
-        .alpha(tokens.md.sys.state.opacity.pressed)
-        .rgb()
-        .string(),
+      rippleColor: LightTheme.colors.onPrimaryContainer,
     })
+  );
+
+  spy.mockRestore();
+});
+
+// The default trigger is primaryContainer, so the close button is primary and
+// only its content color is onPrimary: the trigger and the items draw
+// onPrimaryContainer.
+it('presses the close button with a ripple in its content color', async () => {
+  const spy = jest.spyOn(rippleUtils, 'getTouchableRippleColors');
+
+  await render(
+    <FAB.Menu
+      expanded
+      onDismiss={jest.fn()}
+      trigger={{ icon: 'plus' }}
+      items={makeItems()}
+    />
+  );
+
+  expect(spy).toHaveBeenCalledWith(
+    expect.objectContaining({ rippleColor: LightTheme.colors.onPrimary })
+  );
+
+  spy.mockRestore();
+});
+
+it('presses the closed trigger with a ripple in its own content color', async () => {
+  const spy = jest.spyOn(rippleUtils, 'getTouchableRippleColors');
+
+  await render(
+    <FAB.Menu
+      expanded={false}
+      onDismiss={jest.fn()}
+      trigger={{ icon: 'plus' }}
+      items={makeItems()}
+    />
+  );
+
+  expect(spy).toHaveBeenCalledWith(
+    expect.objectContaining({
+      rippleColor: LightTheme.colors.onPrimaryContainer,
+    })
+  );
+  expect(spy).not.toHaveBeenCalledWith(
+    expect.objectContaining({ rippleColor: LightTheme.colors.onPrimary })
   );
 
   spy.mockRestore();
@@ -633,10 +675,7 @@ describe('dismissing the menu', () => {
       );
       expect(spy).not.toHaveBeenCalledWith(
         expect.objectContaining({
-          rippleColor: color(String(LightTheme.colors.onPrimaryContainer))
-            .alpha(tokens.md.sys.state.opacity.pressed)
-            .rgb()
-            .string(),
+          rippleColor: LightTheme.colors.onPrimaryContainer,
         })
       );
 

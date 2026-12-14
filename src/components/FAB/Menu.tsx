@@ -41,7 +41,6 @@ import Icon from '../Icon';
 import type { IconSource } from '../Icon';
 import Surface from '../Surface';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
-import { getRippleColorFromContent } from '../TouchableRipple/utils';
 
 export type MenuItemProps = {
   /**
@@ -398,11 +397,7 @@ const MenuItem = ({
             // top of the state layer, and only a transparent ripple color
             // turns it off. That hides the web press ripple too, so there the
             // state layer draws the press.
-            rippleColor={
-              isWeb
-                ? 'transparent'
-                : getRippleColorFromContent({ contentColor: colors.content })
-            }
+            rippleColor={isWeb ? 'transparent' : colors.content}
             onPressIn={isWeb ? () => setPressed(true) : undefined}
             onPressOut={isWeb ? () => setPressed(false) : undefined}
             onFocus={(e) => {
@@ -610,7 +605,9 @@ const MorphingTrigger = ({
         size={size}
         variant={triggerVariant}
         containerColor={triggerContainerColor}
-        contentColor={triggerContentColor}
+        // Shell draws its press and hover state layers in its content color.
+        // The open trigger is the close button, so they take its color then.
+        contentColor={expanded ? closeColors.content : triggerContentColor}
         visible={visible}
         onPress={onPress}
         disabled={disabled}

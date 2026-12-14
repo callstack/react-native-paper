@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Platform, View } from 'react-native';
-import type { ViewProps } from 'react-native';
+import type { ColorValue, ViewProps } from 'react-native';
 
 import {
   afterEach,
@@ -16,8 +16,11 @@ import { getAnimatedStyle } from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
 import { act, render, screen } from '../../test-utils';
+import { LightTheme } from '../../theme/schemes';
 import FAB from '../FAB';
+import type { Variant } from '../FAB/tokens';
 import Tooltip from '../Tooltip/Tooltip';
+import * as rippleUtils from '../TouchableRipple/utils';
 
 jest.mock('react-native-reanimated', () => {
   const ReanimatedModule = jest.requireActual<
@@ -147,6 +150,23 @@ it('keeps the visibility springs on with reduceMotion="off" whatever the device 
     Reanimated.ReduceMotion.Never,
   ]);
 });
+
+it.each<[Variant, ColorValue]>([
+  ['primaryContainer', LightTheme.colors.onPrimaryContainer],
+  ['primary', LightTheme.colors.onPrimary],
+  ['tertiaryContainer', LightTheme.colors.onTertiaryContainer],
+])(
+  'presses a %s FAB with a ripple in its content color',
+  async (variant, contentColor) => {
+    const spy = jest.spyOn(rippleUtils, 'getTouchableRippleColors');
+
+    await render(<FAB icon="plus" variant={variant} onPress={() => {}} />);
+
+    expect(spy).toHaveBeenCalledWith(
+      expect.objectContaining({ rippleColor: contentColor })
+    );
+  }
+);
 
 it('calls onPress when FAB is pressed', async () => {
   const user = userEvent.setup();
