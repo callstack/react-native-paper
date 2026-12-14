@@ -241,6 +241,9 @@ const Tooltip = ({
           ref={childrenWrapperRef}
           collapsable={false}
           accessible={false}
+          // Pressable is focusable by default, which on Android makes the
+          // wrapper a keyboard and TalkBack stop before the trigger
+          focusable={false}
           style={styles.pressContainer}
           onLongPress={handleTouchStart}
           onPressOut={handleTouchEnd}

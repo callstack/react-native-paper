@@ -243,6 +243,12 @@ describe('Tooltip', () => {
         expect(getTrigger().parent).toHaveProp('accessible', false);
       });
 
+      it('keeps the wrapper out of the keyboard focus order', async () => {
+        await setup();
+
+        expect(getTrigger().parent).toHaveProp('focusable', false);
+      });
+
       it('keeps the label the consumer writes after the spread', async () => {
         await setup({
           children: (props: TooltipTriggerProps) => (
