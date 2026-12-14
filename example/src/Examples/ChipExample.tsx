@@ -47,15 +47,15 @@ const ChipExample = () => {
             </Chip>
             <Chip
               selected
-              trailingIcon="menu-down"
+              closeIcon="menu-down"
               onPress={() => {}}
-              onTrailingIconPress={() =>
+              onClose={() =>
                 setSnackbarProperties({
                   visible: true,
                   text: 'Filter menu icon pressed',
                 })
               }
-              trailingIconAccessibilityLabel="Open filter menu"
+              closeIconAccessibilityLabel="Open filter menu"
               style={styles.chip}
             >
               Trailing icon
@@ -176,18 +176,22 @@ const ChipExample = () => {
               onPress={() => {}}
               selectedColor={customColor}
               backgroundColor={color(customColor).alpha(0.2).rgb().string()}
-              style={styles.chip}
+              style={styles.customChip}
             >
               Custom color
             </Chip>
             <Chip
               onPress={() => {}}
-              style={styles.chip}
+              style={styles.customChip}
               textStyle={styles.tiny}
             >
               With custom size
             </Chip>
-            <Chip onPress={() => {}} borderRadius={16} style={styles.chip}>
+            <Chip
+              onPress={() => {}}
+              borderRadius={16}
+              style={styles.customChip}
+            >
               Rounded
             </Chip>
             <Chip onPress={() => {}} style={styles.fullWidthChip}>
@@ -217,6 +221,10 @@ const styles = StyleSheet.create({
   chip: {
     margin: 4,
   },
+  customChip: {
+    margin: 4,
+    alignSelf: 'flex-start',
+  },
   tiny: {
     lineHeight: 19,
     paddingVertical: 0,
@@ -228,6 +236,7 @@ const styles = StyleSheet.create({
   fullWidthChip: {
     flex: 1,
     margin: 4,
+    alignSelf: 'flex-start',
   },
 });
 

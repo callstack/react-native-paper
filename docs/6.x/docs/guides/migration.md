@@ -203,7 +203,7 @@ Snapshots also change with the focus ring: `Checkbox.Item`, `RadioButton.Item`, 
 
 Some components now accept explicit `testID` props for their interactable elements:
 
-- `Chip`: `closeIconTestID` for the close icon button and `trailingIconTestID` for the trailing icon button.
+- `Chip`: `closeIconTestID` for the close icon button.
 - `Dialog` and `Modal`: `overlayTestID` for the overlay displayed behind the content.
 - `Menu`: `overlayTestID` for the overlay displayed behind the menu.
 - `Searchbar`: `searchTestID`, `clearTestID`, and `trailingTestID` for the search, clear, and trailing icon buttons.
@@ -573,7 +573,6 @@ The **`avatar`** prop still exists, but it is rendered as is inside a clipped 24
 
 #### New props
 
-- **`trailingIcon`** / **`onTrailingIconPress`** / **`trailingIconAccessibilityLabel`** / **`trailingIconTestID`** add a trailing action (e.g. a dropdown) independent of the close button. `trailingIcon` takes precedence over `onClose`'s close icon when both are specified.
 - **`backgroundColor`** / **`borderRadius`** replace overriding the chip's background color or border radius through `style`. `style` no longer accepts `backgroundColor` or `borderRadius`.
 
 ```tsx
@@ -582,21 +581,6 @@ The **`avatar`** prop still exists, but it is rendered as is inside a clipped 24
 
 // After (v6)
 <Chip onPress={() => {}} backgroundColor="purple" borderRadius={16}>Example Chip</Chip>
-```
-
-#### Layout
-
-The chip no longer stretches to fill its parent: it has `alignSelf: 'flex-start'`, which wins over the parent's `alignItems`, so a chip in a column with `alignItems: 'center'` sits at the start, not in the middle. The chip needs it to size itself to its content, and custom sizes (a `width`, or a taller chip through `textStyle`) rely on it. To fill the parent, or to center the chip, override it in `style`:
-
-```tsx
-// Before (v5) - stretched to fill a column
-<Chip>Example Chip</Chip>
-
-// After (v6) - fill the parent again
-<Chip style={{ alignSelf: 'stretch' }}>Example Chip</Chip>
-
-// After (v6) - center it in a column
-<Chip style={{ alignSelf: 'center' }}>Example Chip</Chip>
 ```
 
 #### Colors and states
@@ -612,7 +596,6 @@ The chip no longer stretches to fill its parent: it has `alignSelf: 'flex-start'
 
 - The close button (`onClose`) is now a 32dp circle flush with the trailing edge of the chip, instead of a column. In a taller chip it stays a 32dp circle, centered vertically. Its touch target extends to 48dp above, below and past the trailing edge (not over the label), and taps in that area that used to activate the chip's `onPress` now activate `onClose`.
 - The chip's own touch target is 48dp tall by default. A custom **`hitSlop`** replaces that default entirely.
-- A `trailingIcon` without `onTrailingIconPress` is decorative: it is not focusable and not announced as a button.
 
 ### Appbar
 

@@ -8,7 +8,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { fireEvent, userEvent } from '@testing-library/react-native';
+import { fireEvent } from '@testing-library/react-native';
 import color from 'color';
 
 import PaperProvider from '../../core/PaperProvider';
@@ -92,75 +92,6 @@ it('renders chip with custom close button', async () => {
   ).toJSON();
 
   expect(tree).toMatchSnapshot();
-});
-
-it('calls onTrailingIconPress when the trailing icon is pressed', async () => {
-  const onTrailingIconPress = jest.fn();
-  const onClose = jest.fn();
-  await render(
-    <Chip
-      trailingIcon="menu-down"
-      onTrailingIconPress={onTrailingIconPress}
-      trailingIconAccessibilityLabel="Show more options"
-      onClose={onClose}
-      trailingIconTestID="chip-trailing-icon"
-    >
-      Example Chip
-    </Chip>
-  );
-
-  await userEvent.press(screen.getByTestId('chip-trailing-icon'));
-
-  expect(onTrailingIconPress).toHaveBeenCalled();
-  expect(onClose).not.toHaveBeenCalled();
-});
-
-it('prefers trailingIcon over the close icon when both trailingIcon and onClose are specified', async () => {
-  await render(
-    <Chip
-      trailingIcon="menu-down"
-      trailingIconTestID="trailing"
-      onClose={() => {}}
-      closeIconTestID="close"
-    >
-      Example Chip
-    </Chip>
-  );
-
-  expect(screen.getByTestId('trailing')).toBeOnTheScreen();
-  expect(screen.queryByTestId('close')).not.toBeOnTheScreen();
-});
-
-it('renders a trailing icon without a handler as a decorative view', async () => {
-  await render(
-    <Chip
-      onPress={() => {}}
-      trailingIcon="menu-down"
-      trailingIconTestID="chip-trailing-icon"
-    >
-      Example Chip
-    </Chip>
-  );
-
-  expect(screen.queryByRole('button', { name: 'Trailing icon' })).toBeNull();
-  expect(screen.getByTestId('chip-trailing-icon')).toBeOnTheScreen();
-});
-
-it('lets touches through a decorative trailing icon to the chip body', async () => {
-  await render(
-    <Chip
-      onPress={() => {}}
-      trailingIcon="menu-down"
-      trailingIconTestID="chip-trailing-icon"
-    >
-      Example Chip
-    </Chip>
-  );
-
-  expect(screen.getByTestId('chip-trailing-icon').parent).toHaveProp(
-    'pointerEvents',
-    'none'
-  );
 });
 
 it('drops the hover elevation of an elevated chip that stops being pressable while hovered', async () => {

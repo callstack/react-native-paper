@@ -233,7 +233,6 @@ exports[`renders list item with custom description 1`] = `
               [
                 {},
                 {
-                  "alignSelf": "flex-start",
                   "borderStyle": "solid",
                   "borderWidth": 1,
                   "justifyContent": "center",

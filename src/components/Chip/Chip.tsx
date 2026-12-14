@@ -51,26 +51,7 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   avatar?: React.ReactNode;
   /**
-   * Trailing icon to display for the `Chip`, independent of the close button (e.g. a dropdown or info icon).
-   * Takes precedence over `onClose`'s close icon when both are specified.
-   */
-  trailingIcon?: IconSource;
-  /**
-   * Function to execute when the trailing icon is pressed. Only called when `trailingIcon` is specified.
-   * Without it the trailing icon is decorative: not focusable and not announced as a button.
-   */
-  onTrailingIconPress?: (e: GestureResponderEvent) => void;
-  /**
-   * Accessibility label for the trailing icon. This is read by the screen reader when the user taps the trailing icon.
-   */
-  trailingIconAccessibilityLabel?: string;
-  /**
-   * testID for the trailing icon button.
-   */
-  trailingIconTestID?: string;
-  /**
-   * Icon to display as the close button for the `Chip`, rendered in the trailing icon slot. The icon appears only
-   * when `onClose` is specified and `trailingIcon` is not.
+   * Icon to display as the close button for the `Chip`. The icon appears only when `onClose` is specified.
    */
   closeIcon?: IconSource;
   /**
@@ -102,7 +83,6 @@ export type Props = Omit<ViewProps, 'style'> & {
   'aria-label'?: string;
   /**
    * Accessibility label for the close icon. This is read by the screen reader when the user taps the close icon.
-   * Ignored when `trailingIcon` is also specified — use `trailingIconAccessibilityLabel` instead.
    */
   closeIconAccessibilityLabel?: string;
   /**
@@ -127,7 +107,7 @@ export type Props = Omit<ViewProps, 'style'> & {
   onPressOut?: (e: GestureResponderEvent) => void;
   /**
    * Function to execute on close button press, indicating the chip should be removed. The close button appears
-   * only when this prop is specified and `trailingIcon` is not.
+   * only when this prop is specified.
    */
   onClose?: () => void;
   /**
@@ -224,10 +204,6 @@ const Chip = ({
   delayLongPress,
   onClose,
   closeIcon,
-  trailingIcon,
-  onTrailingIconPress,
-  trailingIconAccessibilityLabel = 'Trailing icon',
-  trailingIconTestID,
   textStyle,
   style,
   theme: themeOverrides,
@@ -302,19 +278,15 @@ const Chip = ({
   const showSelectedIcon = selected && showSelectedCheck && !icon;
   const showLeadingIcon = !!icon || showSelectedIcon;
   const hasLeading = hasAvatar || showLeadingIcon;
-  const hasTrailingIcon = !!trailingIcon;
-  const hasClose = !hasTrailingIcon && !!onClose;
-  const showTrailingIcon = hasTrailingIcon || hasClose;
-  const onTrailingPress = hasTrailingIcon ? onTrailingIconPress : onClose;
-  const isTrailingInteractive = !!onTrailingPress;
+  const showCloseButton = !!onClose;
 
   // The ring follows the glyph's round shape, so it goes on a childless circle
-  // inside the trailing touchable (`'descendant'`), not on the touchable
+  // inside the close touchable (`'descendant'`), not on the touchable
   // itself: Android draws a ring on the view holding the icon as a square.
-  // Off without a trailing control too: a focused node that unmounts sends no
+  // Off without a close button too: a focused node that unmounts sends no
   // blur.
   const { target: trailingFocusTarget, ring: trailingFocusRing } = useFocusRing(
-    disabled || !isTrailingInteractive,
+    disabled || !showCloseButton,
     theme.colors.secondary,
     'outward',
     'descendant'
@@ -325,7 +297,7 @@ const Chip = ({
     : hasLeading
       ? ChipTokens.iconLeadingPadding
       : ChipTokens.leadingPadding;
-  const rightPadding = showTrailingIcon
+  const rightPadding = showCloseButton
     ? ChipTokens.trailingIconPadding + ChipTokens.iconSize + TRAILING_ICON_INSET
     : ChipTokens.trailingPadding;
   const touchTargetInset =
@@ -458,28 +430,19 @@ const Chip = ({
           </Text>
         </View>
       </TouchableRipple>
-      {showTrailingIcon ? (
-        <View
-          pointerEvents={isTrailingInteractive ? undefined : 'none'}
-          style={styles.trailingIconWrapper}
-        >
+      {showCloseButton ? (
+        <View style={styles.trailingIconWrapper}>
           <TouchableRipple
             borderless
             centered
             focusRing="none"
-            onPress={onTrailingPress}
-            disabled={isTrailingInteractive ? disabled : undefined}
-            role={isTrailingInteractive ? 'button' : undefined}
-            aria-label={
-              isTrailingInteractive
-                ? hasTrailingIcon
-                  ? trailingIconAccessibilityLabel
-                  : closeIconAccessibilityLabel
-                : undefined
-            }
-            aria-disabled={isTrailingInteractive ? disabled : undefined}
-            testID={hasTrailingIcon ? trailingIconTestID : closeIconTestID}
-            hitSlop={isTrailingInteractive ? trailingIconHitSlop : undefined}
+            onPress={onClose}
+            disabled={disabled}
+            role="button"
+            aria-label={closeIconAccessibilityLabel}
+            aria-disabled={disabled}
+            testID={closeIconTestID}
+            hitSlop={trailingIconHitSlop}
             background={trailingIconAndroidRipple}
             rippleColor={rippleColor}
             onFocus={trailingFocusTarget.onFocus}
@@ -496,7 +459,7 @@ const Chip = ({
             theme={theme}
           >
             <Icon
-              source={hasTrailingIcon ? trailingIcon : (closeIcon ?? 'close')}
+              source={closeIcon ?? 'close'}
               color={trailingIconColor}
               size={ChipTokens.iconSize}
               theme={theme}
@@ -518,7 +481,6 @@ const styles = StyleSheet.create({
     borderWidth: ChipTokens.outlineWidth,
     borderStyle: 'solid',
     justifyContent: 'center',
-    alignSelf: 'flex-start',
   },
   touchable: {
     flexShrink: 1,
