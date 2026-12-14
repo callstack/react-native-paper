@@ -59,7 +59,7 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   selected?: boolean;
   /**
-   * Custom color to use for the label, leading icon, trailing icon, and outlined border,
+   * Custom color to use for the label, leading icon, close icon, and outlined border,
    * overriding the default selected/unselected theme colors. A disabled chip ignores it.
    */
   selectedColor?: ColorValue;
@@ -119,7 +119,7 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   elevated?: boolean;
   /**
-   * Custom background color for the chip, overriding the default background for its mode/selected state.
+   * Custom background color for the chip, overriding the default background for its mode/selected state. A disabled chip ignores it.
    */
   backgroundColor?: ColorValue;
   /**
@@ -164,7 +164,7 @@ export type Props = Omit<ViewProps, 'style'> & {
 
 /**
  * Chips are compact elements that can represent inputs, attributes, or actions.
- * They can have a leading icon or avatar, and a trailing icon (a close button or a custom action) on the right.
+ * They can have a leading icon or avatar, and a close button on the right.
  * They are typically used to:
  * <ul>
  *  <li>Present multiple options </li>
