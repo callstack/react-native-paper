@@ -154,6 +154,10 @@ export type Props = Omit<
   testID?: string;
 };
 
+const isDisabledControl = (element: React.ReactNode) =>
+  React.isValidElement<{ disabled?: boolean }>(element) &&
+  element.props.disabled === true;
+
 /**
  * A component to show tiles inside a List.
  *
@@ -175,10 +179,6 @@ export type Props = Omit<
  *
  * @extends TouchableRipple props https://callstack.github.io/react-native-paper/docs/components/TouchableRipple
  */
-const isDisabledControl = (element: React.ReactNode) =>
-  React.isValidElement<{ disabled?: boolean }>(element) &&
-  element.props.disabled === true;
-
 const ListItem = ({
   left,
   right,
