@@ -170,15 +170,18 @@ const DataTable = ({
   style,
   ...rest
 }: Props) => {
-  if (
-    process.env.NODE_ENV !== 'production' &&
-    layout === 'fixed' &&
-    columns?.some((column) => column.width == null && column.minWidth == null)
-  ) {
-    console.warn(
-      'DataTable with layout="fixed" needs a `width` or `minWidth` on every column, otherwise columns collapse to their content'
-    );
-  }
+  // In an effect, so it warns once per change instead of on every render.
+  React.useEffect(() => {
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      layout === 'fixed' &&
+      columns?.some((column) => column.width == null && column.minWidth == null)
+    ) {
+      console.warn(
+        'DataTable with layout="fixed" needs a `width` or `minWidth` on every column, otherwise columns collapse to their content'
+      );
+    }
+  }, [layout, columns]);
 
   const { fontScale } = useWindowDimensions();
 

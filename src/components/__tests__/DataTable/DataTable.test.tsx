@@ -1241,18 +1241,26 @@ describe('DataTable column contract', () => {
 
   it('warns when a fixed column has no width to hold', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const fixedColumns: readonly DataTableColumn[] = [{ key: 'name', flex: 2 }];
 
-    await render(
-      <DataTable columns={[{ key: 'name', flex: 2 }]} layout="fixed">
+    const FixedTable = ({ name }: { name: string }) => (
+      <DataTable columns={fixedColumns} layout="fixed">
         <DataTable.Row>
-          <DataTable.Cell column="name">Frozen yogurt</DataTable.Cell>
+          <DataTable.Cell column="name">{name}</DataTable.Cell>
         </DataTable.Row>
       </DataTable>
     );
 
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('layout="fixed"')
+    const view = await render(<FixedTable name="Frozen yogurt" />);
+
+    // A re-render with the same columns, such as a page change, stays quiet.
+    await view.rerender(<FixedTable name="Cupcake" />);
+
+    const fixedWarnings = warn.mock.calls.filter(([message]) =>
+      String(message).includes('layout="fixed"')
     );
+
+    expect(fixedWarnings).toHaveLength(1);
 
     warn.mockRestore();
   });
