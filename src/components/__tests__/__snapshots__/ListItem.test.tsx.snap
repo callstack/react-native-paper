@@ -35,7 +35,6 @@ exports[`renders list item with custom content style 1`] = `
           "flexDirection": "row",
           "width": "100%",
         },
-        null,
         undefined,
       ]
     }
@@ -44,85 +43,101 @@ exports[`renders list item with custom content style 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
-          },
-          {
+            "flexDirection": "row",
             "flexGrow": 1,
             "flexShrink": 1,
-            "justifyContent": "center",
           },
-          {
-            "paddingLeft": 0,
-          },
+          null,
         ]
       }
     >
-      <Text
-        numberOfLines={1}
-        selectable={false}
+      <View
         style={
           [
             {
-              "textAlign": "left",
+              "paddingLeft": 16,
             },
             {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
+              "flexGrow": 1,
+              "flexShrink": 1,
+              "justifyContent": "center",
             },
-            [
-              {
-                "fontFamily": "System",
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0.5,
-                "lineHeight": 24,
-              },
-              [
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
-              ],
-            ],
+            {
+              "paddingLeft": 0,
+            },
           ]
         }
       >
-        First Item
-      </Text>
-      <Text
-        numberOfLines={2}
-        onTextLayout={[Function]}
-        selectable={false}
-        style={
-          [
-            {
-              "textAlign": "left",
-            },
-            {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
-            },
+        <Text
+          numberOfLines={1}
+          selectable={false}
+          style={
             [
               {
-                "fontFamily": "System",
-                "fontSize": 14,
-                "fontWeight": "400",
-                "letterSpacing": 0.25,
-                "lineHeight": 20,
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
               },
               [
                 {
-                  "color": "rgba(73, 69, 79, 1)",
+                  "fontFamily": "System",
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                undefined,
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
               ],
-            ],
-          ]
-        }
-      >
-        Item description
-      </Text>
+            ]
+          }
+        >
+          First Item
+        </Text>
+        <Text
+          numberOfLines={2}
+          onTextLayout={[Function]}
+          selectable={false}
+          style={
+            [
+              {
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
+              },
+              [
+                {
+                  "fontFamily": "System",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.25,
+                  "lineHeight": 20,
+                },
+                [
+                  {
+                    "color": "rgba(73, 69, 79, 1)",
+                  },
+                  undefined,
+                ],
+              ],
+            ]
+          }
+        >
+          Item description
+        </Text>
+      </View>
     </View>
+    <View
+      style={null}
+    />
   </View>
 </View>
 `;
@@ -162,7 +177,6 @@ exports[`renders list item with custom description 1`] = `
           "flexDirection": "row",
           "width": "100%",
         },
-        null,
         undefined,
       ]
     }
@@ -171,126 +185,91 @@ exports[`renders list item with custom description 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
-          },
-          {
+            "flexDirection": "row",
             "flexGrow": 1,
             "flexShrink": 1,
-            "justifyContent": "center",
           },
-          undefined,
+          null,
         ]
       }
     >
-      <Text
-        numberOfLines={1}
-        selectable={false}
+      <View
         style={
           [
             {
-              "textAlign": "left",
+              "paddingLeft": 16,
             },
             {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
+              "flexGrow": 1,
+              "flexShrink": 1,
+              "justifyContent": "center",
             },
-            [
-              {
-                "fontFamily": "System",
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0.5,
-                "lineHeight": 24,
-              },
-              [
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
-              ],
-            ],
+            undefined,
           ]
         }
       >
-        List Item with custom description
-      </Text>
-      <View>
         <Text
-          numberOfLines={2}
+          numberOfLines={1}
+          selectable={false}
           style={
-            {
-              "color": "rgba(73, 69, 79, 1)",
-              "fontSize": 14,
-            }
+            [
+              {
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
+              },
+              [
+                {
+                  "fontFamily": "System",
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
+                },
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
+              ],
+            ]
           }
         >
-          React Native Paper is a high-quality, standard-compliant Design Design library that has you covered in all major use-cases.
+          List Item with custom description
         </Text>
         <View>
-          <View
-            collapsable={false}
+          <Text
+            numberOfLines={2}
             style={
-              [
-                {},
-                {
-                  "borderStyle": "solid",
-                  "borderWidth": 0.5,
-                  "flexDirection": "column",
-                },
-                {
-                  "borderWidth": 1,
-                },
-                {
-                  "borderColor": "transparent",
-                },
-                undefined,
-                {},
-                {
-                  "backgroundColor": "rgba(232, 222, 248, 1)",
-                },
-                {
-                  "borderBottomEndRadius": undefined,
-                  "borderBottomLeftRadius": undefined,
-                  "borderBottomRightRadius": undefined,
-                  "borderBottomStartRadius": undefined,
-                  "borderCurve": "continuous",
-                  "borderEndEndRadius": undefined,
-                  "borderEndStartRadius": undefined,
-                  "borderRadius": 8,
-                  "borderStartEndRadius": undefined,
-                  "borderStartStartRadius": undefined,
-                  "borderTopEndRadius": undefined,
-                  "borderTopLeftRadius": undefined,
-                  "borderTopRightRadius": undefined,
-                  "borderTopStartRadius": undefined,
-                },
-                {
-                  "shadowColor": "rgba(0, 0, 0, 1)",
-                  "shadowOffset": {
-                    "height": 0,
-                    "width": 0,
-                  },
-                  "shadowOpacity": 0,
-                  "shadowRadius": 0,
-                },
-              ]
+              {
+                "color": "rgba(73, 69, 79, 1)",
+                "fontSize": 14,
+              }
             }
           >
+            React Native Paper is a high-quality, standard-compliant Design Design library that has you covered in all major use-cases.
+          </Text>
+          <View>
             <View
               collapsable={false}
               style={
                 [
-                  {
-                    "bottom": 0,
-                    "left": 0,
-                    "position": "absolute",
-                    "right": 0,
-                    "top": 0,
-                  },
-                  {
-                    "pointerEvents": "none",
-                  },
                   {},
+                  {
+                    "borderStyle": "solid",
+                    "borderWidth": 0.5,
+                    "flexDirection": "column",
+                  },
+                  {
+                    "borderWidth": 1,
+                  },
+                  {
+                    "borderColor": "transparent",
+                  },
+                  undefined,
                   {},
                   {
                     "backgroundColor": "rgba(232, 222, 248, 1)",
@@ -322,80 +301,106 @@ exports[`renders list item with custom description 1`] = `
                   },
                 ]
               }
-            />
-            <View
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": false,
-                  "expanded": undefined,
-                  "selected": false,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              hitSlop={
-                {
-                  "bottom": 8,
-                  "left": 0,
-                  "right": 0,
-                  "top": 8,
-                }
-              }
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              role="button"
-              style={
-                [
-                  {
-                    "overflow": "hidden",
-                  },
-                  [
-                    {
-                      "borderRadius": 8,
-                    },
-                    {
-                      "width": "100%",
-                    },
-                  ],
-                ]
-              }
             >
               <View
+                collapsable={false}
                 style={
                   [
                     {
-                      "alignItems": "center",
-                      "flexDirection": "row",
-                      "paddingLeft": 4,
-                      "position": "relative",
+                      "bottom": 0,
+                      "left": 0,
+                      "position": "absolute",
+                      "right": 0,
+                      "top": 0,
                     },
                     {
-                      "paddingLeft": 0,
+                      "pointerEvents": "none",
+                    },
+                    {},
+                    {},
+                    {
+                      "backgroundColor": "rgba(232, 222, 248, 1)",
                     },
                     {
-                      "opacity": 1,
+                      "borderBottomEndRadius": undefined,
+                      "borderBottomLeftRadius": undefined,
+                      "borderBottomRightRadius": undefined,
+                      "borderBottomStartRadius": undefined,
+                      "borderCurve": "continuous",
+                      "borderEndEndRadius": undefined,
+                      "borderEndStartRadius": undefined,
+                      "borderRadius": 8,
+                      "borderStartEndRadius": undefined,
+                      "borderStartStartRadius": undefined,
+                      "borderTopEndRadius": undefined,
+                      "borderTopLeftRadius": undefined,
+                      "borderTopRightRadius": undefined,
+                      "borderTopStartRadius": undefined,
                     },
                     {
-                      "paddingRight": 0,
+                      "shadowColor": "rgba(0, 0, 0, 1)",
+                      "shadowOffset": {
+                        "height": 0,
+                        "width": 0,
+                      },
+                      "shadowOpacity": 0,
+                      "shadowRadius": 0,
                     },
+                  ]
+                }
+              />
+              <View
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": false,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                hitSlop={
+                  {
+                    "bottom": 8,
+                    "left": 0,
+                    "right": 0,
+                    "top": 8,
+                  }
+                }
+                onBlur={[Function]}
+                onClick={[Function]}
+                onFocus={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                role="button"
+                style={
+                  [
+                    {
+                      "overflow": "hidden",
+                    },
+                    [
+                      {
+                        "borderRadius": 8,
+                      },
+                      {
+                        "width": "100%",
+                      },
+                    ],
                   ]
                 }
               >
@@ -403,99 +408,124 @@ exports[`renders list item with custom description 1`] = `
                   style={
                     [
                       {
-                        "alignSelf": "center",
-                        "padding": 4,
+                        "alignItems": "center",
+                        "flexDirection": "row",
+                        "paddingLeft": 4,
+                        "position": "relative",
                       },
                       {
-                        "paddingLeft": 8,
+                        "paddingLeft": 0,
+                      },
+                      {
+                        "opacity": 1,
+                      },
+                      {
                         "paddingRight": 0,
                       },
-                      null,
                     ]
                   }
                 >
+                  <View
+                    style={
+                      [
+                        {
+                          "alignSelf": "center",
+                          "padding": 4,
+                        },
+                        {
+                          "paddingLeft": 8,
+                          "paddingRight": 0,
+                        },
+                        null,
+                      ]
+                    }
+                  >
+                    <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      pointerEvents="none"
+                      selectable={false}
+                      style={
+                        [
+                          {
+                            "color": "rgba(103, 80, 164, 1)",
+                            "fontSize": 18,
+                          },
+                          [
+                            {
+                              "lineHeight": 18,
+                              "transform": [
+                                {
+                                  "scaleX": 1,
+                                },
+                              ],
+                            },
+                            {
+                              "backgroundColor": "transparent",
+                            },
+                          ],
+                        ]
+                      }
+                    >
+                      file-pdf-box
+                    </Text>
+                  </View>
                   <Text
-                    accessibilityElementsHidden={true}
-                    importantForAccessibility="no-hide-descendants"
-                    pointerEvents="none"
+                    numberOfLines={1}
                     selectable={false}
                     style={
                       [
                         {
-                          "color": "rgba(103, 80, 164, 1)",
-                          "fontSize": 18,
+                          "textAlign": "left",
                         },
-                        [
-                          {
-                            "lineHeight": 18,
-                            "transform": [
-                              {
-                                "scaleX": 1,
-                              },
-                            ],
-                          },
-                          {
-                            "backgroundColor": "transparent",
-                          },
-                        ],
-                      ]
-                    }
-                  >
-                    file-pdf-box
-                  </Text>
-                </View>
-                <Text
-                  numberOfLines={1}
-                  selectable={false}
-                  style={
-                    [
-                      {
-                        "textAlign": "left",
-                      },
-                      {
-                        "color": "rgba(29, 27, 32, 1)",
-                        "writingDirection": "ltr",
-                      },
-                      [
                         {
-                          "fontFamily": "System",
-                          "fontSize": 14,
-                          "fontWeight": "500",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 20,
+                          "color": "rgba(29, 27, 32, 1)",
+                          "writingDirection": "ltr",
                         },
                         [
                           {
-                            "flexShrink": 1,
-                            "marginVertical": 6,
-                            "textAlignVertical": "center",
-                          },
-                          {
-                            "color": "rgba(29, 25, 43, 1)",
                             "fontFamily": "System",
                             "fontSize": 14,
                             "fontWeight": "500",
                             "letterSpacing": 0.1,
                             "lineHeight": 20,
                           },
-                          {
-                            "marginLeft": 8,
-                            "marginRight": 16,
-                          },
-                          undefined,
+                          [
+                            {
+                              "flexShrink": 1,
+                              "marginVertical": 6,
+                              "textAlignVertical": "center",
+                            },
+                            {
+                              "color": "rgba(29, 25, 43, 1)",
+                              "fontFamily": "System",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "letterSpacing": 0.1,
+                              "lineHeight": 20,
+                            },
+                            {
+                              "marginLeft": 8,
+                              "marginRight": 16,
+                            },
+                            undefined,
+                          ],
                         ],
-                      ],
-                    ]
-                  }
-                >
-                  DOCS.pdf
-                </Text>
+                      ]
+                    }
+                  >
+                    DOCS.pdf
+                  </Text>
+                </View>
               </View>
             </View>
           </View>
         </View>
       </View>
     </View>
+    <View
+      style={null}
+    />
   </View>
 </View>
 `;
@@ -535,7 +565,6 @@ exports[`renders list item with custom title and description styles 1`] = `
           "flexDirection": "row",
           "width": "100%",
         },
-        null,
         undefined,
       ]
     }
@@ -544,87 +573,103 @@ exports[`renders list item with custom title and description styles 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
-          },
-          {
+            "flexDirection": "row",
             "flexGrow": 1,
             "flexShrink": 1,
-            "justifyContent": "center",
           },
-          undefined,
+          null,
         ]
       }
     >
-      <Text
-        numberOfLines={1}
-        selectable={false}
+      <View
         style={
           [
             {
-              "textAlign": "left",
+              "paddingLeft": 16,
             },
             {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
+              "flexGrow": 1,
+              "flexShrink": 1,
+              "justifyContent": "center",
             },
-            [
-              {
-                "fontFamily": "System",
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0.5,
-                "lineHeight": 24,
-              },
-              [
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                {
-                  "fontSize": 20,
-                },
-              ],
-            ],
+            undefined,
           ]
         }
       >
-        First Item
-      </Text>
-      <Text
-        numberOfLines={2}
-        onTextLayout={[Function]}
-        selectable={false}
-        style={
-          [
-            {
-              "textAlign": "left",
-            },
-            {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
-            },
+        <Text
+          numberOfLines={1}
+          selectable={false}
+          style={
             [
               {
-                "fontFamily": "System",
-                "fontSize": 14,
-                "fontWeight": "400",
-                "letterSpacing": 0.25,
-                "lineHeight": 20,
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
               },
               [
                 {
-                  "color": "rgba(73, 69, 79, 1)",
+                  "fontFamily": "System",
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                {
-                  "color": "#f44336",
-                },
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  {
+                    "fontSize": 20,
+                  },
+                ],
               ],
-            ],
-          ]
-        }
-      >
-        Item description
-      </Text>
+            ]
+          }
+        >
+          First Item
+        </Text>
+        <Text
+          numberOfLines={2}
+          onTextLayout={[Function]}
+          selectable={false}
+          style={
+            [
+              {
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
+              },
+              [
+                {
+                  "fontFamily": "System",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.25,
+                  "lineHeight": 20,
+                },
+                [
+                  {
+                    "color": "rgba(73, 69, 79, 1)",
+                  },
+                  {
+                    "color": "#f44336",
+                  },
+                ],
+              ],
+            ]
+          }
+        >
+          Item description
+        </Text>
+      </View>
     </View>
+    <View
+      style={null}
+    />
   </View>
 </View>
 `;
@@ -664,140 +709,156 @@ exports[`renders list item with left and right items 1`] = `
           "flexDirection": "row",
           "width": "100%",
         },
-        null,
         undefined,
       ]
     }
   >
-    <Text>
-      GG
-    </Text>
     <View
       style={
         [
           {
-            "paddingLeft": 16,
-          },
-          {
+            "flexDirection": "row",
             "flexGrow": 1,
             "flexShrink": 1,
-            "justifyContent": "center",
           },
-          undefined,
+          null,
         ]
       }
     >
-      <Text
-        numberOfLines={1}
-        selectable={false}
+      <Text>
+        GG
+      </Text>
+      <View
         style={
           [
             {
-              "textAlign": "left",
+              "paddingLeft": 16,
             },
             {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
+              "flexGrow": 1,
+              "flexShrink": 1,
+              "justifyContent": "center",
             },
-            [
-              {
-                "fontFamily": "System",
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0.5,
-                "lineHeight": 24,
-              },
-              [
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
-              ],
-            ],
+            undefined,
           ]
         }
       >
-        First Item
-      </Text>
-      <Text
-        numberOfLines={2}
-        onTextLayout={[Function]}
-        selectable={false}
-        style={
-          [
-            {
-              "textAlign": "left",
-            },
-            {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
-            },
+        <Text
+          numberOfLines={1}
+          selectable={false}
+          style={
             [
               {
-                "fontFamily": "System",
-                "fontSize": 14,
-                "fontWeight": "400",
-                "letterSpacing": 0.25,
-                "lineHeight": 20,
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
               },
               [
                 {
-                  "color": "rgba(73, 69, 79, 1)",
+                  "fontFamily": "System",
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                undefined,
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
               ],
-            ],
-          ]
-        }
-      >
-        Item description
-      </Text>
+            ]
+          }
+        >
+          First Item
+        </Text>
+        <Text
+          numberOfLines={2}
+          onTextLayout={[Function]}
+          selectable={false}
+          style={
+            [
+              {
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
+              },
+              [
+                {
+                  "fontFamily": "System",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.25,
+                  "lineHeight": 20,
+                },
+                [
+                  {
+                    "color": "rgba(73, 69, 79, 1)",
+                  },
+                  undefined,
+                ],
+              ],
+            ]
+          }
+        >
+          Item description
+        </Text>
+      </View>
     </View>
     <View
-      pointerEvents="box-none"
-      style={
-        [
-          {
-            "alignItems": "center",
-            "justifyContent": "center",
-          },
-          {
-            "alignSelf": "center",
-            "marginLeft": 16,
-            "marginRight": 0,
-          },
-        ]
-      }
+      style={null}
     >
-      <Text
-        accessibilityElementsHidden={true}
-        importantForAccessibility="no-hide-descendants"
-        pointerEvents="none"
-        selectable={false}
+      <View
+        pointerEvents="box-none"
         style={
           [
             {
-              "color": "rgba(73, 69, 79, 1)",
-              "fontSize": 24,
+              "alignItems": "center",
+              "justifyContent": "center",
             },
-            [
-              {
-                "lineHeight": 24,
-                "transform": [
-                  {
-                    "scaleX": 1,
-                  },
-                ],
-              },
-              {
-                "backgroundColor": "transparent",
-              },
-            ],
+            {
+              "alignSelf": "center",
+              "marginLeft": 16,
+              "marginRight": 0,
+            },
           ]
         }
       >
-        folder
-      </Text>
+        <Text
+          accessibilityElementsHidden={true}
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          selectable={false}
+          style={
+            [
+              {
+                "color": "rgba(73, 69, 79, 1)",
+                "fontSize": 24,
+              },
+              [
+                {
+                  "lineHeight": 24,
+                  "transform": [
+                    {
+                      "scaleX": 1,
+                    },
+                  ],
+                },
+                {
+                  "backgroundColor": "transparent",
+                },
+              ],
+            ]
+          }
+        >
+          folder
+        </Text>
+      </View>
     </View>
   </View>
 </View>
@@ -838,106 +899,121 @@ exports[`renders list item with left item 1`] = `
           "flexDirection": "row",
           "width": "100%",
         },
-        null,
         undefined,
       ]
     }
   >
     <View
-      pointerEvents="box-none"
       style={
         [
           {
-            "alignItems": "center",
-            "justifyContent": "center",
+            "flexDirection": "row",
+            "flexGrow": 1,
+            "flexShrink": 1,
           },
-          {
-            "alignSelf": "center",
-            "marginLeft": 16,
-            "marginRight": 0,
-            "marginVertical": 0,
-          },
+          null,
         ]
       }
     >
-      <Text
-        accessibilityElementsHidden={true}
-        importantForAccessibility="no-hide-descendants"
-        pointerEvents="none"
-        selectable={false}
+      <View
+        pointerEvents="box-none"
         style={
           [
             {
-              "color": "rgba(73, 69, 79, 1)",
-              "fontSize": 24,
+              "alignItems": "center",
+              "justifyContent": "center",
             },
-            [
-              {
-                "lineHeight": 24,
-                "transform": [
-                  {
-                    "scaleX": 1,
-                  },
-                ],
-              },
-              {
-                "backgroundColor": "transparent",
-              },
-            ],
+            {
+              "alignSelf": "center",
+              "marginLeft": 16,
+              "marginRight": 0,
+              "marginVertical": 0,
+            },
           ]
         }
       >
-        folder
-      </Text>
-    </View>
-    <View
-      style={
-        [
-          {
-            "paddingLeft": 16,
-          },
-          {
-            "flexGrow": 1,
-            "flexShrink": 1,
-            "justifyContent": "center",
-          },
-          undefined,
-        ]
-      }
-    >
-      <Text
-        numberOfLines={1}
-        selectable={false}
-        style={
-          [
-            {
-              "textAlign": "left",
-            },
-            {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
-            },
+        <Text
+          accessibilityElementsHidden={true}
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          selectable={false}
+          style={
             [
               {
-                "fontFamily": "System",
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0.5,
-                "lineHeight": 24,
+                "color": "rgba(73, 69, 79, 1)",
+                "fontSize": 24,
               },
               [
                 {
-                  "color": "rgba(29, 27, 32, 1)",
+                  "lineHeight": 24,
+                  "transform": [
+                    {
+                      "scaleX": 1,
+                    },
+                  ],
                 },
-                undefined,
+                {
+                  "backgroundColor": "transparent",
+                },
               ],
-            ],
+            ]
+          }
+        >
+          folder
+        </Text>
+      </View>
+      <View
+        style={
+          [
+            {
+              "paddingLeft": 16,
+            },
+            {
+              "flexGrow": 1,
+              "flexShrink": 1,
+              "justifyContent": "center",
+            },
+            undefined,
           ]
         }
       >
-        First Item
-      </Text>
+        <Text
+          numberOfLines={1}
+          selectable={false}
+          style={
+            [
+              {
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
+              },
+              [
+                {
+                  "fontFamily": "System",
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
+                },
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
+              ],
+            ]
+          }
+        >
+          First Item
+        </Text>
+      </View>
     </View>
+    <View
+      style={null}
+    />
   </View>
 </View>
 `;
@@ -977,7 +1053,6 @@ exports[`renders list item with right item 1`] = `
           "flexDirection": "row",
           "width": "100%",
         },
-        null,
         undefined,
       ]
     }
@@ -986,53 +1061,70 @@ exports[`renders list item with right item 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
-          },
-          {
+            "flexDirection": "row",
             "flexGrow": 1,
             "flexShrink": 1,
-            "justifyContent": "center",
           },
-          undefined,
+          null,
         ]
       }
     >
-      <Text
-        numberOfLines={1}
-        selectable={false}
+      <View
         style={
           [
             {
-              "textAlign": "left",
+              "paddingLeft": 16,
             },
             {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
+              "flexGrow": 1,
+              "flexShrink": 1,
+              "justifyContent": "center",
             },
-            [
-              {
-                "fontFamily": "System",
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0.5,
-                "lineHeight": 24,
-              },
-              [
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
-              ],
-            ],
+            undefined,
           ]
         }
       >
-        First Item
+        <Text
+          numberOfLines={1}
+          selectable={false}
+          style={
+            [
+              {
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
+              },
+              [
+                {
+                  "fontFamily": "System",
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
+                },
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
+              ],
+            ]
+          }
+        >
+          First Item
+        </Text>
+      </View>
+    </View>
+    <View
+      style={null}
+    >
+      <Text>
+        GG
       </Text>
     </View>
-    <Text>
-      GG
-    </Text>
   </View>
 </View>
 `;
@@ -1072,7 +1164,6 @@ exports[`renders list item with title and description 1`] = `
           "flexDirection": "row",
           "width": "100%",
         },
-        null,
         undefined,
       ]
     }
@@ -1081,83 +1172,99 @@ exports[`renders list item with title and description 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
-          },
-          {
+            "flexDirection": "row",
             "flexGrow": 1,
             "flexShrink": 1,
-            "justifyContent": "center",
           },
-          undefined,
+          null,
         ]
       }
     >
-      <Text
-        numberOfLines={1}
-        selectable={false}
+      <View
         style={
           [
             {
-              "textAlign": "left",
+              "paddingLeft": 16,
             },
             {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
+              "flexGrow": 1,
+              "flexShrink": 1,
+              "justifyContent": "center",
             },
-            [
-              {
-                "fontFamily": "System",
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0.5,
-                "lineHeight": 24,
-              },
-              [
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
-              ],
-            ],
+            undefined,
           ]
         }
       >
-        First Item
-      </Text>
-      <Text
-        numberOfLines={2}
-        onTextLayout={[Function]}
-        selectable={false}
-        style={
-          [
-            {
-              "textAlign": "left",
-            },
-            {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
-            },
+        <Text
+          numberOfLines={1}
+          selectable={false}
+          style={
             [
               {
-                "fontFamily": "System",
-                "fontSize": 14,
-                "fontWeight": "400",
-                "letterSpacing": 0.25,
-                "lineHeight": 20,
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
               },
               [
                 {
-                  "color": "rgba(73, 69, 79, 1)",
+                  "fontFamily": "System",
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                undefined,
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
               ],
-            ],
-          ]
-        }
-      >
-        Description for first item
-      </Text>
+            ]
+          }
+        >
+          First Item
+        </Text>
+        <Text
+          numberOfLines={2}
+          onTextLayout={[Function]}
+          selectable={false}
+          style={
+            [
+              {
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
+              },
+              [
+                {
+                  "fontFamily": "System",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.25,
+                  "lineHeight": 20,
+                },
+                [
+                  {
+                    "color": "rgba(73, 69, 79, 1)",
+                  },
+                  undefined,
+                ],
+              ],
+            ]
+          }
+        >
+          Description for first item
+        </Text>
+      </View>
     </View>
+    <View
+      style={null}
+    />
   </View>
 </View>
 `;
@@ -1197,7 +1304,6 @@ exports[`renders with a description with typeof number 1`] = `
           "flexDirection": "row",
           "width": "100%",
         },
-        null,
         undefined,
       ]
     }
@@ -1206,87 +1312,103 @@ exports[`renders with a description with typeof number 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
-          },
-          {
+            "flexDirection": "row",
             "flexGrow": 1,
             "flexShrink": 1,
-            "justifyContent": "center",
           },
-          undefined,
+          null,
         ]
       }
     >
-      <Text
-        numberOfLines={1}
-        selectable={false}
+      <View
         style={
           [
             {
-              "textAlign": "left",
+              "paddingLeft": 16,
             },
             {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
+              "flexGrow": 1,
+              "flexShrink": 1,
+              "justifyContent": "center",
             },
-            [
-              {
-                "fontFamily": "System",
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0.5,
-                "lineHeight": 24,
-              },
-              [
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                {
-                  "fontSize": 20,
-                },
-              ],
-            ],
+            undefined,
           ]
         }
       >
-        First Item
-      </Text>
-      <Text
-        numberOfLines={2}
-        onTextLayout={[Function]}
-        selectable={false}
-        style={
-          [
-            {
-              "textAlign": "left",
-            },
-            {
-              "color": "rgba(29, 27, 32, 1)",
-              "writingDirection": "ltr",
-            },
+        <Text
+          numberOfLines={1}
+          selectable={false}
+          style={
             [
               {
-                "fontFamily": "System",
-                "fontSize": 14,
-                "fontWeight": "400",
-                "letterSpacing": 0.25,
-                "lineHeight": 20,
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
               },
               [
                 {
-                  "color": "rgba(73, 69, 79, 1)",
+                  "fontFamily": "System",
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                {
-                  "color": "#f44336",
-                },
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  {
+                    "fontSize": 20,
+                  },
+                ],
               ],
-            ],
-          ]
-        }
-      >
-        123
-      </Text>
+            ]
+          }
+        >
+          First Item
+        </Text>
+        <Text
+          numberOfLines={2}
+          onTextLayout={[Function]}
+          selectable={false}
+          style={
+            [
+              {
+                "textAlign": "left",
+              },
+              {
+                "color": "rgba(29, 27, 32, 1)",
+                "writingDirection": "ltr",
+              },
+              [
+                {
+                  "fontFamily": "System",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.25,
+                  "lineHeight": 20,
+                },
+                [
+                  {
+                    "color": "rgba(73, 69, 79, 1)",
+                  },
+                  {
+                    "color": "#f44336",
+                  },
+                ],
+              ],
+            ]
+          }
+        >
+          123
+        </Text>
+      </View>
     </View>
+    <View
+      style={null}
+    />
   </View>
 </View>
 `;
