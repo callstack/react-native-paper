@@ -197,6 +197,43 @@ it('clips the content only while it animates', async () => {
   expect(getWrapperStyle()).toMatchObject({ overflow: 'visible' });
 });
 
+it('takes collapsed content out of the layout once the collapse ends', async () => {
+  await render(
+    <ListAccordion title="Accordion item 1">
+      <ListItem title="List item 1" testID="accordion-child" />
+    </ListAccordion>
+  );
+
+  const getWrapperStyle = () => {
+    const wrapper = screen.getByTestId('accordion-child', { hidden: true })
+      .parent?.parent;
+
+    if (!wrapper) {
+      throw new Error('Expected the animated wrapper');
+    }
+
+    return getAnimatedStyle(wrapper);
+  };
+
+  await userEvent.press(screen.getByText('Accordion item 1'));
+  await act(() => {
+    jest.runAllTimers();
+  });
+
+  expect(getWrapperStyle()).toMatchObject({ display: 'flex' });
+
+  await userEvent.press(screen.getByText('Accordion item 1'));
+
+  // Still shown while the collapse animates
+  expect(getWrapperStyle()).toMatchObject({ display: 'flex' });
+
+  await act(() => {
+    jest.runAllTimers();
+  });
+
+  expect(getWrapperStyle()).toMatchObject({ display: 'none' });
+});
+
 const UncontrolledAccordion = () => (
   <ListAccordion title="Accordion item 1">
     <ListItem title="List item 1" />

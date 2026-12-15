@@ -302,10 +302,14 @@ const ListAccordion = ({
   }
 
   const contentProgress = useSharedValue(isExpanded ? 1 : 0);
+  // Read by the animated style instead of `isExpanded` from its closure, so
+  // the style updates as soon as the accordion expands
+  const contentExpanded = useSharedValue(isExpanded);
 
   React.useEffect(() => {
+    contentExpanded.value = isExpanded;
     contentProgress.value = withTiming(isExpanded ? 1 : 0, timingConfig);
-  }, [isExpanded, contentProgress, timingConfig]);
+  }, [isExpanded, contentExpanded, contentProgress, timingConfig]);
 
   const contentTransitionStyle = useAnimatedStyle(() => {
     const settled = isExpanded && contentProgress.value === 1;
@@ -316,6 +320,11 @@ const ListAccordion = ({
       // Clip only while animating, so shadows and badges in the expanded
       // content are not cut off
       overflow: settled ? 'visible' : 'hidden',
+      // Once a collapse settles, take the content out of the layout and the
+      // keyboard focus order: `aria-hidden` alone leaves its controls as Tab
+      // stops while they're invisible
+      display:
+        !contentExpanded.value && contentProgress.value === 0 ? 'none' : 'flex',
     };
   });
 
@@ -450,7 +459,14 @@ const ListAccordion = ({
       </View>
 
       {contentMounted ? (
-        <Animated.View style={contentTransitionStyle} aria-hidden={!isExpanded}>
+        <Animated.View
+          // In Jest, an animated style only updates when timers run, so without
+          // this, content shown by an expand would keep the collapsed
+          // `display: 'none'` until then. On a device the animated style takes
+          // precedence, and it's `flex` too while expanded.
+          style={[contentTransitionStyle, isExpanded ? styles.shown : null]}
+          aria-hidden={!isExpanded}
+        >
           <Animated.View
             onLayout={onContentLayout}
             style={[styles.measuredContent, contentMeasureStyle]}
@@ -477,6 +493,9 @@ const styles = StyleSheet.create({
   trailingItem: {
     alignSelf: 'center',
     paddingLeft: ListTokens.leadingSpace,
+  },
+  shown: {
+    display: 'flex',
   },
   // Offsets for when `contentMeasureStyle` positions the content absolutely
   measuredContent: {

@@ -183,9 +183,13 @@ exports[`renders expanded accordion 1`] = `
     style={
       [
         {
+          "display": "flex",
           "height": "auto",
           "opacity": 1,
           "overflow": "visible",
+        },
+        {
+          "display": "flex",
         },
       ]
     }
