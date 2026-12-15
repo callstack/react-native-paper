@@ -397,8 +397,9 @@ const DataTablePagination = ({
         // Without a visible range, the page position is still text for screen
         // readers: a name on an empty element is dropped on the web and
         // Android, and a zero-size element is skipped on iOS. The spacer keeps
-        // the gap the empty label used to take.
-        <View style={styles.label}>
+        // the gap the empty label used to take, and spans the full height so
+        // the status starts above the buttons: iOS and Android read by position.
+        <View style={[styles.label, styles.statusSpacer]}>
           <Text
             variant="bodySmall"
             theme={themeOverrides}
@@ -449,6 +450,9 @@ const styles = StyleSheet.create({
   },
   iconsContainer: {
     flexDirection: 'row',
+  },
+  statusSpacer: {
+    alignSelf: 'stretch',
   },
   visuallyHidden: {
     position: 'absolute',
