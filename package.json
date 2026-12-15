@@ -8,7 +8,8 @@
   "files": [
     "src",
     "lib",
-    "babel.js"
+    "babel.js",
+    "!**/test-utils.*"
   ],
   "sideEffects": false,
   "repository": {

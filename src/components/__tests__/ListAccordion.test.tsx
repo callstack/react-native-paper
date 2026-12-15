@@ -1,6 +1,8 @@
+import * as React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { getAnimatedStyle } from 'react-native-reanimated';
 
 import { act, fireEvent, render, screen, userEvent } from '../../test-utils';
 import { red500 } from '../../theme/colors';
@@ -181,16 +183,67 @@ it('clips the content only while it animates', async () => {
   await userEvent.press(screen.getByText('Accordion item 1'));
 
   // The child sits in a measuring view inside the animated wrapper
-  const getWrapper = () => screen.getByTestId('accordion-child').parent?.parent;
+  const getWrapperStyle = () => {
+    const wrapper = screen.getByTestId('accordion-child').parent?.parent;
 
-  expect(getWrapper()).toHaveStyle({ overflow: 'hidden' });
+    if (!wrapper) {
+      throw new Error('Expected the animated wrapper');
+    }
+
+    return getAnimatedStyle(wrapper);
+  };
+
+  expect(getWrapperStyle()).toMatchObject({ overflow: 'hidden' });
 
   await act(() => {
     jest.runAllTimers();
   });
 
-  expect(getWrapper()).not.toHaveStyle({ overflow: 'hidden' });
+  expect(getWrapperStyle()).toMatchObject({ overflow: 'visible' });
 });
+
+const UncontrolledAccordion = () => (
+  <ListAccordion title="Accordion item 1">
+    <ListItem title="List item 1" />
+  </ListAccordion>
+);
+
+const ControlledAccordion = () => {
+  const [expanded, setExpanded] = React.useState(false);
+
+  return (
+    <ListAccordion
+      title="Accordion item 1"
+      expanded={expanded}
+      onPress={() => setExpanded((value) => !value)}
+    >
+      <ListItem title="List item 1" />
+    </ListAccordion>
+  );
+};
+
+it.each([
+  ['an uncontrolled', UncontrolledAccordion],
+  ['a controlled', ControlledAccordion],
+])(
+  'does not log an act warning when the expand animation of %s accordion ends',
+  async (_label, Accordion) => {
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    await render(<Accordion />);
+
+    await userEvent.press(screen.getByText('Accordion item 1'));
+
+    // The animation ends outside `act`, as it does when a test waits for it
+    jest.runAllTimers();
+    await Promise.resolve();
+
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(screen.getByText('List item 1')).toBeOnTheScreen();
+  }
+);
 
 describe('ListAccordion', () => {
   it('should not throw an error when id={0}', async () => {

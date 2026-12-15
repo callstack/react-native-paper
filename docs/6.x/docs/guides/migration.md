@@ -162,10 +162,12 @@ These components no longer take a `rippleColor` prop. They derive the ripple col
 TypeScript reports an error, and in JavaScript the prop is ignored. `FAB`, `FAB.Group` and `AnimatedFAB` changed too, see [FAB](#fab). To use your own ripple color, build the pressable element with `TouchableRipple`, which keeps its `rippleColor` prop:
 
 ```tsx
-<TouchableRipple rippleColor="#FF000020" onPress={onPress}>
+<TouchableRipple rippleColor="#FF0000" onPress={onPress}>
   <Text>Press me</Text>
 </TouchableRipple>
 ```
+
+Pass an opaque color: `TouchableRipple` applies the pressed opacity itself, see [TouchableRipple](#touchableripple).
 
 Components built on `TouchableRipple` that extend its props still take `rippleColor`, such as `IconButton` (and so `Appbar.Action` and `TextInput.Icon`), `List.Item` and `DataTable.Row`.
 
@@ -302,9 +304,10 @@ The 6.x color scheme has new roles, and three 5.x roles were removed:
 | `surfaceContainerLowest`, `surfaceContainerLow`, `surfaceContainer`, `surfaceContainerHigh`, `surfaceContainerHighest`          | Added                                                       |
 | `surfaceDim`, `surfaceBright`                                                                                                   | Added                                                       |
 | `primaryFixed`, `primaryFixedDim`, `onPrimaryFixed`, `onPrimaryFixedVariant`, and the same roles for `secondary` and `tertiary` | Added                                                       |
-| `stateLayerPressed`                                                                                                             | Added: the default ripple color                             |
 | `surfaceDisabled`, `onSurfaceDisabled`                                                                                          | Removed: disabled states use `onSurface` at a lower opacity |
 | `backdrop`                                                                                                                      | Removed: the `Modal` overlay uses `scrim` at 32% opacity    |
+
+If your app was written for a 6.0 alpha build, `theme.colors.stateLayerPressed` was removed: it was `onSurface` with the pressed opacity (0.10) baked in, and `TouchableRipple` now applies that opacity itself. Use `onSurface`, or the color of the content the ripple is on, see [TouchableRipple](#touchableripple).
 
 Components read the new roles: for example, a filled `TextInput` and the `Switch` track use `surfaceContainerHighest`, `Dialog` and `Searchbar` use `surfaceContainerHigh`, and `NavigationBar` uses `surfaceContainer`. `PaperProvider` fills a role your theme doesn't set from `LightTheme` or `DarkTheme`, without a warning, so in an app with its own 5.x color scheme these components take Paper's default colors. Regenerate your scheme with every role, for example with the [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/), or add the new roles to it.
 
@@ -350,7 +353,7 @@ In 5.x, each of these components multiplied `roundness` by a fixed number, and t
 | `medium`         | 12      | 3              | `Card`                                         |
 | `large`          | 16      | 4              | `FAB` and `FAB.Extended` at the default `size` |
 | `largeIncreased` | 20      | 5              | `SegmentedButtons`                             |
-| `extraLarge`     | 28      | 7              | `Dialog`, `Searchbar` (`mode="bar"`)           |
+| `extraLarge`     | 28      | 7              | `Dialog`, `Searchbar` (`mode="contained"`)     |
 
 `Button` (5.x multiplier 5) is a full pill by default and doesn't read a corner role at rest. With `shape="square"` it reads the corner of its `size`, as listed in the Button section's [Style](#style) notes: `medium` at the default `small` size.
 
@@ -698,6 +701,68 @@ const theme = {
 };
 ```
 
+`Banner` no longer takes `children`. Pass the text as the `message` string, and anything that isn't plain text, such as a `TextInput`, as `content`. TypeScript reports `children`, and in JavaScript they're ignored:
+
+```diff
+-<Banner visible={visible} actions={actions}>
+-  There was a problem processing a transaction on your credit card.
+-</Banner>
++<Banner
++  visible={visible}
++  actions={actions}
++  message="There was a problem processing a transaction on your credit card."
++/>
+```
+
+The message is plain text, so rich inline text such as bold words or links goes. Put it in `content`, which renders below the message, outside the message's `Text` and outside the live region. A `TextInput` in `content` keeps its focus while you type on iOS, which it didn't inside the message:
+
+```diff
+-<Banner visible={visible} actions={actions}>
+-  Confirm your email
+-  <TextInput label="Email" value={email} onChangeText={setEmail} />
+-</Banner>
++<Banner
++  visible={visible}
++  actions={actions}
++  message="Confirm your email"
++  content={<TextInput label="Email" value={email} onChangeText={setEmail} />}
++/>
+```
+
+A hidden `Banner` is now inert while it animates out, then its message, content and actions unmount. The content loses its local state on hide.
+
+`onShowAnimationFinished` and `onHideAnimationFinished` run only after a `visible` change whose animation finished, not on mount or when interrupted. Under [reduce motion](#reduce-motion) the animation takes 0 ms and still counts as finished.
+
+At most 2 actions render, the rest are ignored with a dev warning. On a window 600dp or wider the actions sit next to the message, and drop below it when they would leave it less than half the banner's width. The breakpoint follows the window, not the banner.
+
+The message no longer has the `alert` role. Screen readers announce it politely when the banner goes from hidden to visible, not when it mounts visible or when `message` or `urgent` changes. The content isn't announced. Set the new `urgent` prop for messages that should interrupt:
+
+```diff
+-<Banner visible={visible} actions={actions}>
+-  Your payment failed.
+-</Banner>
++<Banner
++  visible={visible}
++  actions={actions}
++  message="Your payment failed."
++  urgent
++/>
+```
+
+In tests with React Native Testing Library, `getByRole('alert')` no longer finds the banner, with or without `urgent`. Find the message by its text instead:
+
+```diff
+-screen.getByRole('alert');
++screen.getByText('Your payment failed.');
+```
+
+The icon is hidden from screen readers. Set `iconAccessibilityLabel` if it carries its own meaning.
+
+When a focused action is removed, focus moves to the action that takes its place, or the one before it, or the message:
+
+- **Web:** keyboard focus moves. On hide, focus returns to the element that had it when the banner showed.
+- **iOS and Android:** the screen reader cursor moves if the action was just pressed. Keyboard focus doesn't move, and nothing is restored on hide.
+
 ### DataTable
 
 - `DataTable.Title` text has a letter spacing of 0.5, and its sort icon rotates with the `standard` easing curve instead of ease-in-out.
@@ -709,6 +774,19 @@ const theme = {
 
 ### Tooltip
 
+The trigger is now a render function. Spread the props it receives onto the trigger element, so the tooltip can attach its handlers and accessibility props without cloning the element:
+
+```diff
+- <Tooltip title="Print">
+-   <Appbar.Action icon="printer" onPress={handlePrint} />
+- </Tooltip>
++ <Tooltip title="Print">
++   {(props) => (
++     <Appbar.Action {...props} icon="printer" onPress={handlePrint} />
++   )}
++ </Tooltip>
+```
+
 `Tooltip` no longer reads positioning styles such as `position: 'absolute'` from the `style` of the wrapped element. Apply them to a parent `View` wrapping the `Tooltip` instead.
 
 e.g.:
@@ -719,10 +797,51 @@ e.g.:
 - </Tooltip>
 + <View style={{ position: 'absolute', right: 16, bottom: 16 }}>
 +   <Tooltip title="Add">
-+     <FAB icon="plus" />
++     {(props) => <FAB {...props} icon="plus" />}
 +   </Tooltip>
 + </View>
 ```
+
+The tooltip now follows the Material Design 3 plain tooltip:
+
+- It uses the `inverseSurface` container and `inverseOnSurface` text in the `bodySmall` type style, instead of `onSurface` and `surface` in `labelLarge`.
+- It has 8dp horizontal padding, a 24dp minimum height and a 40dp minimum width, and long titles wrap onto up to three lines at a 320dp width, instead of being cut to one line.
+- It fades in and out, and appears 4dp away from the trigger, below it or above it when there's no room. It keeps at least 8dp from the left and right screen edges, and from the top one when it's too tall for either side.
+- In right-to-left layouts it is placed from the trailing edge.
+
+On web, the tooltip also opens when the trigger gets keyboard focus, and the trigger is described by the tooltip through `aria-describedby`. On iOS and Android, the trigger gets the title as its `accessibilityHint`. For a trigger without a visible label, such as an icon button, set `titleAsAriaLabel` so the title becomes its `aria-label` on every platform instead.
+
+`Tooltip.Rich` is new. It shows an optional title, supporting text and action buttons, and uses the same render function for its trigger. Pressing the trigger toggles the tooltip, so the trigger's own `onPress` replaces it. Use a trigger without an `onPress`, or call both:
+
+```tsx
+<Tooltip.Rich
+  title="Add to library"
+  content="Save this item to read it later."
+  actions={({ dismiss }) => (
+    <Button mode="text" onPress={dismiss}>
+      Learn more
+    </Button>
+  )}
+>
+  {(props) => (
+    <IconButton
+      {...props}
+      icon="information-outline"
+      aria-label="More info"
+      onPress={() => {
+        props.onPress?.();
+        handleInfoPress();
+      }}
+    />
+  )}
+</Tooltip.Rich>
+```
+
+While a rich tooltip is open on iOS and Android, a press on another rich tooltip's trigger only switches the tooltips, so that trigger's own `onPress` doesn't run.
+
+On iOS and Android, its trigger gets the title and the content as its `accessibilityHint`. For an element `content`, that's the text it passes as `children`, so text a custom component renders itself isn't read. Give an icon-only trigger its own `aria-label`.
+
+A rich tooltip closes on a press outside it, on a press on an action that calls `dismiss`, on another press on the trigger, when the screen size changes and on the VoiceOver escape gesture on iOS. The Android back button isn't taken by the tooltip, so it still goes back. On web it opens on hover and on keyboard focus, and closes on Escape and when the pointer or the focus leaves both the trigger and the tooltip. The down arrow key on the trigger moves focus into the actions, and focus that was in the tooltip goes back to the trigger when it closes.
 
 ### BottomNavigation
 
@@ -1278,6 +1397,100 @@ The misspelled `traileringIcon` props have been renamed:
 />
 ```
 
+### Snackbar
+
+The message is passed via the `message` prop instead of `children`:
+
+```diff
+<Snackbar
+  visible={visible}
+  onDismiss={onDismiss}
++ message="Changes saved"
+  action={{ label: 'Undo', onPress: () => {} }}
+->
+-  Changes saved
+-</Snackbar>
++/>
+```
+
+Passing arbitrary nodes as the message is no longer supported, so compose the
+message as a string. The `contentStyle` prop was renamed to `messageStyle`, and
+it styles the message text rather than a wrapper around arbitrary children.
+
+The message shows at most two lines. Longer text, which used to wrap onto as
+many lines as it needed, is now truncated, so keep the message short.
+
+The `action` prop no longer accepts every `Button` prop. Only `label`,
+`onPress`, `'aria-label'`, `testID` and `style` are used, and other keys,
+such as `labelStyle`, `numberOfLines`, `accessibilityLabel` or `hitSlop`, are
+ignored. As with the other [accessibility props](#accessibility-props), the
+action's label for screen readers is now `'aria-label'`. The action button's
+own horizontal margins were replaced by the MD3 layout, so a `style` that
+compensated for them may need to be removed.
+
+```diff
+<Snackbar
+  visible={visible}
+  onDismiss={onDismiss}
+  message="Changes saved"
+  action={{
+    label: 'Undo',
+    onPress: () => {},
+-   accessibilityLabel: 'Undo deleting the item',
++   'aria-label': 'Undo deleting the item',
+-   labelStyle: { fontWeight: 'bold' },
+-   compact: true,
+  }}
+/>
+```
+
+The default `elevation` changed from `2` to `3`. Pass `elevation={2}` to keep
+the previous shadow.
+
+The Snackbar now renders in a `Portal` on its own, so it overlays all other
+content, and you no longer need to wrap it in a `Portal`. It needs a
+`Portal.Host`, which `PaperProvider` already provides, and it's pinned to the
+bottom of the Portal host rather than of its parent. Set `portal={false}` to
+keep it inside the parent instead, for example when the Snackbar should appear
+above a React Native `Modal`, which sits above the root Portal host.
+
+```diff
+-<Portal>
+-  <Snackbar visible={visible} onDismiss={onDismiss} message="Changes saved" />
+-</Portal>
++<Snackbar visible={visible} onDismiss={onDismiss} message="Changes saved" />
+```
+
+Pinned to the bottom of the Portal host, the Snackbar covers a bottom tab bar.
+Lift it above the tab bar with `wrapperStyle`, or pass `portal={false}` to
+render it inside the screen. The wrapper pads the bottom by the safe area
+inset, which a tab bar's height already includes:
+
+```tsx
+<Snackbar
+  visible={visible}
+  onDismiss={onDismiss}
+  message="Changes saved"
+  wrapperStyle={{ bottom: tabBarHeight, paddingBottom: 0 }}
+/>
+```
+
+The bar is at most 600dp wide and is centered on wide windows. The 8dp gap
+to the screen edges is now the padding of the wrapper, so a horizontal margin
+in `style` no longer has any effect. Change the gap with `wrapperStyle`
+instead. The wrapper's padding also holds the safe area insets, so add them
+back if the window has any:
+
+```diff
+<Snackbar
+  visible={visible}
+  onDismiss={onDismiss}
+  message="Changes saved"
+- style={{ marginHorizontal: 16 }}
++ wrapperStyle={{ paddingHorizontal: 16 }}
+/>
+```
+
 ### Divider
 
 | v5          | v6                                         |
@@ -1369,6 +1582,27 @@ The close button (`onClose`) now fills the trailing 34dp column reserved for it,
 `hitSlop` now works on web: the touchable renders an invisible target that extends past its bounds. An ancestor with `overflow: 'hidden'` or a scroll view clips it, as on Android.
 
 `TouchableRipple` draws the keyboard focus ring and takes a new `focusRing` prop. See [Focus indicator](#focus-indicator).
+
+`rippleColor` is now the base color of the ripple, and `TouchableRipple` applies the Material Design 3 pressed opacity (0.10) on top of it: as the ripple's `alpha` on Android, on the highlight on iOS, and in the color on web, where the hover layer takes the hover opacity (0.08). The opacity multiplies the color's own alpha, so a translucent color you passed in 5.x now draws much fainter. Pass the opaque color instead:
+
+```diff
+-<TouchableRipple rippleColor="rgba(0, 0, 0, .32)" onPress={onPress}>
++<TouchableRipple rippleColor="rgb(0, 0, 0)" onPress={onPress}>
+```
+
+The default ripple color is `theme.colors.onSurface`. The opacity also fills in the `alpha` of a `background` whose `color` is set and that sets no `alpha` of its own. An `underlayColor` is drawn on iOS as it is, without the opacity. On Android with React Native 0.85 or older, which ignore the ripple's `alpha`, the opacity goes into the color, and a color that can't take it, such as a `PlatformColor`, is swapped for the `onSurface` of `LightTheme` or `DarkTheme`.
+
+`rippleColor` can't make the pressed layer stronger than the Material Design 3 opacity, since the opacity multiplies its alpha. To keep a 5.x ripple that was stronger, pass an `underlayColor` for iOS, which is drawn as it is, and a `background` with its own `alpha` for Android: the opacity only fills in an `alpha` that the `background` doesn't set. On React Native 0.85 or older, that `alpha` goes into the color instead. The `background` replaces the ripple that `TouchableRipple` builds from its props, so set `borderless` and `foreground` in it if you need them. On web, which uses only `rippleColor`, there is no way to make the pressed layer stronger.
+
+```diff
+-<TouchableRipple rippleColor="rgba(203, 218, 241, 0.3)" onPress={onPress}>
++<TouchableRipple
++  rippleColor="rgb(203, 218, 241)"
++  underlayColor="rgba(203, 218, 241, 0.3)"
++  background={{ color: 'rgb(203, 218, 241)', alpha: 0.3 }}
++  onPress={onPress}
++>
+```
 
 On web, the hover layer is now a CSS background image. It paints on top of a `backgroundColor` that you set through `style`. While the touchable is hovered, it replaces a `backgroundImage`, such as a gradient, that you set through `style`. The hover layer no longer fades in and out. It shows and hides at once, as in Material Web.
 

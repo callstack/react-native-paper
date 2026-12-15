@@ -73,7 +73,50 @@ export default function ArabicSection({ children }) {
 
 On the Web, `LocaleProvider` also lays out its part of the tree in that direction, including menus, dialogs and other content it opens in a `Portal`. It renders a wrapper with the `dir` attribute that doesn't take part in the layout, so you don't need to set `dir` yourself.
 
-On Android and iOS, `I18nManager` sets the layout direction for the whole app, and `LocaleProvider` doesn't change it. It only changes the direction that Paper's components read, so rows and `start`/`end` styles in the subtree keep the app's direction.
+On Android and iOS, `I18nManager` sets the layout direction for the whole app, and `LocaleProvider` doesn't change it. It only changes the direction that Paper's components read, so rows and `start`/`end` styles in the subtree keep the app's direction. To lay out the subtree in the same direction, also wrap it in a `View` with the [`direction`](https://reactnative.dev/docs/layout-props#direction) style. Here is the same section with the wrapper added:
+
+```js
+import * as React from 'react';
+import { View } from 'react-native';
+import { LocaleProvider } from 'react-native-paper';
+
+export default function ArabicSection({ children }) {
+  return (
+    <LocaleProvider direction="rtl">
+      <View style={{ direction: 'rtl' }}>
+        {/* Paper's components here use the RTL direction and layout */}
+        {children}
+      </View>
+    </LocaleProvider>
+  );
+}
+```
+
+This works in both directions, so `direction: 'ltr'` lays out a left-to-right subtree in a right-to-left app.
+
+The `View` doesn't reach content that Paper opens in a `Portal`, because that content renders at the `PaperProvider`'s portal host outside the wrapper. A `Dialog` opened from the subtree still reads the subtree's direction, but keeps the app's layout direction. Pass the same `direction` style to the `Dialog` to lay out its title, content and actions in that direction:
+
+```js
+import * as React from 'react';
+import { Button, Dialog, Text } from 'react-native-paper';
+
+export default function ArabicDialog({ visible, onDismiss }) {
+  return (
+    <Dialog
+      visible={visible}
+      onDismiss={onDismiss}
+      title="Alert"
+      content={<Text>This is a right-to-left dialog</Text>}
+      actions={[
+        <Button key="ok" onPress={onDismiss}>
+          OK
+        </Button>,
+      ]}
+      style={{ direction: 'rtl' }}
+    />
+  );
+}
+```
 
 ## Reading the current direction
 

@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Platform } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, userEvent } from '@testing-library/react-native';
@@ -67,6 +67,62 @@ it('keeps stacked labels on one line', async () => {
 
   expect(screen.getByText('Route: 0')).toHaveProp('numberOfLines', 1);
   expect(screen.getByText('Route: 0')).toHaveProp('ellipsizeMode', 'tail');
+});
+
+describe('at a large font scale', () => {
+  const renderAtFontScale = async (
+    os: typeof Platform.OS,
+    props: Partial<ComponentProps<typeof NavigationBar>> = {}
+  ) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    jest
+      .mocked(useWindowDimensions)
+      .mockReturnValue({ width: 393, height: 852, scale: 2, fontScale: 2 });
+
+    await render(
+      <NavigationBar
+        navigationState={createState(0, 3)}
+        onTabPress={jest.fn()}
+        {...props}
+      />
+    );
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    // Back to the font scale of 1 that `jest/testSetup.js` mocks.
+    jest
+      .mocked(useWindowDimensions)
+      .mockReturnValue({ width: 750, height: 0, scale: 1, fontScale: 1 });
+  });
+
+  // Android converts `lineHeight` without the font size cap, so the label's
+  // line height is reduced by the ratio of the capped to the system font scale.
+  it.each([
+    ['the default multiplier of 1', undefined, 8],
+    ['a multiplier of 1.5', 1.5, 12],
+    ['no cap', 0, 16],
+  ])(
+    'sets the label line height on Android with %s',
+    async (_, labelMaxFontSizeMultiplier, lineHeight) => {
+      await renderAtFontScale('android', { labelMaxFontSizeMultiplier });
+
+      expect(screen.getByText('Route: 0')).toHaveStyle({ lineHeight });
+    }
+  );
+
+  it('reduces the label line height in the horizontal variant on Android', async () => {
+    await renderAtFontScale('android', { variant: 'horizontal' });
+
+    expect(screen.getByText('Route: 0')).toHaveStyle({ lineHeight: 8 });
+  });
+
+  // iOS already applies `maxFontSizeMultiplier` to `lineHeight`.
+  it('leaves the label line height to the platform on iOS', async () => {
+    await renderAtFontScale('ios');
+
+    expect(screen.getByText('Route: 0')).toHaveStyle({ lineHeight: 16 });
+  });
 });
 
 it('exposes the tabs pattern through accessibility roles', async () => {

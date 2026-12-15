@@ -95,12 +95,15 @@ const TouchableRipple = ({
     target.onBlur?.();
   };
 
-  const { calculatedRippleColor, calculatedUnderlayColor } =
-    getTouchableRippleColors({
-      theme,
-      rippleColor,
-      underlayColor,
-    });
+  const {
+    calculatedRippleColor,
+    calculatedUnderlayColor,
+    calculatedUnderlayOpacity,
+  } = getTouchableRippleColors({
+    theme,
+    rippleColor,
+    underlayColor,
+  });
 
   const useForeground =
     Platform.OS === 'android' && Platform.Version >= ANDROID_VERSION_PIE;
@@ -138,7 +141,7 @@ const TouchableRipple = ({
   if (TouchableRipple.supported) {
     const androidRipple = rippleEffectEnabled
       ? (getAndroidRippleBackground({ theme, background }) ?? {
-          color: getAndroidRippleColor({
+          ...getAndroidRippleColor({
             theme,
             rippleColor: calculatedRippleColor,
           }),
@@ -181,7 +184,10 @@ const TouchableRipple = ({
             <View
               style={[
                 styles.underlay,
-                { backgroundColor: calculatedUnderlayColor },
+                {
+                  backgroundColor: calculatedUnderlayColor,
+                  opacity: calculatedUnderlayOpacity,
+                },
               ]}
             />
           )}
