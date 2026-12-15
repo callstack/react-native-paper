@@ -33,6 +33,25 @@ export const getNodeText = (node: React.ReactNode): string | undefined => {
   return undefined;
 };
 
+/**
+ * Whether any child, such as one of an array from `map`, is an element. An
+ * element can be a control with its own role and state, so it can't be
+ * described as text or hidden behind a row label.
+ */
+export const hasElementChild = (children: React.ReactNode): boolean =>
+  React.Children.toArray(children).some(React.isValidElement);
+
+/**
+ * Whether every child is an element, so the children render as written
+ * instead of inside a `Text`, where a control would be inlined into the text.
+ * Mixed text and elements stay in a `Text`: bare text can't render in a view.
+ */
+export const rendersElementsOnly = (children: React.ReactNode): boolean => {
+  const nodes = React.Children.toArray(children);
+
+  return nodes.length > 0 && nodes.every(React.isValidElement);
+};
+
 type LabelledProps = {
   'aria-label'?: string;
   accessibilityLabel?: string;

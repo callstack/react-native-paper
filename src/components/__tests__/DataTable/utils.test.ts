@@ -1,3 +1,5 @@
+import * as React from 'react';
+
 import { describe, expect, it } from '@jest/globals';
 
 import {
@@ -6,6 +8,8 @@ import {
   defaultFormatRowPosition,
   getElementLabel,
   getNodeText,
+  hasElementChild,
+  rendersElementsOnly,
 } from '../../DataTable/utils';
 
 describe('getNodeText', () => {
@@ -110,5 +114,31 @@ describe('composeRowLabel', () => {
     expect(
       composeRowLabel({ cellLabels: [], formatRowPosition: null })
     ).toBeUndefined();
+  });
+});
+
+const element = (key: string) => React.createElement(React.Fragment, { key });
+
+describe('hasElementChild', () => {
+  it('finds an element in an array, as from map', () => {
+    expect(hasElementChild([element('a'), 'text'])).toBe(true);
+  });
+
+  it('finds none in plain text', () => {
+    expect(hasElementChild(['Frozen ', 'yogurt', 159])).toBe(false);
+  });
+});
+
+describe('rendersElementsOnly', () => {
+  it('renders an array of elements as written', () => {
+    expect(rendersElementsOnly([element('a'), element('b')])).toBe(true);
+  });
+
+  it('keeps text mixed with elements in a Text', () => {
+    expect(rendersElementsOnly(['Total ', element('a')])).toBe(false);
+  });
+
+  it('keeps nothing in a Text', () => {
+    expect(rendersElementsOnly(null)).toBe(false);
   });
 });

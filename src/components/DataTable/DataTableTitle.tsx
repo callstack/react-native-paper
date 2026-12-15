@@ -21,7 +21,12 @@ import { useAlignStyles, useColumn } from './DataTableColumnsContext';
 import { DataTableContext } from './DataTableContext';
 import { LINE_HEIGHT, SORT_ICON_SIZE, TITLE_VERTICAL_PADDING } from './tokens';
 import useReflowedNumberOfLines from './useReflowedNumberOfLines';
-import { defaultSortAccessibilityLabels, getElementLabel } from './utils';
+import {
+  defaultSortAccessibilityLabels,
+  getElementLabel,
+  hasElementChild,
+  rendersElementsOnly,
+} from './utils';
 import type { SortAccessibilityLabels } from './utils';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
@@ -178,9 +183,7 @@ const DataTableTitle = ({
     return undefined;
   }, [registerColumnLabel, columnIndex, columnLabel]);
 
-  const describable = !React.Children.toArray(children).some(
-    React.isValidElement
-  );
+  const describable = !hasElementChild(children);
 
   const previousSortDirection = React.useRef(sortDirection);
 
@@ -321,7 +324,7 @@ const DataTableTitle = ({
     <>
       {icon}
 
-      {React.isValidElement(children) ? (
+      {rendersElementsOnly(children) ? (
         // An element, such as a select-all Checkbox, renders as written, like
         // in DataTable.Cell. Inside a Text it would be inlined into the text:
         // clipped by `numberOfLines` and unreachable on iOS.

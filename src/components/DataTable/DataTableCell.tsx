@@ -21,6 +21,8 @@ import {
   getExplicitLabel,
   getNodeText,
   getScreenReaderUnitProps,
+  hasElementChild,
+  rendersElementsOnly,
 } from './utils';
 import hasTouchHandler from '../../utils/hasTouchHandler';
 import webAriaProps from '../../utils/webAriaProps';
@@ -165,10 +167,11 @@ const DataTableCell = ({
   const registerCell = row?.registerCell;
   const cellId = React.useId();
 
+  // Any element, including one of an array from `map`, may be a control.
+  const holdsElement = hasElementChild(children);
+
   const describable =
-    !interactive &&
-    !React.isValidElement(children) &&
-    (explicitLabel != null || text != null);
+    !interactive && !holdsElement && (explicitLabel != null || text != null);
 
   const labelInRow =
     explicitLabel ?? composeCellLabel({ columnLabel, value: text });
@@ -193,7 +196,7 @@ const DataTableCell = ({
     !interactive &&
     // An element child renders verbatim; naming the cell would hide its own
     // role and state behind this label.
-    !React.isValidElement(children) &&
+    !holdsElement &&
     value != null;
 
   // The cell speaks for itself only when it is an accessibility element of its
@@ -282,8 +285,8 @@ const CellContent = ({
   textStyle?: StyleProp<TextStyle>;
   numberOfLines?: number;
 }) => {
-  if (React.isValidElement(children)) {
-    return children;
+  if (rendersElementsOnly(children)) {
+    return <>{children}</>;
   }
 
   return (

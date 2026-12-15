@@ -35,7 +35,9 @@ export type Props = Omit<
    * Content of the `DataTableRow`. Put all content in `DataTable.Cell`s: on
    * iOS and Android a row of plain-text cells is announced as one item. A row
    * with content outside any cell gives one screen reader stop per cell
-   * instead, so that content stays reachable.
+   * instead, so that content stays reachable. A component of your own that
+   * renders cells should render nothing else, since the row can't see the
+   * rest of its output.
    */
   children: React.ReactNode;
   /**
@@ -322,16 +324,33 @@ DataTableRow.displayName = 'DataTable.Row';
 
 /**
  * Wraps every child that is not a `DataTable.Cell` in a slot its cells report.
+ * Fragments are looked into, so content next to a cell in a fragment gets a
+ * slot of its own. A component of your own is one slot: the row can't tell
+ * what it renders besides its cells.
  */
-const slotChildren = (children: React.ReactNode) => {
+const slotChildren = (
+  children: React.ReactNode,
+  prefix = ''
+): { content: React.ReactNode; slots: string[] } => {
   const slots: string[] = [];
 
   const content = React.Children.map(children, (child, index) => {
-    if (!React.isValidElement(child) || child.type === DataTableCell) {
+    if (
+      !React.isValidElement<{ children?: React.ReactNode }>(child) ||
+      child.type === DataTableCell
+    ) {
       return child;
     }
 
-    const slot = String(index);
+    const slot = `${prefix}${index}`;
+
+    if (child.type === React.Fragment) {
+      const inner = slotChildren(child.props.children, `${slot}.`);
+      slots.push(...inner.slots);
+
+      return <React.Fragment key={child.key}>{inner.content}</React.Fragment>;
+    }
+
     slots.push(slot);
 
     return (

@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  AccessibilityInfo,
   PixelRatio,
   Platform,
   Pressable,
@@ -26,6 +27,7 @@ import { LightTheme } from '../../../theme/schemes';
 import Checkbox from '../../Checkbox';
 import type { DataTableColumn } from '../../DataTable/columns';
 import DataTable from '../../DataTable/DataTable';
+import IconButton from '../../IconButton/IconButton';
 
 const columns: readonly DataTableColumn[] = [
   { key: 'name', flex: 2 },
@@ -306,6 +308,68 @@ describe('DataTable.Row', () => {
     expect(screen.getByLabelText('Dessert, Frozen yogurt')).toBeOnTheScreen();
   });
 
+  it('keeps a cell holding an array of controls out of the row label', async () => {
+    const actions = ['Edit', 'Delete'];
+
+    await render(
+      <Table>
+        <DataTable.Row testID="row" index={2}>
+          <DataTable.Cell column="name">Frozen yogurt</DataTable.Cell>
+          <DataTable.Cell column="calories" aria-label="Actions">
+            {actions.map((action) => (
+              <IconButton
+                key={action}
+                icon="pencil"
+                aria-label={action}
+                onPress={() => {}}
+              />
+            ))}
+          </DataTable.Cell>
+        </DataTable.Row>
+      </Table>
+    );
+
+    // A `map` result is an array, not one element, and must not pass as text.
+    expect(screen.getByTestId('row')).not.toHaveProp('accessible', true);
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeOnTheScreen();
+  });
+
+  it('keeps content next to a cell in a fragment reachable', async () => {
+    await render(
+      <Table>
+        <DataTable.Row testID="row" index={2}>
+          <>
+            <DataTable.Cell column="name">Frozen yogurt</DataTable.Cell>
+            <Text>Updated today</Text>
+          </>
+        </DataTable.Row>
+      </Table>
+    );
+
+    expect(screen.getByTestId('row')).not.toHaveProp('accessible', true);
+    expect(screen.getByText('Updated today')).toBeOnTheScreen();
+  });
+
+  it('announces a row of cells in a fragment as one item', async () => {
+    await render(
+      <Table>
+        <DataTable.Row index={2}>
+          <>
+            <DataTable.Cell column="name">Frozen yogurt</DataTable.Cell>
+            <DataTable.Cell column="calories">159</DataTable.Cell>
+          </>
+        </DataTable.Row>
+      </Table>
+    );
+
+    expect(
+      screen.getByRole('row', {
+        name: 'Dessert, Frozen yogurt, Calories, 159, row 3 of 6',
+      })
+    ).toBeOnTheScreen();
+  });
+
   it('keeps a component that renders no cell reachable', async () => {
     const Note = () => <Text>Updated today</Text>;
 
@@ -497,6 +561,116 @@ describe('DataTable.Row', () => {
     // and the checkbox would be out of reach.
     expect(screen.getByTestId('row')).toHaveProp('accessible', false);
     expect(screen.getByTestId('row-checkbox')).toBeOnTheScreen();
+  });
+});
+
+describe('DataTable.Title sort announcement', () => {
+  let announce: jest.SpiedFunction<
+    typeof AccessibilityInfo.announceForAccessibility
+  >;
+
+  beforeEach(() => {
+    // The React Native preset already mocks AccessibilityInfo, so the spy
+    // starts with earlier tests' calls on it.
+    announce = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockImplementation(() => {});
+    announce.mockClear();
+  });
+
+  afterEach(() => {
+    announce.mockRestore();
+  });
+
+  const SortedTable = ({
+    sortedBy,
+    direction,
+    labels,
+  }: {
+    sortedBy: 'name' | 'calories';
+    direction: 'ascending' | 'descending';
+    labels?: React.ComponentProps<
+      typeof DataTable.Title
+    >['sortAccessibilityLabels'];
+  }) => (
+    <DataTable columns={tableColumns}>
+      <DataTable.Header>
+        <DataTable.Title
+          column="name"
+          onPress={() => {}}
+          sortDirection={sortedBy === 'name' ? direction : undefined}
+          sortAccessibilityLabels={labels}
+        >
+          Dessert
+        </DataTable.Title>
+        <DataTable.Title
+          column="calories"
+          onPress={() => {}}
+          sortDirection={sortedBy === 'calories' ? direction : undefined}
+          sortAccessibilityLabels={labels}
+        >
+          Calories
+        </DataTable.Title>
+      </DataTable.Header>
+    </DataTable>
+  );
+
+  it('does not announce the sort a table mounts with', async () => {
+    await render(<SortedTable sortedBy="name" direction="ascending" />);
+
+    expect(announce).not.toHaveBeenCalled();
+  });
+
+  it('announces a new direction once, with the column name', async () => {
+    const view = await render(
+      <SortedTable sortedBy="name" direction="ascending" />
+    );
+
+    await view.rerender(<SortedTable sortedBy="name" direction="descending" />);
+
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Dessert, sorted descending');
+  });
+
+  it('announces only the column that gained the sort', async () => {
+    const view = await render(
+      <SortedTable sortedBy="name" direction="ascending" />
+    );
+
+    await view.rerender(
+      <SortedTable sortedBy="calories" direction="ascending" />
+    );
+
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Calories, sorted ascending');
+  });
+
+  it('announces with localized wording', async () => {
+    const labels = {
+      ascending: 'rosnąco',
+      descending: 'malejąco',
+    };
+    const view = await render(
+      <SortedTable sortedBy="name" direction="ascending" labels={labels} />
+    );
+
+    await view.rerender(
+      <SortedTable sortedBy="name" direction="descending" labels={labels} />
+    );
+
+    expect(announce).toHaveBeenCalledWith('Dessert, malejąco');
+  });
+
+  it('leaves the announcement to the screen reader on the web', async () => {
+    Platform.OS = 'web';
+
+    const view = await render(
+      <SortedTable sortedBy="name" direction="ascending" />
+    );
+
+    await view.rerender(<SortedTable sortedBy="name" direction="descending" />);
+
+    expect(announce).not.toHaveBeenCalled();
   });
 });
 
