@@ -107,15 +107,19 @@ const DataTableRow = ({
   const table = React.useContext(DataTableContext);
   const borderBottomColor = theme.colors.outlineVariant;
 
-  if (
-    process.env.NODE_ENV !== 'production' &&
-    table?.rowCount != null &&
-    index == null
-  ) {
-    console.warn(
-      'DataTable.Row needs `index` when the DataTable has `rowCount`, otherwise its position is not announced'
-    );
-  }
+  const rowCount = table?.rowCount;
+
+  React.useEffect(() => {
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      rowCount != null &&
+      index == null
+    ) {
+      console.warn(
+        'DataTable.Row needs `index` when the DataTable has `rowCount`, otherwise its position is not announced'
+      );
+    }
+  }, [rowCount, index]);
 
   const interactive = hasTouchHandler({
     onPress,
@@ -172,8 +176,15 @@ const DataTableRow = ({
   // A cell holds something the row can't describe, such as a Checkbox, so the
   // keyboard reaches the row's action through it.
   const holdsControl = collectsCells && cells.size > 0 && !describable;
-  // Cells register after the first render, so until then it is not known.
-  const cellsKnown = !collectsCells || cells.size > 0;
+  // Cells register in their layout effects, which run before the row's own,
+  // so once the row has mounted every cell it holds is known, even none.
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useLayoutEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const cellsKnown = !collectsCells || mounted;
 
   const label =
     ariaLabel ??

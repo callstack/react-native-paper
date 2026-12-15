@@ -46,7 +46,12 @@ export const useColumn = ({
 }: ColumnLayoutProps): ResolvedColumn => {
   const context = React.useContext(ColumnsContext);
 
-  if (process.env.NODE_ENV !== 'production' && context) {
+  // In an effect, so it warns once per change instead of on every render.
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === 'production' || !context) {
+      return;
+    }
+
     if (column == null) {
       console.warn(
         'DataTable.Title and DataTable.Cell need `column` when the DataTable has `columns`, otherwise they get no column definition'
@@ -54,7 +59,7 @@ export const useColumn = ({
     } else if (typeof column === 'string' && !context.indexByKey.has(column)) {
       console.warn(`DataTable has no column with the key "${column}"`);
     }
-  }
+  }, [column, context]);
 
   const index =
     typeof column === 'number'

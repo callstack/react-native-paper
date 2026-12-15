@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Platform, Pressable, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, Text, useWindowDimensions } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
 import {
@@ -402,6 +402,7 @@ describe('DataTable.Row', () => {
     );
 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('`index`'));
+    expect(warn).toHaveBeenCalledTimes(1);
 
     warn.mockRestore();
   });
@@ -1479,6 +1480,19 @@ describe('DataTable Android keyboard order', () => {
 
     expect(screen.getByTestId('row')).toHaveProp('accessible', true);
     expect(screen.getByTestId('row')).not.toHaveProp('focusable', false);
+  });
+
+  it('keeps a pressable row in it when its content is not in cells', async () => {
+    await render(
+      <DataTable>
+        <DataTable.Row onPress={() => {}} testID="row">
+          <Text>Frozen yogurt</Text>
+        </DataTable.Row>
+      </DataTable>
+    );
+
+    // No cell registers, which must not leave the row waiting for one.
+    expect(screen.getByTestId('row')).toHaveProp('focusable', true);
   });
 
   it('reaches a pressable row holding a control through the control', async () => {
