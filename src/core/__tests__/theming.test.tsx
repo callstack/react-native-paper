@@ -1,3 +1,5 @@
+import type { ColorValue } from 'react-native';
+
 import { describe, expect, it } from '@jest/globals';
 
 import { DarkTheme, LightTheme } from '../../theme/schemes';
@@ -40,6 +42,14 @@ const NavigationCustomLightTheme = {
     notification: 'rgb(255, 69, 58)',
   },
 };
+
+const NavigationColorValueTheme: {
+  dark: boolean;
+  colors: Record<
+    'primary' | 'background' | 'card' | 'text' | 'border' | 'notification',
+    ColorValue
+  >;
+} = NavigationLightTheme;
 
 const AppCustomLightTheme = {
   ...LightTheme,
@@ -213,6 +223,26 @@ describe('adaptNavigationTheme', () => {
       ...NavigationDarkTheme,
       colors: {
         ...NavigationDarkTheme.colors,
+        primary: colors.primary,
+        background: colors.background,
+        card: colors.surfaceContainer,
+        text: colors.onSurface,
+        border: colors.outline,
+        notification: colors.error,
+      },
+    });
+  });
+
+  it('should adapt a navigation theme whose colors are typed ColorValue', () => {
+    const { LightTheme: navLight } = adaptNavigationTheme({
+      reactNavigationLight: NavigationColorValueTheme,
+    });
+
+    const { colors } = LightTheme;
+
+    expect(navLight).toMatchObject({
+      dark: false,
+      colors: {
         primary: colors.primary,
         background: colors.background,
         card: colors.surfaceContainer,
