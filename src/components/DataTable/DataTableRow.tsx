@@ -7,7 +7,12 @@ import type {
   ViewStyle,
 } from 'react-native';
 
-import { DataTableContext, DataTableRowContext } from './DataTableContext';
+import DataTableCell from './DataTableCell';
+import {
+  DataTableContext,
+  DataTableRowContext,
+  DataTableRowSlotContext,
+} from './DataTableContext';
 import type { RegisteredCell } from './DataTableContext';
 import {
   HORIZONTAL_PADDING,
@@ -28,8 +33,9 @@ export type Props = Omit<
 > & {
   /**
    * Content of the `DataTableRow`. Put all content in `DataTable.Cell`s: on
-   * iOS and Android a row of plain-text cells is announced as one item, and
-   * content outside a cell would be hidden with the cells.
+   * iOS and Android a row of plain-text cells is announced as one item. A row
+   * with content outside any cell gives one screen reader stop per cell
+   * instead, so that content stays reachable.
    */
   children: React.ReactNode;
   /**
@@ -171,7 +177,23 @@ const DataTableRow = ({
     return { cellLabels: [...indexed, ...unindexed], describable };
   }, [cells]);
 
-  const rowIsFocusUnit = collectsCells && describable;
+  // Each child that is not a cell gets a slot. A slot no cell reports from is
+  // content outside any cell, which would be hidden with the cells and
+  // announced by nothing, so such a row keeps one stop per cell.
+  const { content: slottedChildren, slots } = React.useMemo(
+    () =>
+      collectsCells ? slotChildren(children) : { content: children, slots: [] },
+    [collectsCells, children]
+  );
+
+  const onlyCells = React.useMemo(() => {
+    const reported = new Set<string | undefined>();
+    cells.forEach((cell) => reported.add(cell.slot));
+
+    return slots.every((slot) => reported.has(slot));
+  }, [cells, slots]);
+
+  const rowIsFocusUnit = collectsCells && describable && onlyCells;
 
   // A cell holds something the row can't describe, such as a Checkbox, so the
   // keyboard reaches the row's action through it.
@@ -249,7 +271,7 @@ const DataTableRow = ({
           }
         : null)}
     >
-      {children}
+      {slottedChildren}
     </View>
   );
 
@@ -297,6 +319,30 @@ const DataTableRow = ({
 };
 
 DataTableRow.displayName = 'DataTable.Row';
+
+/**
+ * Wraps every child that is not a `DataTable.Cell` in a slot its cells report.
+ */
+const slotChildren = (children: React.ReactNode) => {
+  const slots: string[] = [];
+
+  const content = React.Children.map(children, (child, index) => {
+    if (!React.isValidElement(child) || child.type === DataTableCell) {
+      return child;
+    }
+
+    const slot = String(index);
+    slots.push(slot);
+
+    return (
+      <DataTableRowSlotContext.Provider value={slot}>
+        {child}
+      </DataTableRowSlotContext.Provider>
+    );
+  });
+
+  return { content, slots };
+};
 
 const styles = StyleSheet.create({
   container: {

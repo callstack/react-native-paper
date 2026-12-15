@@ -1,4 +1,7 @@
-import { useWindowDimensions } from 'react-native';
+import * as React from 'react';
+import { PixelRatio } from 'react-native';
+
+import { DataTableContext } from './DataTableContext';
 
 /**
  * How many lines a title or cell may use.
@@ -8,7 +11,10 @@ import { useWindowDimensions } from 'react-native';
  * gets large enough that clamping would throw content away.
  */
 export default function useReflowedNumberOfLines(numberOfLines?: number) {
-  const { fontScale } = useWindowDimensions();
+  // The table reads the font scale once for all of its cells, instead of each
+  // cell listening for window changes.
+  const table = React.useContext(DataTableContext);
+  const fontScale = table?.fontScale ?? PixelRatio.getFontScale();
 
   if (numberOfLines != null) {
     return numberOfLines || undefined;

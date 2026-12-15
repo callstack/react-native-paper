@@ -1,5 +1,11 @@
 import * as React from 'react';
-import { Platform, Pressable, Text, useWindowDimensions } from 'react-native';
+import {
+  PixelRatio,
+  Platform,
+  Pressable,
+  Text,
+  useWindowDimensions,
+} from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
 import {
@@ -83,6 +89,8 @@ const sortIndicator = (testID: string) => {
   return indicator;
 };
 
+// A table reads the font scale from the window; a title or cell outside one
+// reads it from PixelRatio.
 const mockFontScale = (fontScale: number) => {
   jest.mocked(useWindowDimensions).mockReturnValue({
     fontScale,
@@ -90,6 +98,7 @@ const mockFontScale = (fontScale: number) => {
     height: 1334,
     scale: 2,
   });
+  jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(fontScale);
 };
 
 afterEach(() => {
@@ -212,6 +221,36 @@ describe('DataTable', () => {
     ).toBeOnTheScreen();
   });
 
+  it('falls back to the earlier column title when the later one unmounts', async () => {
+    const TitledTable = ({ second }: { second: boolean }) => (
+      <DataTable columns={tableColumns}>
+        <DataTable.Header>
+          <DataTable.Title column="name">Dessert</DataTable.Title>
+          {second ? (
+            <DataTable.Title column="name">Treat</DataTable.Title>
+          ) : null}
+          <DataTable.Title column="calories">Calories</DataTable.Title>
+        </DataTable.Header>
+        <DataTable.Row>
+          <DataTable.Cell column="name">Cupcake</DataTable.Cell>
+          <DataTable.Cell column="calories">356</DataTable.Cell>
+        </DataTable.Row>
+      </DataTable>
+    );
+
+    const view = await render(<TitledTable second />);
+
+    expect(
+      screen.getByRole('row', { name: 'Treat, Cupcake, Calories, 356' })
+    ).toBeOnTheScreen();
+
+    await view.rerender(<TitledTable second={false} />);
+
+    expect(
+      screen.getByRole('row', { name: 'Dessert, Cupcake, Calories, 356' })
+    ).toBeOnTheScreen();
+  });
+
   it('keeps grid attributes off native, where they mean nothing', async () => {
     await render(<Table testID="table" columns={columns} />);
 
@@ -249,6 +288,38 @@ describe('DataTable.Row', () => {
         name: 'Dessert, Frozen yogurt, Calories, 159, row 3 of 6',
       })
     ).toBeOnTheScreen();
+  });
+
+  it('keeps text outside a cell reachable instead of hiding it with the row', async () => {
+    await render(
+      <Table>
+        <DataTable.Row testID="row" index={2}>
+          <DataTable.Cell column="name">Frozen yogurt</DataTable.Cell>
+          <DataTable.Cell column="calories">159</DataTable.Cell>
+          <Text>Updated today</Text>
+        </DataTable.Row>
+      </Table>
+    );
+
+    expect(screen.getByTestId('row')).not.toHaveProp('accessible', true);
+    expect(screen.getByText('Updated today')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Dessert, Frozen yogurt')).toBeOnTheScreen();
+  });
+
+  it('keeps a component that renders no cell reachable', async () => {
+    const Note = () => <Text>Updated today</Text>;
+
+    await render(
+      <Table>
+        <DataTable.Row testID="row" index={2}>
+          <DataTable.Cell column="name">Frozen yogurt</DataTable.Cell>
+          <Note />
+        </DataTable.Row>
+      </Table>
+    );
+
+    expect(screen.getByTestId('row')).not.toHaveProp('accessible', true);
+    expect(screen.getByText('Updated today')).toBeOnTheScreen();
   });
 
   it('does not repeat the column name when a cell carries its own label', async () => {

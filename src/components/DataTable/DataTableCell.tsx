@@ -9,7 +9,11 @@ import type {
 
 import type { ColumnLayoutProps } from './columns';
 import { useAlignStyles, useColumn } from './DataTableColumnsContext';
-import { DataTableContext, DataTableRowContext } from './DataTableContext';
+import {
+  DataTableContext,
+  DataTableRowContext,
+  DataTableRowSlotContext,
+} from './DataTableContext';
 import useReflowedNumberOfLines from './useReflowedNumberOfLines';
 import {
   composeCellLabel,
@@ -126,6 +130,7 @@ const DataTableCell = ({
 }: Props) => {
   const table = React.useContext(DataTableContext);
   const row = React.useContext(DataTableRowContext);
+  const slot = React.useContext(DataTableRowSlotContext);
 
   const resolved = useColumn({
     column,
@@ -174,8 +179,9 @@ const DataTableCell = ({
         index: resolved.index,
         label: labelInRow,
         describable,
+        slot,
       }),
-    [registerCell, cellId, resolved.index, labelInRow, describable]
+    [registerCell, cellId, resolved.index, labelInRow, describable, slot]
   );
 
   const isWeb = Platform.OS === 'web';

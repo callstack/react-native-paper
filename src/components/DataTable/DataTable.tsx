@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import type { DataTableColumn, DataTableLayout } from './columns';
@@ -180,29 +180,50 @@ const DataTable = ({
     );
   }
 
+  const { fontScale } = useWindowDimensions();
+
   const [columnLabels, setColumnLabels] = React.useState<
     ReadonlyArray<string | undefined>
   >([]);
 
+  // Every title registered for each column, latest last. Two titles can claim
+  // the same column, and the label falls back to the earlier one when the
+  // later one goes.
+  const columnLabelEntries = React.useRef(
+    new Map<number, Array<{ label: string }>>()
+  );
+
   const registerColumnLabel = React.useCallback(
     (index: number, label: string) => {
-      setColumnLabels((previous) => {
-        const next = [...previous];
-        next[index] = label;
-        return next;
-      });
+      const entries = columnLabelEntries.current;
+      const entry = { label };
 
-      return () =>
+      const update = () => {
+        const current = entries.get(index);
+
         setColumnLabels((previous) => {
-          // A title that took this index since registering keeps its label.
-          if (previous[index] !== label) {
-            return previous;
-          }
-
           const next = [...previous];
-          next[index] = undefined;
+          next[index] = current?.[current.length - 1]?.label;
           return next;
         });
+      };
+
+      entries.set(index, [...(entries.get(index) ?? []), entry]);
+      update();
+
+      return () => {
+        const remaining = (entries.get(index) ?? []).filter(
+          (other) => other !== entry
+        );
+
+        if (remaining.length > 0) {
+          entries.set(index, remaining);
+        } else {
+          entries.delete(index);
+        }
+
+        update();
+      };
     },
     []
   );
@@ -216,6 +237,7 @@ const DataTable = ({
       hasHeader,
       nativeFocusMode,
       formatRowPosition,
+      fontScale,
     }),
     [
       rowCount,
@@ -224,6 +246,7 @@ const DataTable = ({
       hasHeader,
       nativeFocusMode,
       formatRowPosition,
+      fontScale,
     ]
   );
 

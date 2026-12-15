@@ -33,6 +33,8 @@ export type DataTableContextValue = {
   hasHeader: boolean;
   nativeFocusMode: NativeFocusMode;
   formatRowPosition: FormatRowPosition | null;
+  /** The OS font scale, read once for every title and cell. */
+  fontScale: number;
 };
 
 export const DataTableContext =
@@ -49,6 +51,8 @@ export type RegisteredCell = {
   label?: string;
   /** Plain text and not interactive, so it is safe to hide behind the row. */
   describable: boolean;
+  /** The row child the cell was rendered by, when that child is not a cell. */
+  slot?: string;
 };
 
 export type DataTableRowContextValue = {
@@ -64,3 +68,12 @@ export type DataTableRowContextValue = {
 
 export const DataTableRowContext =
   React.createContext<DataTableRowContextValue | null>(null);
+
+/**
+ * Set by a row around each of its children that is not a `DataTable.Cell`.
+ * A cell rendered inside reports it, so the row can tell a component of your
+ * own that renders cells from content outside any cell.
+ */
+export const DataTableRowSlotContext = React.createContext<string | undefined>(
+  undefined
+);
