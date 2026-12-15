@@ -591,7 +591,7 @@ const Card = ({
   // last region is the header or the content. An action row pads its own
   // bottom, and media stays flush with the Card's edge.
   const closesBottom =
-    !hasActions && (isPopulated(cardContent) || headerRegion != null);
+    !hasActions && (isPopulated(cardContent) || isPopulated(headerRegion));
 
   const content = (
     <View

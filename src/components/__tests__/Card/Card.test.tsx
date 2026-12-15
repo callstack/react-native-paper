@@ -1183,6 +1183,10 @@ describe('Card', () => {
       />,
     ],
     ['only media', <Card key="m" testID="card" media={<View />} />],
+    [
+      'media and a header that renders nothing',
+      <Card key="mf" testID="card" media={<View />} header={false} />,
+    ],
     ['no slot', <Card key="n" testID="card" />],
   ])(
     'leaves the bottom to the last region when %s comes last',
@@ -1244,6 +1248,25 @@ describe('Card', () => {
     expect(target).toBeDisabled();
     await userEvent.press(target);
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('keeps the caller accessibilityState and marks a disabled actionable Card disabled', async () => {
+    await render(
+      <Card
+        testID="card"
+        disabled
+        accessibilityState={{ busy: true }}
+        onPress={() => {}}
+      />
+    );
+
+    const target = screen.getByTestId('card');
+
+    expect(target).toBeDisabled();
+    expect(target).toHaveProp(
+      'accessibilityState',
+      expect.objectContaining({ busy: true, disabled: true })
+    );
   });
 });
 
