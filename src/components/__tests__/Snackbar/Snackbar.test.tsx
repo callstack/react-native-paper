@@ -6,7 +6,14 @@ import {
   View,
 } from 'react-native';
 
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import * as Worklets from 'react-native-worklets';
 
@@ -600,4 +607,180 @@ describe('Snackbar', () => {
 
     expect(renderedLayout()).not.toBe(inline);
   });
+});
+
+describe('Snackbar focus on web', () => {
+  const overridden = [
+    [globalThis, 'HTMLElement'],
+    [globalThis, 'Node'],
+    [globalThis, 'document'],
+    [View.prototype, 'matches'],
+    [View.prototype, 'contains'],
+  ] as const;
+  const originals = overridden.map(([target, key]) =>
+    Object.getOwnPropertyDescriptor(target, key)
+  );
+  let activeElement: unknown;
+  let focusVisible: boolean;
+
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    activeElement = null;
+    focusVisible = true;
+    // Native View refs stand in for DOM elements in the native test renderer.
+    for (const key of ['HTMLElement', 'Node']) {
+      Object.defineProperty(globalThis, key, {
+        configurable: true,
+        value: View,
+      });
+    }
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      value: {
+        get activeElement() {
+          return activeElement;
+        },
+      },
+    });
+    Object.defineProperty(View.prototype, 'matches', {
+      configurable: true,
+      value: (selectors: string) =>
+        selectors === ':focus-visible' && focusVisible,
+    });
+    // Only the Snackbar's wrapper is asked what it contains.
+    Object.defineProperty(View.prototype, 'contains', {
+      configurable: true,
+      value: (node: unknown) =>
+        typeof node === 'object' &&
+        node !== null &&
+        'insideSnackbar' in node &&
+        node.insideSnackbar === true,
+    });
+  });
+
+  afterEach(() => {
+    jest.runOnlyPendingTimers();
+    jest.restoreAllMocks();
+    overridden.forEach(([target, key], index) => {
+      const descriptor = originals[index];
+      if (descriptor) {
+        Object.defineProperty(target, key, descriptor);
+      } else {
+        Reflect.deleteProperty(target, key);
+      }
+    });
+  });
+
+  const createElement = ({
+    insideSnackbar = false,
+    isConnected = true,
+    hiddenBy,
+  }: {
+    insideSnackbar?: boolean;
+    isConnected?: boolean;
+    hiddenBy?: string;
+  } = {}) => {
+    // Inherits from the View mock to pass the HTMLElement instanceof check.
+    const element: object = Object.create(View.prototype);
+    return Object.assign(element, {
+      insideSnackbar,
+      isConnected,
+      closest: (selectors: string) =>
+        hiddenBy && selectors.includes(hiddenBy) ? {} : null,
+      focus: jest.fn(() => {
+        activeElement = element;
+      }),
+    });
+  };
+
+  const snackbar = (visible: boolean) => (
+    <Portal.Host>
+      <Snackbar
+        visible={visible}
+        onDismiss={jest.fn()}
+        message="Snackbar content"
+        duration={Infinity}
+        action={{ label: 'Undo', onPress: jest.fn() }}
+        onIconPress={jest.fn()}
+        testID="snackbar"
+      />
+    </Portal.Host>
+  );
+
+  // The focus event reaches the wrapper pinning the Snackbar to the bottom of
+  // the screen, which listens for focus moving into any of its controls.
+  const focusIntoSnackbar = async (relatedTarget: unknown) => {
+    const control = createElement({ insideSnackbar: true });
+    activeElement = control;
+    await fireEvent(screen.getByTestId('snackbar'), 'focus', {
+      nativeEvent: { relatedTarget },
+    });
+    return control;
+  };
+
+  const renderShownSnackbar = async () => {
+    const { rerender } = await render(snackbar(true));
+    await settle();
+    return { hide: () => rerender(snackbar(false)) };
+  };
+
+  it('moves keyboard focus back to where it came from when the Snackbar hides', async () => {
+    const previous = createElement();
+    const { hide } = await renderShownSnackbar();
+    await focusIntoSnackbar(previous);
+
+    await hide();
+
+    expect(previous.focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it('keeps the element from before focus entered when focus moves between the action and the close icon', async () => {
+    const previous = createElement();
+    const { hide } = await renderShownSnackbar();
+    const action = await focusIntoSnackbar(previous);
+    await focusIntoSnackbar(action);
+
+    await hide();
+
+    expect(previous.focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it('leaves focus alone when it already left the Snackbar before it hides', async () => {
+    const previous = createElement();
+    const { hide } = await renderShownSnackbar();
+    await focusIntoSnackbar(previous);
+    activeElement = createElement();
+
+    await hide();
+
+    expect(previous.focus).not.toHaveBeenCalled();
+  });
+
+  it('leaves focus alone after a mouse click on the action', async () => {
+    focusVisible = false;
+    const previous = createElement();
+    const { hide } = await renderShownSnackbar();
+    await focusIntoSnackbar(previous);
+
+    await hide();
+
+    expect(previous.focus).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['inside an aria-hidden subtree', { hiddenBy: '[aria-hidden="true"]' }],
+    ['inside an inert subtree', { hiddenBy: '[inert]' }],
+    ['no longer in the document', { isConnected: false }],
+  ])(
+    'leaves focus alone when the previous element is %s',
+    async (_, options) => {
+      const previous = createElement(options);
+      const { hide } = await renderShownSnackbar();
+      await focusIntoSnackbar(previous);
+
+      await hide();
+
+      expect(previous.focus).not.toHaveBeenCalled();
+    }
+  );
 });
