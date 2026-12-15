@@ -586,11 +586,11 @@ The **`avatar`** prop still exists, but it is rendered as is inside a clipped 24
 #### Colors and states
 
 - **`selectedColor`** now also tints the close icon and the border of an unselected outlined chip, at full strength (the border used to be at 29% opacity). A disabled chip ignores it.
-- An unselected `flat` chip uses `surfaceContainerLow` instead of `secondaryContainer`, with an `onSurfaceVariant` label and a `primary` leading icon.
-- A selected chip uses the `secondaryContainer` color in both modes (outlined chips used to stay on `surface`), and elevated `flat` chips use `surfaceContainerLow`.
-- Disabled chips use `onSurface` at 12% for the container and, on an outlined chip, the outline. The outline used to be `surfaceContainer`.
+- An unselected `flat` chip uses `surfaceContainerLow` instead of `secondaryContainer` (also when `elevated`), with an `onSurfaceVariant` label and a `primary` leading icon.
+- A selected chip uses the `secondaryContainer` color in both modes (outlined chips used to stay on `surface`).
+- Disabled chips use `onSurface` at 12% for the container and, on an outlined chip, the outline. The container and the outline used to be `onSurfaceVariant` at 12%.
 - The ripple and the focus fill follow the content color: `onSecondaryContainer` for a selected chip and `onSurfaceVariant` for an unselected one, or `selectedColor` when it is set. They used to be `onSurface`.
-- A focused chip body uses the focus state layer color on every platform.
+- A chip body that gets keyboard focus on web and Android gets the focus state layer fill, together with the [focus indicator](#focus-indicator). iOS shows no fill.
 
 #### Close button and touch targets
 

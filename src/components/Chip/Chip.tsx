@@ -13,6 +13,7 @@ import type {
 
 import { ChipTokens } from './tokens';
 import { getChipColors } from './utils';
+import { getDefaultDirection, useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import { tokens } from '../../theme/tokens';
 import type { ThemeProp } from '../../theme/types';
@@ -279,12 +280,11 @@ const Chip = ({
   const showLeadingIcon = !!icon || showSelectedIcon;
   const hasLeading = hasAvatar || showLeadingIcon;
   const showCloseButton = !!onClose;
+  const { direction } = useLocale();
+  const isRTL = direction === 'rtl';
+  const shouldFlipForRTL =
+    Platform.OS !== 'web' && direction !== getDefaultDirection();
 
-  // The ring follows the glyph's round shape, so it goes on a childless circle
-  // inside the close touchable (`'descendant'`), not on the touchable
-  // itself: Android draws a ring on the view holding the icon as a square.
-  // Off without a close button too: a focused node that unmounts sends no
-  // blur.
   const { target: trailingFocusTarget, ring: trailingFocusRing } = useFocusRing(
     disabled || !showCloseButton,
     theme.colors.secondary,
@@ -292,12 +292,12 @@ const Chip = ({
     'descendant'
   );
 
-  const leftPadding = hasAvatar
+  const startPadding = hasAvatar
     ? ChipTokens.avatarLeadingPadding
     : hasLeading
       ? ChipTokens.iconLeadingPadding
       : ChipTokens.leadingPadding;
-  const rightPadding = showCloseButton
+  const endPadding = showCloseButton
     ? ChipTokens.trailingIconPadding + ChipTokens.iconSize + TRAILING_ICON_INSET
     : ChipTokens.trailingPadding;
   const touchTargetInset =
@@ -308,12 +308,11 @@ const Chip = ({
   };
   const trailingIconTouchTargetInset =
     (ChipTokens.minimumTouchTarget - TRAILING_ICON_AREA_SIZE) / 2;
-  // No slop on the left: it would overlap the chip body's touch area, and the
-  // later sibling would take presses meant for the label.
+
   const trailingIconHitSlop = {
     top: trailingIconTouchTargetInset,
     bottom: trailingIconTouchTargetInset,
-    right: trailingIconTouchTargetInset,
+    [isRTL ? 'left' : 'right']: trailingIconTouchTargetInset,
   };
   const trailingIconAndroidRipple =
     Platform.OS === 'android'
@@ -328,6 +327,7 @@ const Chip = ({
     <Surface
       backgroundColor={backgroundColor}
       borderRadius={borderRadius}
+      mode={elevated && !disabled ? 'elevated' : 'flat'}
       style={[styles.container, { borderColor }, style, ...bodyFocusRing.style]}
       elevation={
         disabled
@@ -383,13 +383,19 @@ const Chip = ({
             styles.content,
             {
               opacity: contentOpacity,
-              paddingLeft: leftPadding,
-              paddingRight: rightPadding,
+              paddingStart: shouldFlipForRTL ? endPadding : startPadding,
+              paddingEnd: shouldFlipForRTL ? startPadding : endPadding,
             },
+            shouldFlipForRTL && styles.contentReverse,
           ]}
         >
           {hasAvatar ? (
-            <View style={styles.avatarWrapper}>
+            <View
+              style={[
+                styles.avatarWrapper,
+                shouldFlipForRTL && styles.leadingFlipped,
+              ]}
+            >
               {avatar}
               {showSelectedIcon ? (
                 <View
@@ -409,7 +415,12 @@ const Chip = ({
             </View>
           ) : null}
           {showLeadingIcon && !hasAvatar ? (
-            <View style={styles.leadingIcon}>
+            <View
+              style={[
+                styles.leadingIcon,
+                shouldFlipForRTL && styles.leadingFlipped,
+              ]}
+            >
               <Icon
                 source={icon ?? 'check'}
                 color={iconColor}
@@ -431,7 +442,12 @@ const Chip = ({
         </View>
       </TouchableRipple>
       {showCloseButton ? (
-        <View style={styles.trailingIconWrapper}>
+        <View
+          style={[
+            styles.trailingIconWrapper,
+            shouldFlipForRTL && styles.trailingIconWrapperFlipped,
+          ]}
+        >
           <TouchableRipple
             borderless
             centered
@@ -494,11 +510,18 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
   },
+  contentReverse: {
+    flexDirection: 'row-reverse',
+  },
+  leadingFlipped: {
+    marginEnd: 0,
+    marginStart: ChipTokens.leadingLabelGap,
+  },
   avatarWrapper: {
     width: ChipTokens.avatarSize,
     height: ChipTokens.avatarSize,
     borderRadius: ChipTokens.avatarSize / 2,
-    marginRight: ChipTokens.leadingLabelGap,
+    marginEnd: ChipTokens.leadingLabelGap,
     overflow: 'hidden',
   },
   avatarSelectedOverlay: {
@@ -509,7 +532,7 @@ const styles = StyleSheet.create({
   leadingIcon: {
     width: ChipTokens.iconSize,
     height: ChipTokens.iconSize,
-    marginRight: ChipTokens.leadingLabelGap,
+    marginEnd: ChipTokens.leadingLabelGap,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -523,9 +546,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    right: 0,
+    end: 0,
     width: TRAILING_ICON_AREA_SIZE,
     justifyContent: 'center',
+    pointerEvents: 'box-none',
+  },
+  trailingIconWrapperFlipped: {
+    end: undefined,
+    start: 0,
   },
   trailingFocusRing: {
     position: 'absolute',

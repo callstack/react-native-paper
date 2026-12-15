@@ -1,4 +1,11 @@
-import { Platform, PlatformColor, processColor, Text } from 'react-native';
+import {
+  Platform,
+  PlatformColor,
+  Pressable,
+  processColor,
+  Text,
+} from 'react-native';
+import type { GestureResponderEvent } from 'react-native';
 
 import {
   afterEach,
@@ -8,9 +15,10 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, userEvent } from '@testing-library/react-native';
 import color from 'color';
 
+import { LocaleProvider } from '../../core/locale';
 import PaperProvider from '../../core/PaperProvider';
 import { ownFocusEvent, render, screen, transitionOf } from '../../test-utils';
 import { DarkTheme, LightTheme } from '../../theme/schemes';
@@ -234,6 +242,71 @@ it('renders active chip if only onLongPress handler is passed', async () => {
   expect(screen.getByTestId('active-chip')).toBeEnabled();
 });
 
+it('does not announce a chip without a touch handler as a button', async () => {
+  const onWrapPress = jest.fn<(e: GestureResponderEvent) => void>();
+  await render(
+    <Pressable onPress={onWrapPress}>
+      <Chip>Info</Chip>
+    </Pressable>
+  );
+
+  expect(screen.queryByRole('button')).not.toBeOnTheScreen();
+
+  await userEvent.press(screen.getByText('Info'));
+
+  expect(onWrapPress).toHaveBeenCalledTimes(1);
+});
+
+describe('close icon button', () => {
+  it('is not rendered without onClose', async () => {
+    await render(<Chip onPress={() => {}}>Example</Chip>);
+
+    expect(screen.queryByLabelText('Close')).not.toBeOnTheScreen();
+  });
+
+  it('calls onClose on a chip without onPress', async () => {
+    const onClose = jest.fn();
+    await render(<Chip onClose={onClose}>Example</Chip>);
+
+    await userEvent.press(screen.getByLabelText('Close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables the close button of a disabled chip', async () => {
+    const onClose = jest.fn();
+    const onPress = jest.fn();
+    await render(
+      <Chip disabled onPress={onPress} onClose={onClose}>
+        Example
+      </Chip>
+    );
+
+    const closeButton = screen.getByLabelText('Close');
+    expect(closeButton).toBeDisabled();
+
+    await userEvent.press(closeButton);
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onPress).not.toHaveBeenCalled();
+  });
+});
+
+describe('hitSlop', () => {
+  it('expands a pressable chip to a 48dp tall target', async () => {
+    await render(
+      <Chip onPress={() => {}} testID="chip">
+        Example
+      </Chip>
+    );
+
+    expect(screen.getByTestId('chip')).toHaveProp('hitSlop', {
+      top: 8,
+      bottom: 8,
+    });
+  });
+});
+
 it('applies disabled opacity to the close button', async () => {
   await render(
     <Chip
@@ -261,8 +334,60 @@ it('overlays the close button on top of the chip so its ripple spans behind it',
   expect(screen.getByTestId('chip-close').parent).toHaveStyle({
     bottom: 0,
     position: 'absolute',
-    right: 0,
+    end: 0,
     top: 0,
+  });
+});
+
+it('puts the close button slop on the right in LTR', async () => {
+  await render(
+    <Chip onClose={() => {}} closeIconTestID="chip-close">
+      Removable chip
+    </Chip>
+  );
+
+  expect(screen.getByTestId('chip-close')).toHaveProp('hitSlop', {
+    top: 8,
+    bottom: 8,
+    right: 8,
+  });
+});
+
+it('puts the close button slop on the left in RTL', async () => {
+  await render(
+    <LocaleProvider direction="rtl">
+      <Chip onClose={() => {}} closeIconTestID="chip-close">
+        Removable chip
+      </Chip>
+    </LocaleProvider>
+  );
+
+  expect(screen.getByTestId('chip-close')).toHaveProp('hitSlop', {
+    top: 8,
+    bottom: 8,
+    left: 8,
+  });
+});
+
+it('flips the layout on native when the locale direction differs from the layout', async () => {
+  await render(
+    <LocaleProvider direction="rtl">
+      <Chip
+        icon="star"
+        onClose={() => {}}
+        testID="chip"
+        closeIconTestID="close"
+      >
+        Flipped
+      </Chip>
+    </LocaleProvider>
+  );
+
+  expect(screen.getByTestId('close').parent).toHaveStyle({ start: 0 });
+  expect(screen.getByText('Flipped').parent).toHaveStyle({
+    flexDirection: 'row-reverse',
+    paddingStart: 33,
+    paddingEnd: 8,
   });
 });
 
@@ -494,6 +619,21 @@ describe('getChipColor - background color', () => {
         theme,
         disabled: true,
         isOutlined: false,
+      })
+    ).toMatchObject({
+      backgroundColor: onSurfaceAt(theme, 0.12),
+    });
+  });
+
+  it('ignores a custom backgroundColor on a disabled chip', () => {
+    const theme = LightTheme;
+
+    expect(
+      getChipColors({
+        theme,
+        disabled: true,
+        isOutlined: false,
+        customBackgroundColor: 'tomato',
       })
     ).toMatchObject({
       backgroundColor: onSurfaceAt(theme, 0.12),

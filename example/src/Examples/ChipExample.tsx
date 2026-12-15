@@ -45,21 +45,6 @@ const ChipExample = () => {
             <Chip disabled style={styles.chip}>
               Disabled
             </Chip>
-            <Chip
-              selected
-              closeIcon="menu-down"
-              onPress={() => {}}
-              onClose={() =>
-                setSnackbarProperties({
-                  visible: true,
-                  text: 'Filter menu icon pressed',
-                })
-              }
-              closeIconAccessibilityLabel="Open filter menu"
-              style={styles.chip}
-            >
-              Trailing icon
-            </Chip>
           </View>
         </List.Section>
 

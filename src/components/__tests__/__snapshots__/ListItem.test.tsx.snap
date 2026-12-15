@@ -261,65 +261,10 @@ exports[`renders list item with custom description 1`] = `
                   "borderTopRightRadius": undefined,
                   "borderTopStartRadius": undefined,
                 },
-                {
-                  "shadowColor": "rgba(0, 0, 0, 1)",
-                  "shadowOffset": {
-                    "height": 0,
-                    "width": 0,
-                  },
-                  "shadowOpacity": 0,
-                  "shadowRadius": 0,
-                },
+                false,
               ]
             }
           >
-            <View
-              collapsable={false}
-              style={
-                [
-                  {
-                    "bottom": 0,
-                    "left": 0,
-                    "position": "absolute",
-                    "right": 0,
-                    "top": 0,
-                  },
-                  {
-                    "pointerEvents": "none",
-                  },
-                  {},
-                  {},
-                  {
-                    "backgroundColor": "rgba(254, 247, 255, 1)",
-                  },
-                  {
-                    "borderBottomEndRadius": undefined,
-                    "borderBottomLeftRadius": undefined,
-                    "borderBottomRightRadius": undefined,
-                    "borderBottomStartRadius": undefined,
-                    "borderCurve": "continuous",
-                    "borderEndEndRadius": undefined,
-                    "borderEndStartRadius": undefined,
-                    "borderRadius": 8,
-                    "borderStartEndRadius": undefined,
-                    "borderStartStartRadius": undefined,
-                    "borderTopEndRadius": undefined,
-                    "borderTopLeftRadius": undefined,
-                    "borderTopRightRadius": undefined,
-                    "borderTopStartRadius": undefined,
-                  },
-                  {
-                    "shadowColor": "rgba(0, 0, 0, 1)",
-                    "shadowOffset": {
-                      "height": 0,
-                      "width": 0,
-                    },
-                    "shadowOpacity": 0,
-                    "shadowRadius": 0,
-                  },
-                ]
-              }
-            />
             <View
               accessibilityState={
                 {
@@ -388,21 +333,25 @@ exports[`renders list item with custom description 1`] = `
                     },
                     {
                       "opacity": 1,
-                      "paddingLeft": 8,
-                      "paddingRight": 16,
+                      "paddingEnd": 16,
+                      "paddingStart": 8,
                     },
+                    false,
                   ]
                 }
               >
                 <View
                   style={
-                    {
-                      "alignItems": "center",
-                      "height": 18,
-                      "justifyContent": "center",
-                      "marginRight": 8,
-                      "width": 18,
-                    }
+                    [
+                      {
+                        "alignItems": "center",
+                        "height": 18,
+                        "justifyContent": "center",
+                        "marginEnd": 8,
+                        "width": 18,
+                      },
+                      false,
+                    ]
                   }
                 >
                   <Text
