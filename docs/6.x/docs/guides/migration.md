@@ -2147,6 +2147,8 @@ A `List.Item` with `onPress` now has the `button` role, so screen readers announ
 
 A disabled `List.Item` now looks disabled. In 5.x, `disabled` only stopped presses. The title, description and the icons in `leading` and `trailing` are `onSurface`, and the row content is at 38% opacity. A selected, disabled row has an `onSurface` background at 38% opacity instead of `secondaryContainer`. `List.Accordion` has a new `disabled` prop that works the same way and also stops the accordion from expanding or collapsing.
 
+A control in `trailing` that has its own `disabled` prop, such as `<Switch disabled />`, isn't faded with the row, because it already draws its disabled colors. To disable the row and its control together, set `disabled` on both. A control without its own `disabled` is faded with the row but still responds to presses.
+
 #### `List.Accordion`
 
 The header keeps its colors when the accordion expands. In 5.x, the title and the `left` icon turned `primary`. The header background is `surface` instead of `background`, and the chevron is `onSurface` instead of `onSurfaceVariant`. The chevron rotates instead of switching to `chevron-up`.
