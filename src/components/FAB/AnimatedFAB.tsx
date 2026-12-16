@@ -373,8 +373,8 @@ const AnimatedFAB = ({
     ...font,
   };
 
-  const md2Elevation = disabled || !isIOS ? 0 : 6;
-  const md3Elevation = disabled || !isIOS ? 0 : 3;
+  const md2Elevation = disabled ? 0 : 6;
+  const md3Elevation = disabled ? 0 : 3;
 
   const shadowStyle = isV3 ? styles.v3Shadow : styles.shadow;
   const baseStyle = [
@@ -398,13 +398,11 @@ const AnimatedFAB = ({
           ],
           borderRadius,
         },
-        !isV3 && {
-          elevation: md2Elevation,
-        },
+        !isV3 && styles.disabled,
         styles.container,
         restStyle,
       ]}
-      {...(isV3 && { elevation: md3Elevation })}
+      {...(isV3 && { elevation: 0 })}
       theme={theme}
       container
     >
@@ -424,44 +422,123 @@ const AnimatedFAB = ({
           { borderRadius },
         ]}
       >
-        <View style={[StyleSheet.absoluteFill, styles.shadowWrapper]}>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              baseStyle,
-              {
-                width: extendedWidth,
-                opacity: animFAB.interpolate({
-                  inputRange: propForDirection([distance, 0.9 * distance, 0]),
-                  outputRange: propForDirection([1, 0.15, 0]),
-                }),
-                borderRadius,
-              },
-            ]}
-            testID={`${testID}-extended-shadow`}
-          />
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              baseStyle,
-              {
-                opacity: animFAB.interpolate({
-                  inputRange: propForDirection([distance, 0.9 * distance, 0]),
-                  outputRange: propForDirection([0, 0.85, 1]),
-                }),
-                width: SIZE,
-                borderRadius: animFAB.interpolate({
-                  inputRange: propForDirection([distance, 0]),
-                  outputRange: propForDirection([
-                    SIZE / (extendedWidth / SIZE),
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, styles.shadowWrapper]}
+        >
+          {isIOS ? (
+            <>
+              <Surface
+                pointerEvents="none"
+                style={[
+                  StyleSheet.absoluteFill,
+                  !isV3 && { elevation: md2Elevation },
+                  {
+                    width: extendedWidth,
+                    height: SIZE,
+                    backgroundColor,
+                    opacity: animFAB.interpolate({
+                      inputRange: propForDirection([
+                        distance,
+                        0.9 * distance,
+                        0,
+                      ]),
+                      outputRange: propForDirection([1, 0.15, 0]),
+                    }),
                     borderRadius,
-                  ]),
-                }),
-              },
-              combinedStyles.absoluteFill,
-            ]}
-            testID={`${testID}-shadow`}
-          />
+                  },
+                ]}
+                {...(isV3 && { elevation: md3Elevation })}
+                theme={theme}
+                testID={`${testID}-extended-shadow`}
+                container
+              >
+                {null}
+              </Surface>
+              <Surface
+                pointerEvents="none"
+                style={[
+                  StyleSheet.absoluteFill,
+                  !isV3 && { elevation: md2Elevation },
+                  {
+                    opacity: animFAB.interpolate({
+                      inputRange: propForDirection([
+                        distance,
+                        0.9 * distance,
+                        0,
+                      ]),
+                      outputRange: propForDirection([0, 0.85, 1]),
+                    }),
+                    width: SIZE,
+                    height: SIZE,
+                    backgroundColor,
+                    borderRadius: animFAB.interpolate({
+                      inputRange: propForDirection([distance, 0]),
+                      outputRange: propForDirection([
+                        SIZE / (extendedWidth / SIZE),
+                        borderRadius,
+                      ]),
+                    }),
+                  },
+                  combinedStyles.absoluteFill,
+                ]}
+                {...(isV3 && { elevation: md3Elevation })}
+                theme={theme}
+                testID={`${testID}-shadow`}
+                container
+              >
+                {null}
+              </Surface>
+            </>
+          ) : (
+            <>
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  baseStyle,
+                  {
+                    width: extendedWidth,
+                    opacity: animFAB.interpolate({
+                      inputRange: propForDirection([
+                        distance,
+                        0.9 * distance,
+                        0,
+                      ]),
+                      outputRange: propForDirection([1, 0.15, 0]),
+                    }),
+                    borderRadius,
+                  },
+                ]}
+                testID={`${testID}-extended-shadow`}
+              />
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  baseStyle,
+                  {
+                    opacity: animFAB.interpolate({
+                      inputRange: propForDirection([
+                        distance,
+                        0.9 * distance,
+                        0,
+                      ]),
+                      outputRange: propForDirection([0, 0.85, 1]),
+                    }),
+                    width: SIZE,
+                    borderRadius: animFAB.interpolate({
+                      inputRange: propForDirection([distance, 0]),
+                      outputRange: propForDirection([
+                        SIZE / (extendedWidth / SIZE),
+                        borderRadius,
+                      ]),
+                    }),
+                  },
+                  combinedStyles.absoluteFill,
+                ]}
+                testID={`${testID}-shadow`}
+              />
+            </>
+          )}
         </View>
         <Animated.View
           pointerEvents="box-none"
