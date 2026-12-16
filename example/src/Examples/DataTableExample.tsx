@@ -83,6 +83,7 @@ const OrdersTable = () => {
                 size="small"
                 onPress={() => setOpened(order.key)}
                 aria-label={`Open order #${order.key}`}
+                contentStyle={styles.orderButton}
               >
                 {`#${order.key}`}
               </Button>
@@ -274,6 +275,12 @@ const styles = StyleSheet.create({
   },
   card: {
     marginTop: 16,
+  },
+  // `Button` keeps its label to one line, so the order number needs the room
+  // its side padding would take at the largest text sizes.
+  orderButton: {
+    paddingStart: 0,
+    paddingEnd: 0,
   },
 });
 
