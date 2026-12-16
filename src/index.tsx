@@ -8,6 +8,7 @@ export {
 } from './core/theming';
 
 export { useLocale, LocaleProvider } from './core/locale';
+export { useRemoteThemeOverrides } from './core/useRemoteThemeOverrides';
 
 export { useReduceMotion } from './theme/accessibility/ReduceMotionContext';
 
