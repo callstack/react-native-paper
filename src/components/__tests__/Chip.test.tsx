@@ -303,6 +303,8 @@ describe('hitSlop', () => {
     expect(screen.getByTestId('chip')).toHaveProp('hitSlop', {
       top: 8,
       bottom: 8,
+      left: 0,
+      right: 0,
     });
   });
 });
@@ -339,55 +341,78 @@ it('overlays the close button on top of the chip so its ripple spans behind it',
   });
 });
 
-it('puts the close button slop on the right in LTR', async () => {
-  await render(
-    <Chip onClose={() => {}} closeIconTestID="chip-close">
-      Removable chip
-    </Chip>
-  );
+const parentOf = (testID: string) => {
+  const { parent } = screen.getByTestId(testID);
 
-  expect(screen.getByTestId('chip-close')).toHaveProp('hitSlop', {
-    top: 8,
-    bottom: 8,
-    right: 8,
-  });
-});
+  if (!parent) {
+    throw new Error(`Expected ${testID} to have a parent.`);
+  }
 
-it('puts the close button slop on the left in RTL', async () => {
-  await render(
-    <LocaleProvider direction="rtl">
+  return parent;
+};
+
+describe('close button hitSlop', () => {
+  const renderRemovable = () =>
+    render(
       <Chip onClose={() => {}} closeIconTestID="chip-close">
         Removable chip
       </Chip>
-    </LocaleProvider>
-  );
+    );
 
-  expect(screen.getByTestId('chip-close')).toHaveProp('hitSlop', {
-    top: 8,
-    bottom: 8,
-    left: 8,
+  it('is vertical only until the close button is laid out', async () => {
+    await renderRemovable();
+
+    expect(screen.getByTestId('chip-close')).toHaveProp('hitSlop', {
+      top: 8,
+      bottom: 8,
+    });
+  });
+
+  it.each([
+    { edge: 'end', x: 120, side: 'right' },
+    { edge: 'start', x: 1, side: 'left' },
+  ])('extends past the $edge edge once laid out', async ({ x, side }) => {
+    await renderRemovable();
+
+    await fireEvent(parentOf('chip-close'), 'layout', {
+      nativeEvent: { layout: { x, y: 0, width: 32, height: 32 } },
+    });
+
+    expect(screen.getByTestId('chip-close')).toHaveProp('hitSlop', {
+      top: 8,
+      bottom: 8,
+      [side]: 8,
+    });
   });
 });
 
-it('flips the layout on native when the locale direction differs from the layout', async () => {
-  await render(
-    <LocaleProvider direction="rtl">
-      <Chip
-        icon="star"
-        onClose={() => {}}
-        testID="chip"
-        closeIconTestID="close"
-      >
-        Flipped
-      </Chip>
-    </LocaleProvider>
-  );
+describe('direction', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
-  expect(screen.getByTestId('close').parent).toHaveStyle({ start: 0 });
-  expect(screen.getByText('Flipped').parent).toHaveStyle({
-    flexDirection: 'row-reverse',
-    paddingStart: 33,
-    paddingEnd: 8,
+  it('lays the chip out in the Paper direction on web', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    await render(
+      <LocaleProvider direction="rtl">
+        <Chip testID="chip">Example</Chip>
+      </LocaleProvider>
+    );
+
+    expect(parentOf('chip')).toHaveProp('dir', 'rtl');
+  });
+
+  it('does not mirror for the locale direction on native', async () => {
+    await render(
+      <LocaleProvider direction="rtl">
+        <Chip onClose={() => {}} closeIconTestID="close">
+          Example
+        </Chip>
+      </LocaleProvider>
+    );
+
+    expect(parentOf('close')).toHaveStyle({ end: 0 });
   });
 });
 

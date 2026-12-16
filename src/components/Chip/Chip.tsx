@@ -13,10 +13,13 @@ import type {
 
 import { ChipTokens } from './tokens';
 import { getChipColors } from './utils';
-import { getDefaultDirection, useLocale } from '../../core/locale';
+import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import { tokens } from '../../theme/tokens';
 import type { ThemeProp } from '../../theme/types';
+import getMinInteractiveSizeHitSlop, {
+  MIN_INTERACTIVE_SIZE,
+} from '../../utils/getMinInteractiveSizeHitSlop';
 import hasTouchHandler from '../../utils/hasTouchHandler';
 import { isKeyboardFocusEvent } from '../../utils/isKeyboardFocusEvent';
 import { mergeDataSetProps, useFocusRing } from '../../utils/useFocusRing';
@@ -29,6 +32,9 @@ import Text from '../Typography/Text';
 
 const TRAILING_ICON_AREA_SIZE = ChipTokens.containerHeight;
 const TRAILING_ICON_INSET = (TRAILING_ICON_AREA_SIZE - ChipTokens.iconSize) / 2;
+const CHIP_HIT_SLOP = getMinInteractiveSizeHitSlop({
+  height: ChipTokens.containerHeight,
+});
 const TRAILING_FOCUS_RING_SIZE =
   24 - 2 * tokens.md.sys.state.focusIndicator.outerOffset;
 
@@ -165,7 +171,7 @@ export type Props = Omit<ViewProps, 'style'> & {
 
 /**
  * Chips are compact elements that can represent inputs, attributes, or actions.
- * They can have a leading icon or avatar, and a close button on the right.
+ * They can have a leading icon or avatar, and a close button at the end.
  * They are typically used to:
  * <ul>
  *  <li>Present multiple options </li>
@@ -268,7 +274,6 @@ const Chip = ({
   } = getChipColors({
     isOutlined,
     selected,
-    elevated,
     theme,
     selectedColor,
     customBackgroundColor,
@@ -281,9 +286,7 @@ const Chip = ({
   const hasLeading = hasAvatar || showLeadingIcon;
   const showCloseButton = !!onClose;
   const { direction } = useLocale();
-  const isRTL = direction === 'rtl';
-  const shouldFlipForRTL =
-    Platform.OS !== 'web' && direction !== getDefaultDirection();
+  const [closeAtStart, setCloseAtStart] = React.useState<boolean>();
 
   const { target: trailingFocusTarget, ring: trailingFocusRing } = useFocusRing(
     disabled || !showCloseButton,
@@ -300,19 +303,15 @@ const Chip = ({
   const endPadding = showCloseButton
     ? ChipTokens.trailingIconPadding + ChipTokens.iconSize + TRAILING_ICON_INSET
     : ChipTokens.trailingPadding;
-  const touchTargetInset =
-    (ChipTokens.minimumTouchTarget - ChipTokens.containerHeight) / 2;
-  const touchTargetHitSlop = {
-    top: touchTargetInset,
-    bottom: touchTargetInset,
-  };
   const trailingIconTouchTargetInset =
-    (ChipTokens.minimumTouchTarget - TRAILING_ICON_AREA_SIZE) / 2;
+    (MIN_INTERACTIVE_SIZE - TRAILING_ICON_AREA_SIZE) / 2;
 
   const trailingIconHitSlop = {
     top: trailingIconTouchTargetInset,
     bottom: trailingIconTouchTargetInset,
-    [isRTL ? 'left' : 'right']: trailingIconTouchTargetInset,
+    ...(closeAtStart !== undefined && {
+      [closeAtStart ? 'left' : 'right']: trailingIconTouchTargetInset,
+    }),
   };
   const trailingIconAndroidRipple =
     Platform.OS === 'android'
@@ -338,6 +337,7 @@ const Chip = ({
               : ChipTokens.elevatedElevation
             : ChipTokens.flatElevation
       }
+      {...(Platform.OS === 'web' ? { dir: direction } : null)}
       {...rest}
       {...mergeDataSetProps(rest, bodyFocusRing.dataSetProps)}
       theme={theme}
@@ -376,26 +376,20 @@ const Chip = ({
         aria-disabled={disabled}
         testID={testID}
         theme={theme}
-        hitSlop={hitSlop ?? touchTargetHitSlop}
+        hitSlop={hitSlop ?? CHIP_HIT_SLOP}
       >
         <View
           style={[
             styles.content,
             {
               opacity: contentOpacity,
-              paddingStart: shouldFlipForRTL ? endPadding : startPadding,
-              paddingEnd: shouldFlipForRTL ? startPadding : endPadding,
+              paddingStart: startPadding,
+              paddingEnd: endPadding,
             },
-            shouldFlipForRTL && styles.contentReverse,
           ]}
         >
           {hasAvatar ? (
-            <View
-              style={[
-                styles.avatarWrapper,
-                shouldFlipForRTL && styles.leadingFlipped,
-              ]}
-            >
+            <View style={styles.avatarWrapper}>
               {avatar}
               {showSelectedIcon ? (
                 <View
@@ -415,12 +409,7 @@ const Chip = ({
             </View>
           ) : null}
           {showLeadingIcon && !hasAvatar ? (
-            <View
-              style={[
-                styles.leadingIcon,
-                shouldFlipForRTL && styles.leadingFlipped,
-              ]}
-            >
+            <View style={styles.leadingIcon}>
               <Icon
                 source={icon ?? 'check'}
                 color={iconColor}
@@ -443,10 +432,12 @@ const Chip = ({
       </TouchableRipple>
       {showCloseButton ? (
         <View
-          style={[
-            styles.trailingIconWrapper,
-            shouldFlipForRTL && styles.trailingIconWrapperFlipped,
-          ]}
+          onLayout={(event) =>
+            setCloseAtStart(
+              event.nativeEvent.layout.x < TRAILING_ICON_AREA_SIZE / 2
+            )
+          }
+          style={styles.trailingIconWrapper}
         >
           <TouchableRipple
             borderless
@@ -510,13 +501,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
   },
-  contentReverse: {
-    flexDirection: 'row-reverse',
-  },
-  leadingFlipped: {
-    marginEnd: 0,
-    marginStart: ChipTokens.leadingLabelGap,
-  },
   avatarWrapper: {
     width: ChipTokens.avatarSize,
     height: ChipTokens.avatarSize,
@@ -550,10 +534,6 @@ const styles = StyleSheet.create({
     width: TRAILING_ICON_AREA_SIZE,
     justifyContent: 'center',
     pointerEvents: 'box-none',
-  },
-  trailingIconWrapperFlipped: {
-    end: undefined,
-    start: 0,
   },
   trailingFocusRing: {
     position: 'absolute',

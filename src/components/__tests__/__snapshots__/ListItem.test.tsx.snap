@@ -289,6 +289,8 @@ exports[`renders list item with custom description 1`] = `
               hitSlop={
                 {
                   "bottom": 8,
+                  "left": 0,
+                  "right": 0,
                   "top": 8,
                 }
               }
@@ -336,22 +338,18 @@ exports[`renders list item with custom description 1`] = `
                       "paddingEnd": 16,
                       "paddingStart": 8,
                     },
-                    false,
                   ]
                 }
               >
                 <View
                   style={
-                    [
-                      {
-                        "alignItems": "center",
-                        "height": 18,
-                        "justifyContent": "center",
-                        "marginEnd": 8,
-                        "width": 18,
-                      },
-                      false,
-                    ]
+                    {
+                      "alignItems": "center",
+                      "height": 18,
+                      "justifyContent": "center",
+                      "marginEnd": 8,
+                      "width": 18,
+                    }
                   }
                 >
                   <Text

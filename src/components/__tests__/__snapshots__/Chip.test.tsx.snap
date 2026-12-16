@@ -82,22 +82,18 @@ exports[`renders chip with close button 1`] = `
             "paddingEnd": 33,
             "paddingStart": 8,
           },
-          false,
         ]
       }
     >
       <View
         style={
-          [
-            {
-              "alignItems": "center",
-              "height": 18,
-              "justifyContent": "center",
-              "marginEnd": 8,
-              "width": 18,
-            },
-            false,
-          ]
+          {
+            "alignItems": "center",
+            "height": 18,
+            "justifyContent": "center",
+            "marginEnd": 8,
+            "width": 18,
+          }
         }
       >
         <Text
@@ -171,19 +167,17 @@ exports[`renders chip with close button 1`] = `
     </View>
   </View>
   <View
+    onLayout={[Function]}
     style={
-      [
-        {
-          "bottom": 0,
-          "end": 0,
-          "justifyContent": "center",
-          "pointerEvents": "box-none",
-          "position": "absolute",
-          "top": 0,
-          "width": 32,
-        },
-        false,
-      ]
+      {
+        "bottom": 0,
+        "end": 0,
+        "justifyContent": "center",
+        "pointerEvents": "box-none",
+        "position": "absolute",
+        "top": 0,
+        "width": 32,
+      }
     }
   >
     <View
@@ -212,7 +206,6 @@ exports[`renders chip with close button 1`] = `
       hitSlop={
         {
           "bottom": 8,
-          "right": 8,
           "top": 8,
         }
       }
@@ -379,22 +372,18 @@ exports[`renders chip with custom close button 1`] = `
             "paddingEnd": 33,
             "paddingStart": 8,
           },
-          false,
         ]
       }
     >
       <View
         style={
-          [
-            {
-              "alignItems": "center",
-              "height": 18,
-              "justifyContent": "center",
-              "marginEnd": 8,
-              "width": 18,
-            },
-            false,
-          ]
+          {
+            "alignItems": "center",
+            "height": 18,
+            "justifyContent": "center",
+            "marginEnd": 8,
+            "width": 18,
+          }
         }
       >
         <Text
@@ -468,19 +457,17 @@ exports[`renders chip with custom close button 1`] = `
     </View>
   </View>
   <View
+    onLayout={[Function]}
     style={
-      [
-        {
-          "bottom": 0,
-          "end": 0,
-          "justifyContent": "center",
-          "pointerEvents": "box-none",
-          "position": "absolute",
-          "top": 0,
-          "width": 32,
-        },
-        false,
-      ]
+      {
+        "bottom": 0,
+        "end": 0,
+        "justifyContent": "center",
+        "pointerEvents": "box-none",
+        "position": "absolute",
+        "top": 0,
+        "width": 32,
+      }
     }
   >
     <View
@@ -509,7 +496,6 @@ exports[`renders chip with custom close button 1`] = `
       hitSlop={
         {
           "bottom": 8,
-          "right": 8,
           "top": 8,
         }
       }
@@ -676,22 +662,18 @@ exports[`renders chip with icon 1`] = `
             "paddingEnd": 16,
             "paddingStart": 8,
           },
-          false,
         ]
       }
     >
       <View
         style={
-          [
-            {
-              "alignItems": "center",
-              "height": 18,
-              "justifyContent": "center",
-              "marginEnd": 8,
-              "width": 18,
-            },
-            false,
-          ]
+          {
+            "alignItems": "center",
+            "height": 18,
+            "justifyContent": "center",
+            "marginEnd": 8,
+            "width": 18,
+          }
         }
       >
         <Text
@@ -830,6 +812,8 @@ exports[`renders chip with onPress 1`] = `
     hitSlop={
       {
         "bottom": 8,
+        "left": 0,
+        "right": 0,
         "top": 8,
       }
     }
@@ -877,7 +861,6 @@ exports[`renders chip with onPress 1`] = `
             "paddingEnd": 16,
             "paddingStart": 16,
           },
-          false,
         ]
       }
     >
@@ -1028,7 +1011,6 @@ exports[`renders outlined disabled chip 1`] = `
             "paddingEnd": 16,
             "paddingStart": 16,
           },
-          false,
         ]
       }
     >
@@ -1157,22 +1139,18 @@ exports[`renders selected chip 1`] = `
             "paddingEnd": 16,
             "paddingStart": 8,
           },
-          false,
         ]
       }
     >
       <View
         style={
-          [
-            {
-              "alignItems": "center",
-              "height": 18,
-              "justifyContent": "center",
-              "marginEnd": 8,
-              "width": 18,
-            },
-            false,
-          ]
+          {
+            "alignItems": "center",
+            "height": 18,
+            "justifyContent": "center",
+            "marginEnd": 8,
+            "width": 18,
+          }
         }
       >
         <Text

@@ -6,7 +6,6 @@ import type { ColorRole, TypescaleKey } from '../../theme/types';
  */
 const sizes = {
   containerHeight: 32,
-  minimumTouchTarget: 48,
   outlineWidth: 1,
   iconSize: 18,
   avatarSize: 24,
@@ -27,8 +26,7 @@ const sizes = {
 } as const;
 
 const colors = {
-  elevatedContainerColor: 'surfaceContainerLow',
-  flatContainerColor: 'surfaceContainerLow',
+  containerColor: 'surfaceContainerLow',
   selectedContainerColor: 'secondaryContainer',
   outlinedContainerColor: 'surface',
   labelColor: 'onSurfaceVariant',

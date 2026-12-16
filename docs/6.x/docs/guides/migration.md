@@ -588,13 +588,13 @@ The **`avatar`** prop still exists, but it is rendered as is inside a clipped 24
 - **`selectedColor`** now also tints the close icon and the border of an unselected outlined chip, at full strength (the border used to be at 29% opacity). A disabled chip ignores it.
 - An unselected `flat` chip uses `surfaceContainerLow` instead of `secondaryContainer` (also when `elevated`), with an `onSurfaceVariant` label and a `primary` leading icon.
 - A selected chip uses the `secondaryContainer` color in both modes (outlined chips used to stay on `surface`).
-- Disabled chips use `onSurface` at 12% for the container and, on an outlined chip, the outline. The container and the outline used to be `onSurfaceVariant` at 12%.
+- Disabled flat and selected chips use `onSurface` at 12% for the container (a flat chip used `surfaceContainerLow`). A disabled unselected outlined chip keeps a transparent container and uses `onSurface` at 12% for the outline (it used `surfaceContainer`).
 - The ripple and the focus fill follow the content color: `onSecondaryContainer` for a selected chip and `onSurfaceVariant` for an unselected one, or `selectedColor` when it is set. They used to be `onSurface`.
 - A chip body that gets keyboard focus on web and Android gets the focus state layer fill, together with the [focus indicator](#focus-indicator). iOS shows no fill.
 
 #### Close button and touch targets
 
-- The close button (`onClose`) is now a 32dp circle flush with the trailing edge of the chip, instead of a column. In a taller chip it stays a 32dp circle, centered vertically. Its touch target extends to 48dp above, below and past the trailing edge (not over the label), and taps in that area that used to activate the chip's `onPress` now activate `onClose`.
+- The close button (`onClose`) is now a 32dp circle flush with the trailing edge of the chip, instead of a column. In a taller chip it stays a 32dp circle, centered vertically. Its touch target is 48dp tall and extends 8dp past the trailing edge (not over the label), and taps in that area that used to activate the chip's `onPress` now activate `onClose`.
 - The chip's own touch target is 48dp tall by default. A custom **`hitSlop`** replaces that default entirely.
 
 ### Appbar

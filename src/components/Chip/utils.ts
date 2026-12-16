@@ -29,7 +29,6 @@ type BaseProps = {
   isOutlined: boolean;
   selected?: boolean;
   disabled?: boolean;
-  elevated?: boolean;
 };
 
 export type ChipColors = {
@@ -50,7 +49,6 @@ const getContainerColor = ({
   isOutlined,
   selected,
   disabled,
-  elevated,
   customBackgroundColor,
 }: BaseProps & {
   customBackgroundColor?: ColorValue;
@@ -75,9 +73,7 @@ const getContainerColor = ({
     return theme.colors[ChipTokens.outlinedContainerColor];
   }
 
-  return elevated
-    ? theme.colors[ChipTokens.elevatedContainerColor]
-    : theme.colors[ChipTokens.flatContainerColor];
+  return theme.colors[ChipTokens.containerColor];
 };
 
 const getBorderColor = ({
@@ -132,7 +128,6 @@ export const getChipColors = ({
   selectedColor,
   customBackgroundColor,
   disabled,
-  elevated,
 }: BaseProps & {
   customBackgroundColor?: ColorValue;
   disabled?: boolean;
@@ -143,7 +138,6 @@ export const getChipColors = ({
     isOutlined,
     selected,
     disabled,
-    elevated,
   };
 
   const contentOpacity = disabled ? ChipTokens.disabledContentOpacity : 1;
