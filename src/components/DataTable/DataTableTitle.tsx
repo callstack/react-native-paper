@@ -22,12 +22,12 @@ import { DataTableContext } from './DataTableContext';
 import { LINE_HEIGHT, SORT_ICON_SIZE, TITLE_VERTICAL_PADDING } from './tokens';
 import useReflowedNumberOfLines from './useReflowedNumberOfLines';
 import {
-  defaultSortAccessibilityLabels,
+  defaultTitleLabels,
   getElementLabel,
   hasElementChild,
   rendersElementsOnly,
 } from './utils';
-import type { SortAccessibilityLabels } from './utils';
+import type { DataTableTitleLabels } from './utils';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
@@ -56,10 +56,11 @@ export type Props = PressableProps &
      */
     sortDirection?: 'ascending' | 'descending';
     /**
-     * Wording used to announce the sort state, both as part of the column's
-     * accessible name and in the announcement made when sorting changes.
+     * Words screen readers speak for the sort state, both as part of the
+     * column's accessible name and in the announcement made when sorting
+     * changes.
      */
-    sortAccessibilityLabels?: SortAccessibilityLabels;
+    labels?: DataTableTitleLabels;
     /**
      * The number of lines to show.
      */
@@ -125,7 +126,7 @@ const DataTableTitle = ({
   onPressOut,
   disabled: disabledProp,
   sortDirection,
-  sortAccessibilityLabels = defaultSortAccessibilityLabels,
+  labels: labelOverrides,
   textStyle,
   style,
   theme: themeOverrides,
@@ -187,6 +188,10 @@ const DataTableTitle = ({
 
   const previousSortDirection = React.useRef(sortDirection);
 
+  const sortState = sortDirection
+    ? (labelOverrides?.[sortDirection] ?? defaultTitleLabels[sortDirection])
+    : undefined;
+
   React.useEffect(() => {
     const previous = previousSortDirection.current;
     previousSortDirection.current = sortDirection;
@@ -201,10 +206,8 @@ const DataTableTitle = ({
       return;
     }
 
-    AccessibilityInfo.announceForAccessibility(
-      `${columnLabel}, ${sortAccessibilityLabels[sortDirection]}`
-    );
-  }, [sortDirection, columnLabel, sortAccessibilityLabels]);
+    AccessibilityInfo.announceForAccessibility(`${columnLabel}, ${sortState}`);
+  }, [sortDirection, columnLabel, sortState]);
 
   const textColor = theme.colors.onSurface;
 
@@ -281,7 +284,7 @@ const DataTableTitle = ({
       ariaLabel ??
       // On native the sort state has nowhere to go but the name.
       (Platform.OS !== 'web' && sortDirection && columnLabel
-        ? `${columnLabel}, ${sortAccessibilityLabels[sortDirection]}`
+        ? `${columnLabel}, ${sortState}`
         : undefined),
   };
 

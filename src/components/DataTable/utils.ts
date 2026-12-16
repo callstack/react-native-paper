@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { Platform } from 'react-native';
 
+import { TABBABLE_SELECTOR } from '../../utils/useOverlayFocus';
+
 /**
  * Props that make a view without an action one screen reader stop.
  *
@@ -20,7 +22,30 @@ export const getScreenReaderUnitProps = (isUnit: boolean) => {
     : { accessible: true };
 };
 
-/** The text of a node, when it has one. */
+/**
+ * Whether a web element holds something Tab reaches, such as a button. It is
+ * `undefined` when the node is no DOM element, as outside a browser.
+ */
+export const hasTabbableDescendant = (node: unknown): boolean | undefined => {
+  if (!isQueryable(node)) {
+    return undefined;
+  }
+
+  return node.querySelector(TABBABLE_SELECTOR) != null;
+};
+
+const isQueryable = (
+  node: unknown
+): node is { querySelector: (selector: string) => unknown } =>
+  typeof node === 'object' &&
+  node !== null &&
+  'querySelector' in node &&
+  typeof node.querySelector === 'function';
+
+/**
+ * The text of a node, when it has one. Strings and numbers next to each other,
+ * such as `{item.calories} kcal`, are joined as React renders them.
+ */
 export const getNodeText = (node: React.ReactNode): string | undefined => {
   if (typeof node === 'string') {
     return node;
@@ -30,7 +55,20 @@ export const getNodeText = (node: React.ReactNode): string | undefined => {
     return String(node);
   }
 
-  return undefined;
+  if (!Array.isArray(node)) {
+    return undefined;
+  }
+
+  const parts = React.Children.toArray(node);
+
+  if (
+    parts.length === 0 ||
+    !parts.every((part) => typeof part === 'string' || typeof part === 'number')
+  ) {
+    return undefined;
+  }
+
+  return parts.join('');
 };
 
 /**
@@ -124,12 +162,14 @@ export const composeRowLabel = ({
   return parts.length > 0 ? parts.join(', ') : undefined;
 };
 
-export type SortAccessibilityLabels = {
-  ascending: string;
-  descending: string;
+export type DataTableTitleLabels = {
+  /** Sort state of an ascending column. Defaults to `'sorted ascending'`. */
+  ascending?: string;
+  /** Sort state of a descending column. Defaults to `'sorted descending'`. */
+  descending?: string;
 };
 
-export const defaultSortAccessibilityLabels: SortAccessibilityLabels = {
+export const defaultTitleLabels: Required<DataTableTitleLabels> = {
   ascending: 'sorted ascending',
   descending: 'sorted descending',
 };

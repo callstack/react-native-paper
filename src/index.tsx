@@ -94,7 +94,7 @@ export type { NativeFocusMode as DataTableNativeFocusMode } from './components/D
 export type { DataTablePaginationLabels } from './components/DataTable/DataTablePagination';
 export type {
   FormatRowPosition as DataTableFormatRowPosition,
-  SortAccessibilityLabels as DataTableSortAccessibilityLabels,
+  DataTableTitleLabels,
 } from './components/DataTable/utils';
 export type { Props as DialogProps } from './components/Dialog/Dialog';
 export type { Props as DialogContentProps } from './components/Dialog/DialogContent';

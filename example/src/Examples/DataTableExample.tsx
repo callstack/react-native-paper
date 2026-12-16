@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Card, Checkbox, DataTable, Text } from 'react-native-paper';
+import { Button, Card, Checkbox, DataTable, Text } from 'react-native-paper';
 import type { DataTableColumn } from 'react-native-paper';
 
 import ScreenWrapper from '../ScreenWrapper';
@@ -69,15 +69,23 @@ const OrdersTable = () => {
         </DataTable.Header>
 
         {orders.slice(from, to).map((order, i) => (
-          // No control in any cell, so `tabIndex` keeps the row a Tab stop on
-          // the web.
+          // The row is no button on the web, so the order number is one that
+          // keyboard and screen reader users can reach.
           <DataTable.Row
             key={order.key}
             index={from + i}
             onPress={() => setOpened(order.key)}
-            tabIndex={0}
           >
-            <DataTable.Cell column="order">{`#${order.key}`}</DataTable.Cell>
+            <DataTable.Cell column="order">
+              <Button
+                mode="text"
+                size="small"
+                onPress={() => setOpened(order.key)}
+                aria-label={`Open order #${order.key}`}
+              >
+                {`#${order.key}`}
+              </Button>
+            </DataTable.Cell>
             <DataTable.Cell column="items">{order.items}</DataTable.Cell>
             <DataTable.Cell column="total">
               {formatPrice(order.total)}

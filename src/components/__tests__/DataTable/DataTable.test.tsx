@@ -27,6 +27,7 @@ import { LightTheme } from '../../../theme/schemes';
 import Checkbox from '../../Checkbox';
 import type { DataTableColumn } from '../../DataTable/columns';
 import DataTable from '../../DataTable/DataTable';
+import * as utils from '../../DataTable/utils';
 import IconButton from '../../IconButton/IconButton';
 
 const columns: readonly DataTableColumn[] = [
@@ -177,6 +178,34 @@ describe('DataTable', () => {
     expect(table).toHaveProp('aria-rowcount', 7);
     expect(within(table).queryByTestId('pager')).toBeNull();
     expect(within(wrapper).getByTestId('pager')).toBeOnTheScreen();
+  });
+
+  it('keeps every aria prop on the table when a pagination moves next to it on the web', async () => {
+    Platform.OS = 'web';
+
+    await render(
+      <DataTable
+        testID="wrapper"
+        aria-label="Orders"
+        aria-labelledby="orders-heading"
+        aria-describedby="orders-note"
+      >
+        <DataTable.Pagination
+          page={0}
+          numberOfPages={3}
+          onPageChange={() => {}}
+        />
+      </DataTable>
+    );
+
+    const wrapper = screen.getByTestId('wrapper');
+    const table = within(wrapper).getByLabelText('Orders');
+
+    expect(table).toHaveProp('role', 'table');
+    expect(table).toHaveProp('aria-labelledby', 'orders-heading');
+    expect(table).toHaveProp('aria-describedby', 'orders-note');
+    expect(wrapper).not.toHaveProp('aria-labelledby');
+    expect(wrapper).not.toHaveProp('aria-describedby');
   });
 
   it('keeps a pagination inside the table on native', async () => {
@@ -366,6 +395,25 @@ describe('DataTable.Row', () => {
     expect(
       screen.getByRole('row', {
         name: 'Dessert, Frozen yogurt, Calories, 159, row 3 of 6',
+      })
+    ).toBeOnTheScreen();
+  });
+
+  it('reads a cell of text and numbers next to each other as one value', async () => {
+    const calories = 159;
+
+    await render(
+      <Table>
+        <DataTable.Row index={2}>
+          <DataTable.Cell column="name">Frozen yogurt</DataTable.Cell>
+          <DataTable.Cell column="calories">{calories} kcal</DataTable.Cell>
+        </DataTable.Row>
+      </Table>
+    );
+
+    expect(
+      screen.getByRole('row', {
+        name: 'Dessert, Frozen yogurt, Calories, 159 kcal, row 3 of 6',
       })
     ).toBeOnTheScreen();
   });
@@ -589,9 +637,7 @@ describe('DataTable.Title sort announcement', () => {
   }: {
     sortedBy: 'name' | 'calories';
     direction: 'ascending' | 'descending';
-    labels?: React.ComponentProps<
-      typeof DataTable.Title
-    >['sortAccessibilityLabels'];
+    labels?: React.ComponentProps<typeof DataTable.Title>['labels'];
   }) => (
     <DataTable columns={tableColumns}>
       <DataTable.Header>
@@ -599,7 +645,7 @@ describe('DataTable.Title sort announcement', () => {
           column="name"
           onPress={() => {}}
           sortDirection={sortedBy === 'name' ? direction : undefined}
-          sortAccessibilityLabels={labels}
+          labels={labels}
         >
           Dessert
         </DataTable.Title>
@@ -607,7 +653,7 @@ describe('DataTable.Title sort announcement', () => {
           column="calories"
           onPress={() => {}}
           sortDirection={sortedBy === 'calories' ? direction : undefined}
-          sortAccessibilityLabels={labels}
+          labels={labels}
         >
           Calories
         </DataTable.Title>
@@ -985,7 +1031,7 @@ describe('DataTable.Title', () => {
         <DataTable.Title
           onPress={() => {}}
           sortDirection="descending"
-          sortAccessibilityLabels={{
+          labels={{
             ascending: 'rosnąco',
             descending: 'malejąco',
           }}
@@ -997,6 +1043,24 @@ describe('DataTable.Title', () => {
 
     expect(
       screen.getByRole('button', { name: 'Dessert, malejąco' })
+    ).toBeOnTheScreen();
+  });
+
+  it('keeps the default wording for a direction it is not given', async () => {
+    await render(
+      <DataTable.Header>
+        <DataTable.Title
+          onPress={() => {}}
+          sortDirection="ascending"
+          labels={{ descending: 'malejąco' }}
+        >
+          Dessert
+        </DataTable.Title>
+      </DataTable.Header>
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Dessert, sorted ascending' })
     ).toBeOnTheScreen();
   });
 
@@ -1989,5 +2053,78 @@ describe('DataTable.Pagination', () => {
     expect(
       screen.getByRole('button', { name: 'Rows per page, 2', expanded: false })
     ).toBeOnTheScreen();
+  });
+});
+
+describe('DataTable.Row on the web', () => {
+  // The warning fires once per app, so the tests that expect none run first.
+  const renderRows = (props: { tabIndex?: 0; disabled?: boolean } = {}) =>
+    render(
+      <Table>
+        {[0, 1].map((index) => (
+          <DataTable.Row
+            key={index}
+            index={index}
+            onPress={() => {}}
+            {...props}
+          >
+            <DataTable.Cell column="name">Order {index}</DataTable.Cell>
+          </DataTable.Row>
+        ))}
+      </Table>
+    );
+
+  const mockTabbable = (value: boolean) =>
+    jest.spyOn(utils, 'hasTabbableDescendant').mockReturnValue(value);
+
+  const unreachableRowWarnings = () =>
+    jest
+      .mocked(console.warn)
+      .mock.calls.filter(([message]) =>
+        String(message).includes('holds nothing keyboard users can reach')
+      );
+
+  beforeEach(() => {
+    Platform.OS = 'web';
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('does not warn about a pressable row holding a control', async () => {
+    mockTabbable(true);
+
+    await renderRows();
+
+    expect(unreachableRowWarnings()).toHaveLength(0);
+  });
+
+  it('does not warn about a disabled row or one with its own tabIndex', async () => {
+    mockTabbable(false);
+
+    await renderRows({ disabled: true });
+    await renderRows({ tabIndex: 0 });
+
+    expect(unreachableRowWarnings()).toHaveLength(0);
+  });
+
+  it('does not warn on native', async () => {
+    Platform.OS = 'ios';
+    mockTabbable(false);
+
+    await renderRows();
+
+    expect(unreachableRowWarnings()).toHaveLength(0);
+  });
+
+  it('warns once about pressable rows with nothing to Tab to', async () => {
+    mockTabbable(false);
+
+    await renderRows();
+    await renderRows();
+
+    expect(unreachableRowWarnings()).toHaveLength(1);
   });
 });

@@ -19,7 +19,11 @@ import {
   ROW_MIN_HEIGHT,
   ROW_VERTICAL_PADDING,
 } from './tokens';
-import { composeRowLabel, getScreenReaderUnitProps } from './utils';
+import {
+  composeRowLabel,
+  getScreenReaderUnitProps,
+  hasTabbableDescendant,
+} from './utils';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
 import hasTouchHandler from '../../utils/hasTouchHandler';
@@ -46,8 +50,8 @@ export type Props = Omit<
    * On the web, a pressable row is clickable but is no Tab stop, because a
    * table row cannot also be a button. Put a control in a cell, such as a
    * `Checkbox` or a `Button`, so keyboard and screen reader users can reach
-   * the action, or pass `tabIndex={0}` to make the row a Tab stop that Enter
-   * activates.
+   * the action. In development, a pressable row with nothing to Tab to warns
+   * once.
    */
   onPress?: (e: GestureResponderEvent) => void;
   /**
@@ -89,6 +93,9 @@ export type Props = Omit<
  *
  * @extends TouchableRipple props https://callstack.github.io/react-native-paper/docs/components/TouchableRipple
  */
+// Warned once per app, not once per row of every table.
+let warnedAboutUnreachableRow = false;
+
 const DataTableRow = ({
   onPress,
   onLongPress,
@@ -128,6 +135,31 @@ const DataTableRow = ({
       );
     }
   }, [rowCount, index]);
+
+  const rowRef = React.useRef<React.ComponentRef<typeof View>>(null);
+  const tabIndex = rest.tabIndex;
+
+  // A row is no button on the web, so its action needs a control in a cell.
+  // Runs after every render, since the content holding a control can change.
+  React.useEffect(() => {
+    if (
+      process.env.NODE_ENV === 'production' ||
+      Platform.OS !== 'web' ||
+      warnedAboutUnreachableRow ||
+      onPress == null ||
+      disabled ||
+      tabIndex != null
+    ) {
+      return;
+    }
+
+    if (hasTabbableDescendant(rowRef.current) === false) {
+      warnedAboutUnreachableRow = true;
+      console.warn(
+        'DataTable.Row with `onPress` holds nothing keyboard users can reach on the web. Put a control in a cell, such as a `Button` or a `Checkbox`, that does the same as the row'
+      );
+    }
+  });
 
   const interactive = hasTouchHandler({
     onPress,
@@ -285,6 +317,7 @@ const DataTableRow = ({
           // rows above and below. MD3 has no data table; this follows its
           // lists.
           focusRing="inward"
+          ref={rowRef}
           {...structuralProps}
           {...rest}
           onPress={onPress}

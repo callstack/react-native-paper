@@ -1943,13 +1943,19 @@ On the web, a pressable row is clickable but is no longer a Tab stop, because a 
 </DataTable.Row>
 ```
 
-Or pass `tabIndex={0}` on the row to keep it a Tab stop, which Enter activates:
+For a row that opens a details screen, a button in a cell can do the same as the row:
 
 ```tsx
-<DataTable.Row onPress={() => open(item)} tabIndex={0}>
-  <DataTable.Cell column="name">{item.name}</DataTable.Cell>
+<DataTable.Row onPress={() => open(item)}>
+  <DataTable.Cell column="name">
+    <Button mode="text" size="small" onPress={() => open(item)}>
+      {item.name}
+    </Button>
+  </DataTable.Cell>
 </DataTable.Row>
 ```
+
+Don't make the row itself a Tab stop with `tabIndex={0}`: Enter presses it but Space doesn't, and screen readers announce it as a row, not as something to press. In development, a pressable row with nothing to Tab to logs a warning on the web, once per app.
 
 #### Screen reader announcements
 
@@ -1960,6 +1966,9 @@ Or pass `tabIndex={0}` on the row to keep it a Tab stop, which Enter activates:
 - a row with content outside any `DataTable.Cell`, including next to a cell in a fragment, gives one stop per cell, so that content stays reachable. A cell rendered by a component of your own still counts as a cell, so such a component should render nothing but cells
 - a cell or title holding elements, including an array from `map`, renders them as written and is never folded into a row's label
 - `accessible={false}` on a row opts that row out
+- on iOS and Android, a row read as one item hides its cells from assistive technology, so React Native Testing Library queries such as `getByText` no longer find the text in them. Query the row by its role and name, or pass `{ includeHiddenElements: true }`
+- the composed name of a row or cell is set as `aria-label`, which takes precedence over `accessibilityLabel`. Pass `aria-label` to replace it
+- the table's `aria-label` names it on the web only, since iOS and Android have no table role
 - `formatRowPosition` replaces the wording, or removes it with `null`
 - the table does not count its children, so rows in a `View`, a fragment or a component of your own get the same position as inline rows
 
@@ -1984,12 +1993,12 @@ Or pass `tabIndex={0}` on the row to keep it a Tab stop, which Enter activates:
 #### Sorting
 
 - `sortDirection` on `DataTable.Title` is announced as part of the column's name, e.g. `Calories, sorted ascending`, and a change is announced on iOS and Android. On the web, the title exposes it as `aria-sort`
-- `sortAccessibilityLabels` is new, and localizes the wording
+- `labels` is new, and localizes the wording, like `labels` on `DataTable.Pagination`
 
 ```tsx
 <DataTable.Title
   sortDirection="ascending"
-  sortAccessibilityLabels={{
+  labels={{
     ascending: 'sortowanie rosnące',
     descending: 'sortowanie malejące',
   }}
@@ -2004,6 +2013,7 @@ Or pass `tabIndex={0}` on the row to keep it a Tab stop, which Enter activates:
 - `labels` is new, and localizes every control
 - the page buttons are named with readable text instead of their icon names: `page-first` → `First page`, `chevron-left` → `Previous page`, `chevron-right` → `Next page`, `page-last` → `Last page`
 - `aria-label="pagination-container"` and `aria-label="Options Select"` were removed: reach the controls by role or text, e.g. `getByRole('button', { name: 'Rows per page, 2' })`
+- the placeholder names `label` and `selectPageDropdownLabel` were removed. Without `aria-label` and `selectPageDropdownAccessibilityLabel`, the `label` and `selectPageDropdownLabel` texts are read as written, so a test that found them by those placeholders should query the text instead
 - without a `label`, screen readers read the page position, such as "Page 1 of 3", from `labels.pageStatus`. It isn't shown on screen
 - on the web, a `DataTable.Pagination` passed directly to `DataTable` is rendered next to the table element instead of inside it. The `DataTable`'s `style` and other view props then go to a wrapper around both, and the table element keeps the `aria-label`. A pagination wrapped in your own component or a fragment stays inside the table, so render it after `</DataTable>` instead
 

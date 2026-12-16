@@ -267,7 +267,7 @@ const DataTable = ({
     [columns, layout]
   );
 
-  const { 'aria-label': ariaLabel, accessibilityLabel, ...viewProps } = rest;
+  const { 'aria-label': ariaLabel, accessibilityLabel, ...otherProps } = rest;
 
   const isWeb = Platform.OS === 'web';
 
@@ -275,9 +275,14 @@ const DataTable = ({
     ? { 'aria-label': ariaLabel, accessibilityLabel }
     : null;
 
+  // `aria-*` props describe the table, so they stay on it when pagination
+  // moves the view props to a wrapper.
+  const { ariaProps, viewProps } = splitAriaProps(otherProps);
+
   const tableProps = {
     role: 'table' as const,
     ...nameProps,
+    ...ariaProps,
     ...webAriaProps({
       'aria-rowcount':
         rowCount == null ? undefined : rowCount + (hasHeader ? 1 : 0),
@@ -318,6 +323,17 @@ const DataTable = ({
       )}
     </DataTableContext.Provider>
   );
+};
+
+const splitAriaProps = (props: ViewProps) => {
+  const ariaProps: Record<string, unknown> = {};
+  const viewProps: Record<string, unknown> = {};
+
+  for (const [key, value] of Object.entries(props)) {
+    (key.startsWith('aria-') ? ariaProps : viewProps)[key] = value;
+  }
+
+  return { ariaProps, viewProps: viewProps as ViewProps };
 };
 
 /**

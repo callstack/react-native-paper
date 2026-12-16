@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 
 import {
   composeCellLabel,
@@ -8,9 +8,26 @@ import {
   defaultFormatRowPosition,
   getElementLabel,
   getNodeText,
+  hasTabbableDescendant,
   hasElementChild,
   rendersElementsOnly,
 } from '../../DataTable/utils';
+
+describe('hasTabbableDescendant', () => {
+  it('looks for something Tab reaches inside a DOM element', () => {
+    const element = (found: object | null) => ({
+      querySelector: jest.fn(() => found),
+    });
+
+    expect(hasTabbableDescendant(element({}))).toBe(true);
+    expect(hasTabbableDescendant(element(null))).toBe(false);
+  });
+
+  it('cannot tell outside a browser', () => {
+    expect(hasTabbableDescendant(null)).toBeUndefined();
+    expect(hasTabbableDescendant({})).toBeUndefined();
+  });
+});
 
 describe('getNodeText', () => {
   it('reads strings and numbers', () => {
@@ -19,10 +36,16 @@ describe('getNodeText', () => {
     expect(getNodeText(0)).toBe('0');
   });
 
+  it('joins strings and numbers next to each other', () => {
+    expect(getNodeText([159, ' kcal'])).toBe('159 kcal');
+    expect(getNodeText(['$', 31, '.00', null, false])).toBe('$31.00');
+  });
+
   it('gives up on anything that is not plainly readable', () => {
     expect(getNodeText(null)).toBeUndefined();
     expect(getNodeText(undefined)).toBeUndefined();
-    expect(getNodeText(['a', 'b'])).toBeUndefined();
+    expect(getNodeText([])).toBeUndefined();
+    expect(getNodeText([1, React.createElement('b')])).toBeUndefined();
   });
 });
 
@@ -38,7 +61,9 @@ describe('getElementLabel', () => {
   });
 
   it('has no label for content it cannot read', () => {
-    expect(getElementLabel({ children: [1, 2] })).toBeUndefined();
+    expect(
+      getElementLabel({ children: [1, React.createElement('b')] })
+    ).toBeUndefined();
   });
 });
 
