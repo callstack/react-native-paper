@@ -28,7 +28,6 @@ import {
   rendersElementsOnly,
 } from './utils';
 import type { DataTableTitleLabels } from './utils';
-import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
 import type { ThemeProp } from '../../theme/types';
@@ -37,8 +36,11 @@ import hasTouchHandler, {
 } from '../../utils/hasTouchHandler';
 import { mergeDataSetProps, useFocusRing } from '../../utils/useFocusRing';
 import webAriaProps from '../../utils/webAriaProps';
-import MaterialCommunityIcon from '../MaterialCommunityIcon';
+import Icon from '../Icon';
+import type { IconSource } from '../Icon';
 import Text from '../Typography/Text';
+
+const SORT_ICON: IconSource = { source: 'arrow-up', direction: 'auto' };
 
 export type Props = PressableProps &
   ColumnLayoutProps & {
@@ -157,7 +159,6 @@ const DataTableTitle = ({
   const theme = useInternalTheme(themeOverrides);
   const reduceMotion = useReduceMotion();
 
-  const { direction } = useLocale();
   const resolved = useColumn({
     column,
     flex,
@@ -227,11 +228,11 @@ const DataTableTitle = ({
         ? { 'aria-hidden': true }
         : { importantForAccessibility: 'no-hide-descendants' as const })}
     >
-      <MaterialCommunityIcon
-        name="arrow-up"
+      <Icon
+        source={SORT_ICON}
         size={SORT_ICON_SIZE}
         color={textColor}
-        direction={direction}
+        theme={theme}
       />
     </Animated.View>
   ) : null;

@@ -10,6 +10,8 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import * as Worklets from 'react-native-worklets';
 
+import PaperProvider from '../../../core/PaperProvider';
+import type { Settings } from '../../../core/settings';
 import { render, screen } from '../../../test-utils';
 import Portal from '../../Portal/Portal';
 import Snackbar from '../../Snackbar/Snackbar';
@@ -599,5 +601,57 @@ describe('Snackbar', () => {
     });
 
     expect(renderedLayout()).not.toBe(inline);
+  });
+});
+
+describe('Snackbar built-in icon', () => {
+  afterEach(() => {
+    jest.runOnlyPendingTimers();
+    jest.restoreAllMocks();
+  });
+
+  it.each(['ltr', 'rtl'] as const)(
+    'draws the default close icon through settings.icon in a %s layout',
+    async (direction) => {
+      const icon = jest.fn<NonNullable<Settings['icon']>>(() => null);
+      await render(
+        <PaperProvider direction={direction} settings={{ icon }}>
+          <Snackbar
+            visible
+            onDismiss={jest.fn()}
+            onIconPress={jest.fn()}
+            message="Snackbar content"
+            duration={Infinity}
+          />
+        </PaperProvider>
+      );
+
+      expect(icon).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'close', direction })
+      );
+    }
+  );
+
+  it('uses an explicit icon prop instead of the default close icon', async () => {
+    const icon = jest.fn<NonNullable<Settings['icon']>>(() => null);
+    await render(
+      <PaperProvider settings={{ icon }}>
+        <Snackbar
+          visible
+          onDismiss={jest.fn()}
+          onIconPress={jest.fn()}
+          icon="check"
+          message="Snackbar content"
+          duration={Infinity}
+        />
+      </PaperProvider>
+    );
+
+    expect(icon).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'check' })
+    );
+    expect(icon).not.toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'close' })
+    );
   });
 });

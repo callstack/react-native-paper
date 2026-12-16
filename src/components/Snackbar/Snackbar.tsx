@@ -7,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import type {
-  ColorValue,
   GestureResponderEvent,
   LayoutChangeEvent,
   StyleProp,
@@ -30,7 +29,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 import useLatestCallback from 'use-latest-callback';
 
 import { SnackbarTokens } from './tokens';
-import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import { useMotionDuration } from '../../theme/accessibility/ReduceMotionContext';
 import type { Elevation, ThemeProp } from '../../theme/types';
@@ -39,11 +37,12 @@ import { FocusRingColorContext } from '../../utils/useFocusRing';
 import Button from '../Button/Button';
 import type { IconSource } from '../Icon';
 import IconButton from '../IconButton/IconButton';
-import MaterialCommunityIcon from '../MaterialCommunityIcon';
 import Portal from '../Portal/Portal';
 import Surface from '../Surface';
 import type { SurfaceStyle } from '../Surface';
 import Text from '../Typography/Text';
+
+const CLOSE_ICON: IconSource = { source: 'close', direction: 'auto' };
 
 /**
  * Action rendered by the `Snackbar` next to its message.
@@ -245,7 +244,6 @@ const Snackbar = ({
   ...rest
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
-  const { direction } = useLocale();
   const { bottom, right, left } = useSafeAreaInsets();
   const { width: windowWidth, fontScale } = useWindowDimensions();
 
@@ -412,20 +410,6 @@ const Snackbar = ({
     ],
   }));
 
-  // Kept stable across renders, so that the icon isn't remounted on every update.
-  const closeIcon = React.useMemo(
-    () =>
-      ({ size, color }: { size: number; color: ColorValue }) => (
-        <MaterialCommunityIcon
-          name="close"
-          color={color}
-          size={size}
-          direction={direction}
-        />
-      ),
-    [direction]
-  );
-
   // The stacked layout gives the message the full width, so a measurement
   // taken there doesn't tell whether it fits next to the action. Using it would
   // unstack the action, squeeze or wrap the message again, and loop.
@@ -576,7 +560,7 @@ const Snackbar = ({
                   onPress={handleIconPress}
                   iconColor={colors[iconColor]}
                   theme={theme}
-                  icon={icon ?? closeIcon}
+                  icon={icon ?? CLOSE_ICON}
                   aria-label={iconAccessibilityLabel}
                   style={styles.icon}
                   testID={iconTestID}
