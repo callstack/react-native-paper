@@ -276,7 +276,8 @@ const DataTable = ({
     : null;
 
   // `aria-*` props describe the table, so they stay on it when pagination
-  // moves the view props to a wrapper.
+  // moves the view props to a wrapper. `aria-hidden` goes with the wrapper, so
+  // it hides the pagination too.
   const { ariaProps, viewProps } = splitAriaProps(otherProps);
 
   const tableProps = {
@@ -330,7 +331,9 @@ const splitAriaProps = (props: ViewProps) => {
   const viewProps: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(props)) {
-    (key.startsWith('aria-') ? ariaProps : viewProps)[key] = value;
+    const describesTable = key.startsWith('aria-') && key !== 'aria-hidden';
+
+    (describesTable ? ariaProps : viewProps)[key] = value;
   }
 
   return { ariaProps, viewProps: viewProps as ViewProps };

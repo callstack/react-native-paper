@@ -208,6 +208,30 @@ describe('DataTable', () => {
     expect(wrapper).not.toHaveProp('aria-describedby');
   });
 
+  it('hides the pagination with the table when a pagination moves next to it on the web', async () => {
+    Platform.OS = 'web';
+
+    await render(
+      <DataTable testID="wrapper" aria-label="Orders" aria-hidden>
+        <DataTable.Pagination
+          page={0}
+          numberOfPages={3}
+          onPageChange={() => {}}
+        />
+      </DataTable>
+    );
+
+    const wrapper = screen.getByTestId('wrapper', {
+      includeHiddenElements: true,
+    });
+    const table = within(wrapper).getByLabelText('Orders', {
+      includeHiddenElements: true,
+    });
+
+    expect(wrapper).toHaveProp('aria-hidden', true);
+    expect(table).not.toHaveProp('aria-hidden');
+  });
+
   it('keeps a pagination inside the table on native', async () => {
     await render(
       <Table testID="table">
