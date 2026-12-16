@@ -249,8 +249,8 @@ Tooltip.displayName = 'Tooltip';
 
 const styles = StyleSheet.create({
   tooltip: {
-    alignSelf: 'flex-start',
     justifyContent: 'center',
+    position: 'absolute',
     paddingHorizontal: 16,
     height: 32,
     maxHeight: 32,

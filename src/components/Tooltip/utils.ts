@@ -1,4 +1,4 @@
-import { Dimensions } from 'react-native';
+import { Dimensions, I18nManager } from 'react-native';
 import type { LayoutRectangle } from 'react-native';
 
 type ChildrenMeasurement = {
@@ -88,11 +88,15 @@ export const getTooltipPosition = ({
   children,
   tooltip,
   measured,
-}: Measurement): { left?: number; top?: number } => {
+}: Measurement): Partial<Record<'left' | 'right' | 'top', number>> => {
   if (!measured) return {};
 
+  const constants = I18nManager.getConstants?.();
+  const swapLeftRight =
+    !!constants?.isRTL && !!constants.doLeftAndRightSwapInRTL;
+
   return {
-    left: getTooltipXPosition(children, tooltip),
+    [swapLeftRight ? 'right' : 'left']: getTooltipXPosition(children, tooltip),
     top: getTooltipYPosition(children, tooltip),
   };
 };
