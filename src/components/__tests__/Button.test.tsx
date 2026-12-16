@@ -1,4 +1,10 @@
-import { Platform, PlatformColor, StyleSheet } from 'react-native';
+import {
+  I18nManager,
+  Platform,
+  PlatformColor,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent } from '@testing-library/react-native';
@@ -103,28 +109,30 @@ it('renders button with icon', async () => {
   expect(tree).toMatchSnapshot();
 });
 
-it('swaps the icon to the trailing edge under RTL', async () => {
-  await render(
-    <Button icon="camera" iconPosition="leading">
-      Icon
-    </Button>
-  );
-  expect(contentOf('Icon')).toHaveStyle({
-    flexDirection: 'row',
-  });
+it.each(['rtl', 'ltr'] as const)(
+  'keeps icons on their requested edges in a native %s subtree',
+  async (direction) => {
+    jest.spyOn(I18nManager, 'getConstants').mockReturnValue({
+      ...I18nManager.getConstants(),
+      isRTL: direction === 'ltr',
+    });
 
-  await render(
-    <LocaleProvider direction="rtl">
-      <Button icon="camera" iconPosition="leading">
-        Icon
-      </Button>
-    </LocaleProvider>
-  );
-  // The content direction flips, so a "leading" icon sits on the right in RTL.
-  expect(contentOf('Icon')).toHaveStyle({
-    flexDirection: 'row-reverse',
-  });
-});
+    await render(
+      <LocaleProvider direction={direction}>
+        <View style={{ direction }}>
+          <Button icon="camera">Leading</Button>
+          <Button icon="camera" iconPosition="trailing">
+            Trailing
+          </Button>
+        </View>
+      </LocaleProvider>
+    );
+
+    // The native layout already mirrors the row in RTL.
+    expect(contentOf('Leading')).toHaveStyle({ flexDirection: 'row' });
+    expect(contentOf('Trailing')).toHaveStyle({ flexDirection: 'row-reverse' });
+  }
+);
 
 it('leaves the RTL mirroring to the browser on web', async () => {
   jest.replaceProperty(Platform, 'OS', 'web');
