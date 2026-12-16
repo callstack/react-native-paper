@@ -2,7 +2,6 @@ version: 1.0
 
 user_settings:
   reviewers:
-    - adam-sajko
     - doberjohn
     - lukewalczak
     - artus9033
