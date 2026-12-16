@@ -545,6 +545,62 @@ A library that reads `theme.animation.scale` to turn its own animations off shou
 
 ## Components
 
+### Chip
+
+#### Default mode
+
+- The default **`mode`** changed from **`"flat"`** to **`"outlined"`**.
+
+```tsx
+// Before (v5) - no mode passed, rendered flat
+<Chip onPress={() => {}}>Example Chip</Chip>
+
+// After (v6) - no mode passed, renders outlined; pass mode="flat" to keep the old look
+<Chip mode="flat" onPress={() => {}}>Example Chip</Chip>
+```
+
+#### Removed props
+
+- **`compact`** The chip is 32dp tall by default (the label's 20dp line height, 5dp of vertical padding above and below it, and the 1dp border). To change the size, set `lineHeight` and `paddingVertical` in `textStyle`.
+- **`showSelectedOverlay`** A selected chip shows a check icon (`showSelectedCheck`, on by default). With an `avatar`, the avatar is replaced by a check on an `onSecondaryContainer` circle while the chip is selected, and comes back when it is deselected.
+
+#### Avatar
+
+The **`avatar`** prop still exists, but it is rendered as is inside a clipped 24dp circle; Chip no longer injects a `style` into it. Size the avatar to 24dp yourself. An unsized `<Image>` keeps its natural size, so the circle shows a cropped corner of it (or a flat color).
+
+```diff
+- <Chip avatar={<Image source={source} />}>Example Chip</Chip>
++ <Chip avatar={<Image source={source} style={{ width: 24, height: 24 }} />}>Example Chip</Chip>
+```
+
+`<Avatar.Image size={24} source={source} />` works too.
+
+#### New props
+
+- **`backgroundColor`** / **`borderRadius`** replace overriding the chip's background color or border radius through `style`. `style` no longer accepts `backgroundColor` or `borderRadius`. A disabled chip ignores `backgroundColor` and uses the disabled container color.
+
+```tsx
+// Before (v5)
+<Chip onPress={() => {}} style={{ backgroundColor: 'purple', borderRadius: 16 }}>Example Chip</Chip>
+
+// After (v6)
+<Chip onPress={() => {}} backgroundColor="purple" borderRadius={16}>Example Chip</Chip>
+```
+
+#### Colors and states
+
+- **`selectedColor`** now also tints the close icon and the border of an unselected outlined chip, at full strength (the border used to be at 29% opacity). A disabled chip ignores it.
+- An unselected `flat` chip uses `surfaceContainerLow` instead of `secondaryContainer` (also when `elevated`), with an `onSurfaceVariant` label and a `primary` leading icon.
+- A selected chip uses the `secondaryContainer` color in both modes (outlined chips used to stay on `surface`).
+- Disabled flat and selected chips use `onSurface` at 12% for the container (a flat chip used `surfaceContainerLow`). A disabled unselected outlined chip keeps a transparent container and uses `onSurface` at 12% for the outline (it used `surfaceContainer`).
+- The ripple and the focus fill follow the content color: `onSecondaryContainer` for a selected chip and `onSurfaceVariant` for an unselected one, or `selectedColor` when it is set. They used to be `onSurface`.
+- A chip body that gets keyboard focus on web and Android gets the focus state layer fill, together with the [focus indicator](#focus-indicator). iOS shows no fill.
+
+#### Close button and touch targets
+
+- The close button (`onClose`) is now a 32dp circle flush with the trailing edge of the chip, instead of a column. In a taller chip it stays a 32dp circle, centered vertically. Its touch target is 48dp tall and extends 8dp past the trailing edge (not over the label), and taps in that area that used to activate the chip's `onPress` now activate `onClose`.
+- The chip's own touch target is 48dp tall by default. A custom **`hitSlop`** replaces that default entirely.
+
 ### Appbar
 
 `Appbar.Content` no longer takes `subtitle` or `subtitleStyle`, which were deprecated in 5.x. In 5.x they only rendered with a Material Design 2 theme, so removing them doesn't change how a Material Design 3 app looks.
@@ -1574,10 +1630,6 @@ This also affects tests: `aria-hidden` excludes the divider from `getByTestId` a
 - getByTestId('divider')
 + getByTestId('divider', { includeHiddenElements: true })
 ```
-
-### Chip
-
-The close button (`onClose`) now fills the trailing 34dp column reserved for it, instead of only the 26x18 area around its icon, and its touch target extends to 48dp in height. Taps in that column that used to activate the chip's `onPress` now activate `onClose`.
 
 ### TouchableRipple
 
