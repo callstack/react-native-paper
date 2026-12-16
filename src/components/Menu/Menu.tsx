@@ -92,7 +92,6 @@ export type Props = {
   style?: StyleProp<ViewStyle>;
   /**
    * Elevation level of the menu's content. Shadow styles are calculated based on this value. The menu background comes from `colorScheme` (`theme.colors.surfaceContainerLow` by default) and is not affected by `elevation`. By default equals `2`.
-   * @supported Available in v5.x with theme version 3
    */
   elevation?: Elevation;
   /**
@@ -105,8 +104,6 @@ export type Props = {
    * Mode of the menu's content.
    * - `elevated` - Surface with a shadow corresponding to set `elevation` value.
    * - `flat` - Surface without a shadow.
-   *
-   * @supported Available in v5.x with theme version 3
    */
   mode?: 'flat' | 'elevated';
   /**

@@ -142,7 +142,7 @@ export type Props = Omit<TextInputProps, 'style'> & {
   searchTestID?: string;
   /**
    * Custom icon for clear button, default will be icon close. It's visible when `loading` is set to `false`.
-   * In v5.x with theme version 3, `clearIcon` is visible only if `right` prop is not defined.
+   * `clearIcon` is visible only if `right` prop is not defined.
    */
   clearIcon?: IconSource;
   /**

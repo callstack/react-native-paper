@@ -13,8 +13,6 @@ import type { ThemeProp } from '../../theme/types';
 
 export type Props<T> = Omit<React.ComponentProps<typeof NativeText>, 'ref'> & {
   /**
-   * @supported Available in v5.x with theme version 3
-   *
    * Variant defines appropriate text styles for type role and its size.
    * Available variants:
    *

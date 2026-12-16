@@ -123,18 +123,13 @@ export type Props = Omit<ViewProps, 'pointerEvents' | 'style'> &
      */
     style?: StyleProp<SurfaceStyle>;
     /**
-     * @supported Available in v5.x with theme version 3
      * Changes shadows and background on iOS and Android.
      * Used to create UI hierarchy between components.
      *
      * Note: If `mode` is set to `flat`, Surface doesn't have a shadow.
-     *
-     * Note: In version 2 the `elevation` prop was accepted via `style` prop i.e. `style={{ elevation: 4 }}`.
-     * It's no longer supported with theme version 3 and you should use `elevation` property instead.
      */
     elevation?: Elevation;
     /**
-     * @supported Available in v5.x with theme version 3
      * Mode of the Surface.
      * - `elevated` - Surface with a shadow and background color corresponding to set `elevation` value.
      * - `flat` - Surface without a shadow, with the background color corresponding to set `elevation` value.
