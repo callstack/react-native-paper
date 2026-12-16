@@ -40,7 +40,8 @@ const ordersPerPage = 2;
 
 const formatPrice = (value: number) => `$${value.toFixed(2)}`;
 
-// Rows of plain text: on iOS and Android each row is announced as one item.
+// Each order number is a button, so on iOS and Android the order rows are read
+// cell by cell. The total row holds only text and is read as one item.
 const OrdersTable = () => {
   const [page, setPage] = React.useState(0);
   const [opened, setOpened] = React.useState<number | null>(null);
