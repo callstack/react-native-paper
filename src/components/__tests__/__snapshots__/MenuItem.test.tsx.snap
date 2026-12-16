@@ -130,7 +130,7 @@ exports[`Menu Item renders menu item 1`] = `
               "maxWidth": 240,
             },
             {
-              "marginLeft": 8,
+              "marginStart": 8,
             },
             undefined,
           ]
@@ -305,7 +305,7 @@ exports[`Menu Item renders menu item 1`] = `
               "maxWidth": 240,
             },
             {
-              "marginLeft": 8,
+              "marginStart": 8,
             },
             undefined,
           ]
@@ -480,7 +480,7 @@ exports[`Menu Item renders menu item 1`] = `
               "maxWidth": 240,
             },
             {
-              "marginLeft": 8,
+              "marginStart": 8,
             },
             undefined,
           ]
@@ -655,7 +655,7 @@ exports[`Menu Item renders menu item 1`] = `
               "maxWidth": 240,
             },
             {
-              "marginLeft": 8,
+              "marginStart": 8,
             },
             undefined,
           ]
@@ -787,7 +787,7 @@ exports[`Menu Item renders menu item 1`] = `
               "maxWidth": 268,
             },
             {
-              "marginLeft": 4,
+              "marginStart": 4,
             },
             undefined,
           ]

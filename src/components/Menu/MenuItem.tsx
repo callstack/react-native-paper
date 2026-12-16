@@ -379,8 +379,8 @@ const MenuItem = ({
               maxWidth: contentMaxWidth,
             },
             leadingIcon
-              ? { marginLeft: iconLabelGap }
-              : { marginLeft: noLeadingIconStart },
+              ? { marginStart: iconLabelGap }
+              : { marginStart: noLeadingIconStart },
             contentStyle,
           ]}
           pointerEvents="box-none"
@@ -458,11 +458,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   trailingSupporting: {
-    marginLeft: 12,
+    marginStart: 12,
     flexShrink: 0,
   },
   trailingIcon: {
-    marginLeft: 12,
+    marginStart: 12,
     flexShrink: 0,
   },
 });

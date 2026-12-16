@@ -715,7 +715,7 @@ exports[`renders visible menu 1`] = `
                         "maxWidth": 268,
                       },
                       {
-                        "marginLeft": 4,
+                        "marginStart": 4,
                       },
                       undefined,
                     ]
@@ -847,7 +847,7 @@ exports[`renders visible menu 1`] = `
                         "maxWidth": 268,
                       },
                       {
-                        "marginLeft": 4,
+                        "marginStart": 4,
                       },
                       undefined,
                     ]
@@ -1408,7 +1408,7 @@ exports[`respects anchorPosition bottom 1`] = `
                         "maxWidth": 268,
                       },
                       {
-                        "marginLeft": 4,
+                        "marginStart": 4,
                       },
                       undefined,
                     ]
@@ -1540,7 +1540,7 @@ exports[`respects anchorPosition bottom 1`] = `
                         "maxWidth": 268,
                       },
                       {
-                        "marginLeft": 4,
+                        "marginStart": 4,
                       },
                       undefined,
                     ]
@@ -2101,7 +2101,7 @@ exports[`uses the default anchorPosition of top 1`] = `
                         "maxWidth": 268,
                       },
                       {
-                        "marginLeft": 4,
+                        "marginStart": 4,
                       },
                       undefined,
                     ]
@@ -2233,7 +2233,7 @@ exports[`uses the default anchorPosition of top 1`] = `
                         "maxWidth": 268,
                       },
                       {
-                        "marginLeft": 4,
+                        "marginStart": 4,
                       },
                       undefined,
                     ]

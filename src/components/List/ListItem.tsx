@@ -367,14 +367,14 @@ ListItem.displayName = 'List.Item';
 
 const styles = StyleSheet.create({
   indent: {
-    paddingLeft: 40,
+    paddingStart: 40,
   },
   row: {
     width: '100%',
     flexDirection: 'row',
   },
   item: {
-    paddingLeft: ListTokens.leadingSpace,
+    paddingStart: ListTokens.leadingSpace,
   },
   content: {
     flexShrink: 1,
