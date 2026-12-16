@@ -28,14 +28,10 @@ export type Props = {
    */
   title: React.ReactNode;
   /**
-   * @renamed Renamed from 'icon' to 'leadingIcon' in v5.x
-   *
    * Leading icon to display for the `MenuItem`.
    */
   leadingIcon?: IconSource;
   /**
-   * @supported Available in v5.x with theme version 3
-   *
    * Trailing icon to display for the `MenuItem`.
    */
   trailingIcon?: IconSource;
@@ -44,8 +40,6 @@ export type Props = {
    */
   disabled?: boolean;
   /**
-   * @supported Available in v5.x with theme version 3
-   *
    * Sets min height with dense layout.
    */
   dense?: boolean;
