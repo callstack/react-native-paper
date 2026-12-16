@@ -71,6 +71,9 @@ export type Props = Omit<
   pointerEvents?: ViewProps['pointerEvents'];
 };
 
+// Warned once per app, not once per row of every table.
+let warnedAboutUnreachableRow = false;
+
 /**
  * A component to show a single row inside of a table.
  *
@@ -93,9 +96,6 @@ export type Props = Omit<
  *
  * @extends TouchableRipple props https://callstack.github.io/react-native-paper/docs/components/TouchableRipple
  */
-// Warned once per app, not once per row of every table.
-let warnedAboutUnreachableRow = false;
-
 const DataTableRow = ({
   onPress,
   onLongPress,
