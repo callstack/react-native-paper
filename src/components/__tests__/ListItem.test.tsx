@@ -494,10 +494,10 @@ it('puts a video thumbnail in the leading slot flush with the start edge', async
 
   // The slot adds 16dp of leading space and the video takes it back
   expect(screen.getByTestId('video-thumbnail').parent).toHaveStyle({
-    marginLeft: 16,
+    marginStart: 16,
   });
   expect(screen.getByTestId('video-thumbnail')).toHaveStyle({
-    marginLeft: -16,
+    marginStart: -16,
   });
 });
 
@@ -516,7 +516,7 @@ it('keeps a video thumbnail from the left render prop flush with the start edge'
     />
   );
 
-  expect(screen.getByTestId('video-thumbnail')).toHaveStyle({ marginLeft: 0 });
+  expect(screen.getByTestId('video-thumbnail')).toHaveStyle({ marginStart: 0 });
 });
 
 it.each([
