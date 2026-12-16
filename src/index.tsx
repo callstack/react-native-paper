@@ -43,14 +43,14 @@ export { default as Portal } from './components/Portal/Portal';
 export { default as ProgressBar } from './components/ProgressBar';
 export { default as RadioButton } from './components/RadioButton';
 export { default as Searchbar } from './components/Searchbar';
-export { default as Snackbar } from './components/Snackbar';
+export { default as Snackbar } from './components/Snackbar/Snackbar';
 export { default as Surface } from './components/Surface';
 export { default as Switch } from './components/Switch/Switch';
 export { default as Appbar } from './components/Appbar';
 export { default as TouchableRipple } from './components/TouchableRipple/TouchableRipple';
 export { default as TextInput } from './components/TextInput';
 export { default as SegmentedButtons } from './components/SegmentedButtons/SegmentedButtons';
-export { default as Tooltip } from './components/Tooltip/Tooltip';
+export { default as Tooltip } from './components/Tooltip';
 
 export { default as Text, customText } from './components/Typography/Text';
 
@@ -132,7 +132,10 @@ export type { Props as RadioButtonGroupProps } from './components/RadioButton/Ra
 export type { Props as RadioButtonItemProps } from './components/RadioButton/RadioButtonItem';
 export type { Props as SearchbarProps } from './components/Searchbar/Searchbar';
 export type { Props as SearchbarResultsProps } from './components/Searchbar/SearchbarResults';
-export type { Props as SnackbarProps } from './components/Snackbar';
+export type {
+  Props as SnackbarProps,
+  SnackbarAction,
+} from './components/Snackbar/Snackbar';
 export type { Props as SurfaceProps } from './components/Surface';
 export type { Props as SwitchProps } from './components/Switch/Switch';
 export type {
@@ -149,7 +152,14 @@ export type { Props as TouchableRippleProps } from './components/TouchableRipple
 export type { Props as TextProps } from './components/Typography/Text';
 export type { Props as SegmentedButtonsProps } from './components/SegmentedButtons/SegmentedButtons';
 export type { Props as ListImageProps } from './components/List/ListImage';
-export type { Props as TooltipProps } from './components/Tooltip/Tooltip';
+export type {
+  Props as TooltipProps,
+  TooltipTriggerProps,
+} from './components/Tooltip/Tooltip';
+export type {
+  Props as TooltipRichProps,
+  TooltipRichTriggerProps,
+} from './components/Tooltip/RichTooltip';
 
 export { type TypescaleKey, type Theme, type Elevation } from './theme/types';
 export type { ReduceMotionPreference } from './core/useResolvedReduceMotion';

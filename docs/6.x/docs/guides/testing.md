@@ -37,6 +37,15 @@ module.exports = {
 
 Without `transformIgnorePatterns`, every suite that imports Paper fails with `SyntaxError: Unexpected token 'export'`. Without the `.ttf` transform, icons log a warning that `@react-native-vector-icons/material-design-icons` isn't installed and render a placeholder. The Worklets Babel plugin must be in your `babel.config.js` too, as [Getting Started](./getting-started#installation) shows.
 
+In this sample and the React Native 0.81 one below, `transformIgnorePatterns` replaces your app's own pattern. If your pattern already lets Jest transform other packages, such as `@react-navigation/native`, those packages then fail with the same `SyntaxError`. Add Paper's packages to your pattern instead:
+
+```diff
+ transformIgnorePatterns: [
+-  'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation)/)',
++  'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|react-native-paper|react-native-reanimated|react-native-worklets|@react-native-vector-icons)/)',
+ ],
+```
+
 Reanimated ships its Jest resolver from 4.7.0. With an older Reanimated, such as 4.3 on React Native 0.81, use the resolver of `react-native-worklets` instead. On React Native 0.81, the preset is still called `react-native`:
 
 ```js
@@ -52,6 +61,28 @@ module.exports = {
   },
 };
 ```
+
+## Gesture Handler 3
+
+React Native Gesture Handler 3 reads the Worklets UI runtime when `react-native-worklets` is installed, and Paper 6 needs Worklets. The Jest resolver loads the web code of Worklets, so every test that loads Gesture Handler fails with `[Worklets] getUIRuntimeHolder is not supported on web.` The same goes for other libraries that read the Worklets UI runtime. Mock Worklets in a `setupFiles` file:
+
+```js
+// jest.config.js
+module.exports = {
+  // ...
+  setupFiles: ['<rootDir>/jest.setup.js'],
+};
+```
+
+```js
+// jest.setup.js
+jest.mock('react-native-worklets', () => ({
+  ...require('react-native-worklets/lib/module/mock'),
+  isUIRuntime: () => false,
+}));
+```
+
+With Expo, add `setupFiles` to the `jest` key of your `package.json`. Worklets 0.13.0 and 0.14.1 ship the mock this file loads.
 
 ## Writing tests
 
