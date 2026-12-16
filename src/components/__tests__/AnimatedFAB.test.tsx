@@ -1,7 +1,7 @@
 /// <reference types="@testing-library/jest-native" />
 
 import * as React from 'react';
-import { Animated, StyleSheet } from 'react-native';
+import { Animated, Platform, StyleSheet } from 'react-native';
 
 import { fireEvent, render } from '@testing-library/react-native';
 import { act } from 'react-test-renderer';
@@ -130,22 +130,108 @@ it('renders FAB with uppercase styling if uppercase prop is truthy', () => {
   });
 });
 
-it('renders correct elevation value for shadow views', () => {
-  const { getByTestId } = render(
-    <AnimatedFAB
-      extended
-      label="text"
-      animateFrom="left"
-      onPress={() => {}}
-      icon="plus"
-      testID="animated-fab"
-    />
-  );
+it('renders correct elevation value for shadow views on Android', () => {
+  const originalPlatform = Platform.OS;
+  Platform.OS = 'android';
 
-  expect(getByTestId('animated-fab-shadow')).toHaveStyle({ elevation: 3 });
-  expect(getByTestId('animated-fab-extended-shadow')).toHaveStyle({
-    elevation: 3,
-  });
+  try {
+    const { getByTestId } = render(
+      <AnimatedFAB
+        extended
+        label="text"
+        animateFrom="left"
+        onPress={() => {}}
+        icon="plus"
+        testID="animated-fab"
+      />
+    );
+
+    expect(getByTestId('animated-fab-shadow')).toHaveStyle({ elevation: 3 });
+    expect(getByTestId('animated-fab-extended-shadow')).toHaveStyle({
+      elevation: 3,
+    });
+  } finally {
+    Platform.OS = originalPlatform;
+  }
+});
+
+it('renders iOS shadows on opaque shadow views instead of transparent container', () => {
+  const originalPlatform = Platform.OS;
+  Platform.OS = 'ios';
+
+  try {
+    const { getByTestId } = render(
+      <AnimatedFAB
+        extended
+        label="text"
+        animateFrom="left"
+        onPress={() => {}}
+        icon="plus"
+        testID="animated-fab"
+      />
+    );
+
+    expect(getByTestId('animated-fab-container')).toHaveStyle({
+      backgroundColor: 'transparent',
+      shadowOpacity: 0,
+    });
+    expect(getByTestId('animated-fab-container-outer-layer')).toHaveStyle({
+      backgroundColor: 'transparent',
+      shadowOpacity: 0,
+    });
+
+    expect(getByTestId('animated-fab-extended-shadow')).toHaveStyle({
+      shadowOpacity: 0.3,
+    });
+    expect(getByTestId('animated-fab-extended-shadow')).not.toHaveStyle({
+      backgroundColor: 'transparent',
+    });
+    expect(getByTestId('animated-fab-extended-shadow-outer-layer')).toHaveStyle(
+      {
+        shadowOpacity: 0.15,
+      }
+    );
+
+    expect(getByTestId('animated-fab-shadow')).toHaveStyle({
+      shadowOpacity: 0.3,
+    });
+    expect(getByTestId('animated-fab-shadow')).not.toHaveStyle({
+      backgroundColor: 'transparent',
+    });
+    expect(getByTestId('animated-fab-shadow-outer-layer')).toHaveStyle({
+      shadowOpacity: 0.15,
+    });
+  } finally {
+    Platform.OS = originalPlatform;
+  }
+});
+
+it('disables iOS shadows on shadow views when disabled', () => {
+  const originalPlatform = Platform.OS;
+  Platform.OS = 'ios';
+
+  try {
+    const { getByTestId } = render(
+      <AnimatedFAB
+        extended
+        disabled
+        label="text"
+        animateFrom="left"
+        onPress={() => {}}
+        icon="plus"
+        testID="animated-fab"
+      />
+    );
+
+    expect(getByTestId('animated-fab-extended-shadow')).toHaveStyle({
+      shadowOpacity: 0,
+    });
+    expect(getByTestId('animated-fab-shadow')).toHaveStyle({
+      shadowOpacity: 0,
+    });
+  } finally {
+    Platform.OS = originalPlatform;
+  }
 });
 
 describe('AnimatedFAB events', () => {
