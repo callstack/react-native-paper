@@ -403,6 +403,36 @@ describe('direction', () => {
     expect(parentOf('chip')).toHaveProp('dir', 'rtl');
   });
 
+  it('puts the close button slop on the outer side on web when the direction changes', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    const removable = (direction: 'ltr' | 'rtl') => (
+      <LocaleProvider direction={direction}>
+        <Chip onClose={() => {}} closeIconTestID="close">
+          Example
+        </Chip>
+      </LocaleProvider>
+    );
+
+    await render(removable('ltr'));
+
+    expect(screen.getByTestId('close')).toHaveProp('hitSlop', {
+      top: 8,
+      bottom: 8,
+      right: 8,
+    });
+
+    // No layout event: react-native-web sends none when the close button
+    // moves to the other edge without resizing.
+    await screen.rerender(removable('rtl'));
+
+    expect(screen.getByTestId('close')).toHaveProp('hitSlop', {
+      top: 8,
+      bottom: 8,
+      left: 8,
+    });
+  });
+
   it('does not mirror for the locale direction on native', async () => {
     await render(
       <LocaleProvider direction="rtl">

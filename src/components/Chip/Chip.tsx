@@ -306,11 +306,16 @@ const Chip = ({
   const trailingIconTouchTargetInset =
     (MIN_INTERACTIVE_SIZE - TRAILING_ICON_AREA_SIZE) / 2;
 
+  // On web the chip's `dir` comes from `direction`, which decides the close
+  // button's side, and react-native-web calls `onLayout` only on a resize.
+  const closeAtLeft =
+    Platform.OS === 'web' ? direction === 'rtl' : closeAtStart;
+
   const trailingIconHitSlop = {
     top: trailingIconTouchTargetInset,
     bottom: trailingIconTouchTargetInset,
-    ...(closeAtStart !== undefined && {
-      [closeAtStart ? 'left' : 'right']: trailingIconTouchTargetInset,
+    ...(closeAtLeft !== undefined && {
+      [closeAtLeft ? 'left' : 'right']: trailingIconTouchTargetInset,
     }),
   };
   const trailingIconAndroidRipple =
