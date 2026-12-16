@@ -61,12 +61,11 @@ export type Props = Omit<ViewProps, 'style'> & {
   selected?: boolean;
   /**
    * Whether to style the chip color as selected.
-   * Note: With theme version 3 `selectedColor` doesn't apply to the `icon`.
-   *       If you want specify custom color for the `icon`, render your own `Icon` component.
+   * Note: `selectedColor` doesn't apply to the `icon`.
+   *       If you want to specify a custom color for the `icon`, render your own `Icon` component.
    */
   selectedColor?: ColorValue;
   /**
-   * @supported Available in v5.x with theme version 3
    * Whether to display overlay on selected chip
    */
   showSelectedOverlay?: boolean;
@@ -121,12 +120,10 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   delayLongPress?: number;
   /**
-   * @supported Available in v5.x with theme version 3
    * Sets smaller horizontal paddings `12dp` around label, when there is only label.
    */
   compact?: boolean;
   /**
-   * @supported Available in v5.x with theme version 3
    * Whether chip should have the elevation.
    */
   elevated?: boolean;

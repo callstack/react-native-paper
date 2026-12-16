@@ -20,8 +20,6 @@ export type Props = ViewProps & {
    */
   titleNumberOfLines?: number;
   /**
-   * @supported Available in v5.x with theme version 3
-   *
    * Title text variant defines appropriate text styles for type role and its size.
    * Available variants:
    *
@@ -49,8 +47,6 @@ export type Props = ViewProps & {
    */
   subtitleNumberOfLines?: number;
   /**
-   * @supported Available in v5.x with theme version 3
-   *
    * Subtitle text variant defines appropriate text styles for type role and its size.
    * Available variants:
    *

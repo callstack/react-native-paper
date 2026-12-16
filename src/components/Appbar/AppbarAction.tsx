@@ -32,8 +32,6 @@ export type Props = React.PropsWithoutRef<IconButtonProps> & {
    */
   onPress?: () => void;
   /**
-   * @supported Available in v5.x with theme version 3
-   *
    * Whether it's the leading button: it takes the `onSurface` icon color instead of `onSurfaceVariant`.
    * It does not reorder the action, the parts are laid out in the order they are rendered.
    */
