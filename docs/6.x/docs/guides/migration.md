@@ -207,7 +207,7 @@ Snapshots also change with the focus ring: `Checkbox.Item`, `RadioButton.Item`, 
 
 Some components now accept explicit `testID` props for their interactable elements:
 
-- `Chip`: `closeIconTestID` for the close icon button.
+- `Chip`: `closeIconTestID` for the close icon button, and `trailingIconTestID` for the trailing icon.
 - `Dialog` and `Modal`: `overlayTestID` for the overlay displayed behind the content.
 - `Menu`: `overlayTestID` for the overlay displayed behind the menu.
 - `Searchbar`: `searchTestID`, `clearTestID`, and `trailingTestID` for the search, clear, and trailing icon buttons.

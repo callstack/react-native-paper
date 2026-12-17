@@ -292,6 +292,120 @@ describe('close icon button', () => {
   });
 });
 
+describe('trailing icon', () => {
+  it('calls onTrailingIconPress when the trailing icon is pressed', async () => {
+    const onPress = jest.fn();
+    const onTrailingIconPress = jest.fn();
+    await render(
+      <Chip
+        onPress={onPress}
+        trailingIcon="menu-down"
+        onTrailingIconPress={onTrailingIconPress}
+        trailingIconAccessibilityLabel="Sort options"
+      >
+        Sort
+      </Chip>
+    );
+
+    await userEvent.press(screen.getByRole('button', { name: 'Sort options' }));
+
+    expect(onTrailingIconPress).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('labels the trailing icon button "More options" by default', async () => {
+    await render(
+      <Chip trailingIcon="menu-down" onTrailingIconPress={() => {}}>
+        Sort
+      </Chip>
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'More options' })
+    ).toBeOnTheScreen();
+  });
+
+  it('disables the trailing icon button of a disabled chip', async () => {
+    const onTrailingIconPress = jest.fn();
+    await render(
+      <Chip
+        disabled
+        trailingIcon="menu-down"
+        onTrailingIconPress={onTrailingIconPress}
+      >
+        Sort
+      </Chip>
+    );
+
+    const trailingButton = screen.getByLabelText('More options');
+    expect(trailingButton).toBeDisabled();
+
+    await userEvent.press(trailingButton);
+
+    expect(onTrailingIconPress).not.toHaveBeenCalled();
+  });
+
+  it('prefers trailingIcon over the close icon when both trailingIcon and onClose are specified', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const onClose = jest.fn();
+    const onTrailingIconPress = jest.fn();
+    await render(
+      <Chip
+        onClose={onClose}
+        trailingIcon="menu-down"
+        onTrailingIconPress={onTrailingIconPress}
+      >
+        Sort
+      </Chip>
+    );
+
+    expect(screen.queryByLabelText('Close')).not.toBeOnTheScreen();
+
+    await userEvent.press(screen.getByLabelText('More options'));
+
+    expect(onTrailingIconPress).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('both `trailingIcon` and `onClose`')
+    );
+    warn.mockRestore();
+  });
+
+  it('renders a trailing icon without a handler as a decorative view', async () => {
+    await render(
+      <Chip
+        onPress={() => {}}
+        trailingIcon="menu-down"
+        trailingIconTestID="chip-trailing"
+      >
+        Sort
+      </Chip>
+    );
+
+    expect(screen.queryByLabelText('More options')).not.toBeOnTheScreen();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(
+      screen.getByTestId('chip-trailing', { includeHiddenElements: true })
+    ).not.toBeVisible();
+  });
+
+  it('lets touches through a decorative trailing icon to the chip body', async () => {
+    await render(
+      <Chip
+        onPress={() => {}}
+        trailingIcon="menu-down"
+        trailingIconTestID="chip-trailing"
+      >
+        Sort
+      </Chip>
+    );
+
+    expect(
+      screen.getByTestId('chip-trailing', { includeHiddenElements: true })
+    ).toHaveStyle({ pointerEvents: 'none' });
+  });
+});
+
 describe('hitSlop', () => {
   it('expands a pressable chip to a 48dp tall target', async () => {
     await render(

@@ -2,14 +2,18 @@ import * as React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import color from 'color';
-import { Chip, List, Palette, Snackbar } from 'react-native-paper';
+import { Chip, List, Menu, Palette, Snackbar } from 'react-native-paper';
 
 import ScreenWrapper from '../ScreenWrapper';
 
 const filters = ['All', 'Unread', 'Starred'];
+const sortOrders = ['Newest', 'Oldest', 'Name'];
 
 const ChipExample = () => {
   const [selectedFilter, setSelectedFilter] = React.useState(filters[0]);
+  const [sortOrder, setSortOrder] = React.useState(sortOrders[0]);
+  const [sortMenuVisible, setSortMenuVisible] = React.useState(false);
+  const [sorted, setSorted] = React.useState(false);
   const [snackbarProperties, setSnackbarProperties] = React.useState({
     visible: false,
     text: '',
@@ -118,20 +122,35 @@ const ChipExample = () => {
             >
               Removable
             </Chip>
-            <Chip
-              closeIcon="arrow-down"
-              onPress={() => {}}
-              onClose={() =>
-                setSnackbarProperties({
-                  visible: true,
-                  text: 'Custom trailing icon pressed',
-                })
+            <Menu
+              visible={sortMenuVisible}
+              onDismiss={() => setSortMenuVisible(false)}
+              anchorPosition="bottom"
+              anchor={
+                <Chip
+                  selected={sorted}
+                  onPress={() => setSorted((value) => !value)}
+                  trailingIcon="menu-down"
+                  onTrailingIconPress={() => setSortMenuVisible(true)}
+                  trailingIconAccessibilityLabel="Sort options"
+                  style={styles.chip}
+                >
+                  {`Sort: ${sortOrder}`}
+                </Chip>
               }
-              style={styles.chip}
-              closeIconAccessibilityLabel="Custom trailing icon accessibility label"
             >
-              Custom trailing
-            </Chip>
+              {sortOrders.map((order) => (
+                <Menu.Item
+                  key={order}
+                  title={order}
+                  onPress={() => {
+                    setSortOrder(order);
+                    setSorted(true);
+                    setSortMenuVisible(false);
+                  }}
+                />
+              ))}
+            </Menu>
           </View>
         </List.Section>
 
