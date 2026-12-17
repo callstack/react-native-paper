@@ -37,6 +37,7 @@ import { useMotionDuration } from '../../theme/accessibility/ReduceMotionContext
 import type { Elevation, ThemeProp } from '../../theme/types';
 import { addEventListener } from '../../utils/addEventListener';
 import { useOverlayDismiss } from '../../utils/useOverlayDismiss';
+import { getNextStopIndex } from '../FAB/utils';
 import Portal from '../Portal/Portal';
 import Surface from '../Surface';
 import type { SurfaceStyle } from '../Surface';
@@ -276,6 +277,54 @@ const Menu = ({
     dismissable: true,
     onDismiss,
   });
+
+  // Web only: ArrowDown and ArrowUp move focus to the next and previous item,
+  // wrapping around, and Home and End to the first and last, as in the WAI-ARIA
+  // menu pattern. Disabled items are skipped, as `Tab` skips them.
+  React.useEffect(() => {
+    if (Platform.OS !== 'web' || !('document' in global) || !visible) {
+      return undefined;
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      // Something else, such as a dialog on top, already handled the key.
+      if (e.defaultPrevented) {
+        return;
+      }
+
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
+        return;
+      }
+
+      const menu = menuRef.current;
+
+      if (!(menu instanceof HTMLElement)) {
+        return;
+      }
+
+      const items = Array.from(
+        menu.querySelectorAll<HTMLElement>('[role="menuitem"]')
+      ).filter((item) => item.getAttribute('aria-disabled') !== 'true');
+      const current = items.findIndex((item) =>
+        item.contains(document.activeElement)
+      );
+      const next = getNextStopIndex(e.key, current, items.length);
+
+      // Leave keys alone while focus is outside this menu, such as in a menu
+      // opened on top of it.
+      if (current === -1 || next === null) {
+        return;
+      }
+
+      e.preventDefault();
+
+      items[next].focus();
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [visible]);
 
   const removeListeners = React.useCallback(() => {
     dimensionsSubscriptionRef.current?.remove();
