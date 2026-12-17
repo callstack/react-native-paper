@@ -355,7 +355,7 @@ describe('Surface', () => {
         const menu = screen.getByTestId('menu');
         const banner = screen.getByTestId('banner');
         expect(menu).toHaveStyle({
-          backgroundColor: LightTheme.colors.surfaceContainer,
+          backgroundColor: LightTheme.colors.surfaceContainerLow,
         });
         expect(transitionOf(menu).transitionProperty).not.toContain(
           'backgroundColor'
