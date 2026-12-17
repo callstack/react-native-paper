@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import type {
+  ColorValue,
   GestureResponderEvent,
   MouseEvent,
   NativeSyntheticEvent,
@@ -56,11 +57,11 @@ export type Props = Omit<
   /**
    * Custom color for unchecked radio.
    */
-  uncheckedColor?: string;
+  uncheckedColor?: ColorValue;
   /**
    * Custom color for radio.
    */
-  color?: string;
+  color?: ColorValue;
   /**
    * Whether the radio button is in an error state. When true, the ring
    * (unchecked) and dot (selected) use `theme.colors.error`. `disabled`

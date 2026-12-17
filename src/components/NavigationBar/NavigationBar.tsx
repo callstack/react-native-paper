@@ -192,11 +192,11 @@ export type Props<Route extends BaseRoute> = {
   /**
    * Custom color for icon and label in the active tab.
    */
-  activeColor?: string;
+  activeColor?: ColorValue;
   /**
    * Custom color for icon and label in the inactive tab.
    */
-  inactiveColor?: string;
+  inactiveColor?: ColorValue;
   /**
    * Whether the navigation bar is hidden when keyboard is shown.
    * On Android, this works best when [`windowSoftInputMode`](https://developer.android.com/guide/topics/manifest/activity-element#wsoft) is set to `adjustResize`.
@@ -273,8 +273,8 @@ type ItemProps<Route extends BaseRoute> = {
   variant: 'stacked' | 'horizontal';
   activeTintColor: ColorValue;
   inactiveTintColor: ColorValue;
-  activeColor?: string;
-  inactiveColor?: string;
+  activeColor?: ColorValue;
+  inactiveColor?: ColorValue;
   renderIcon?: Props<Route>['renderIcon'];
   renderLabel?: Props<Route>['renderLabel'];
   renderTouchable: NonNullable<Props<Route>['renderTouchable']>;

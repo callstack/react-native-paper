@@ -107,7 +107,7 @@ export type Props = PressableProps & {
    * Color of the underlay for the highlight effect (Android < 5.0 and iOS).
    * Drawn as it is, without the pressed opacity.
    */
-  underlayColor?: string;
+  underlayColor?: ColorValue;
   /**
    * Content of the `TouchableRipple`: any React node, including several
    * children, fragments and `null`. Can be a function that receives the
