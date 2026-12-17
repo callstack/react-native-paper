@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   },
 
   sorted: {
-    marginLeft: 8,
+    marginStart: 8,
   },
 
   icon: {
