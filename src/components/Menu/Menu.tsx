@@ -2,6 +2,7 @@ import * as React from 'react';
 import {
   AccessibilityInfo,
   Dimensions,
+  findNodeHandle,
   Keyboard,
   Platform,
   Pressable,
@@ -40,6 +41,8 @@ import { useInternalTheme } from '../../core/theming';
 import { useMotionDuration } from '../../theme/accessibility/ReduceMotionContext';
 import type { Elevation, ThemeProp } from '../../theme/types';
 import { addEventListener } from '../../utils/addEventListener';
+import { AnchorFocusTargetContext } from '../../utils/anchorFocusTarget';
+import { mergeRefs } from '../../utils/mergeRefs';
 import { useOverlayDismiss } from '../../utils/useOverlayDismiss';
 import Portal from '../Portal/Portal';
 import Surface from '../Surface';
@@ -171,6 +174,51 @@ const focusNativeNode = (
   }
 };
 
+type MenuItemEntry = { ref: MenuItemRef; disabled: boolean };
+
+type FocusOrder = { items: MenuItemRef[]; tags: Array<number | undefined> };
+
+const NO_ITEMS: FocusOrder = { items: [], tags: [] };
+
+const isSameList = <T,>(a: T[], b: T[]) =>
+  a.length === b.length && a.every((it, i) => it === b[i]);
+
+const DOCUMENT_POSITION_PRECEDING = 2;
+const DOCUMENT_POSITION_FOLLOWING = 4;
+
+const sortInTreeOrder = (refs: MenuItemRef[]) =>
+  [...refs].sort((a, b) => {
+    const nodeA = a.current;
+    const nodeB = b.current;
+
+    if (
+      !nodeA ||
+      !nodeB ||
+      typeof nodeA.compareDocumentPosition !== 'function'
+    ) {
+      return 0;
+    }
+
+    const position = nodeA.compareDocumentPosition(nodeB);
+
+    if (position & DOCUMENT_POSITION_FOLLOWING) {
+      return -1;
+    }
+
+    return position & DOCUMENT_POSITION_PRECEDING ? 1 : 0;
+  });
+
+type AnchorElementProps = { ref?: React.Ref<React.ComponentRef<typeof View>> };
+
+const withAnchorRef = (
+  anchor: React.ReactNode,
+  ref: React.RefCallback<React.ComponentRef<typeof View>>
+) =>
+  React.isValidElement<AnchorElementProps>(anchor) &&
+  anchor.type !== React.Fragment
+    ? React.cloneElement(anchor, { ref })
+    : anchor;
+
 const isCoordinate = (anchor: any): anchor is { x: number; y: number } =>
   !React.isValidElement(anchor) &&
   typeof anchor?.x === 'number' &&
@@ -185,9 +233,18 @@ const isCoordinate = (anchor: any): anchor is { x: number; y: number } =>
  *
  * ## Accessibility
  * When the menu opens, screen reader focus moves to its first enabled item, and it returns to
- * the anchor when the menu closes. On Android, the Up and Down arrow keys move between the
- * enabled items and skip disabled ones. Moving keyboard focus into the menu on open also needs
- * React Native's `enableImperativeFocus` feature flag, which is off by default.
+ * the anchor when the menu closes. This works for Paper's own buttons, such as `Button`,
+ * `IconButton` and `Appbar.Action`. For another anchor, forward its `ref` to the node that takes
+ * the press, as `Pressable` does. Without it, focus goes to a container that screen readers skip.
+ *
+ * On Android, the Up and Down arrow keys of a hardware keyboard move between the enabled items
+ * and skip disabled ones. Keyboard focus has these limits:
+ * - It does not move into the menu when it opens, unless the app enables React Native's
+ *   `enableImperativeFocus` feature flag, which is off by default. Without the flag, keyboard
+ *   focus stays on the control behind the menu, and Tab reaches the menu items only after the
+ *   other controls on the screen.
+ * - Up on the first item and Down on the last item can move focus out of the menu.
+ * - The menu does not trap Tab, and the controls behind it stay reachable by keyboard.
  *
  * ## Usage
  * ```js
@@ -290,13 +347,82 @@ const Menu = ({
   const keyboardHeightRef = React.useRef(0);
   const prevVisible = React.useRef(visible);
   const anchorRef = React.useRef<React.ComponentRef<typeof View> | null>(null);
+  const anchorTargetRef = React.useRef<React.ComponentRef<typeof View> | null>(
+    null
+  );
+  const registerAnchorTarget = React.useCallback(
+    (node: React.ComponentRef<typeof View> | null) => {
+      if (!node || anchorTargetRef.current) {
+        return undefined;
+      }
+
+      anchorTargetRef.current = node;
+
+      return () => {
+        if (anchorTargetRef.current === node) {
+          anchorTargetRef.current = null;
+        }
+      };
+    },
+    []
+  );
+  const anchorOwnRef = React.isValidElement<AnchorElementProps>(anchor)
+    ? anchor.props.ref
+    : undefined;
+  const mergedAnchorRef = React.useMemo(
+    () => mergeRefs(registerAnchorTarget, anchorOwnRef),
+    [registerAnchorTarget, anchorOwnRef]
+  );
   const menuRef = React.useRef<React.ComponentRef<typeof View> | null>(null);
   const isShownRef = React.useRef(false);
-  const [items, setItems] = React.useState<MenuItemRef[]>([]);
-  const registerItem = React.useCallback((item: MenuItemRef) => {
-    setItems((prev) => [...prev, item]);
-    return () => setItems((prev) => prev.filter((it) => it !== item));
+  const [entries, setEntries] = React.useState<MenuItemEntry[]>([]);
+  const [focusOrder, setFocusOrder] = React.useState<FocusOrder>(NO_ITEMS);
+  const { items } = focusOrder;
+  const focusLinks = React.useMemo(
+    () =>
+      new Map(
+        items.map((item, i) => [
+          item,
+          {
+            nextFocusUp: focusOrder.tags[i - 1],
+            nextFocusDown: focusOrder.tags[i + 1],
+          },
+        ])
+      ),
+    [items, focusOrder.tags]
+  );
+  const registerItem = React.useCallback((ref: MenuItemRef) => {
+    setEntries((prev) => [...prev, { ref, disabled: false }]);
+    return () => setEntries((prev) => prev.filter((it) => it.ref !== ref));
   }, []);
+  const setItemDisabled = React.useCallback(
+    (ref: MenuItemRef, disabled: boolean) => {
+      setEntries((prev) =>
+        prev.some((it) => it.ref === ref && it.disabled !== disabled)
+          ? prev.map((it) => (it.ref === ref ? { ref, disabled } : it))
+          : prev
+      );
+    },
+    []
+  );
+
+  React.useEffect(() => {
+    const next = sortInTreeOrder(
+      entries.filter((it) => !it.disabled).map((it) => it.ref)
+    );
+    const tags =
+      Platform.OS === 'android'
+        ? next.map(
+            (it) => (it.current && findNodeHandle(it.current)) || undefined
+          )
+        : [];
+
+    setFocusOrder((prev) =>
+      isSameList(prev.items, next) && isSameList(prev.tags, tags)
+        ? prev
+        : { items: next, tags }
+    );
+  }, [entries, children]);
 
   const keyboardDidShow = React.useCallback((e: RNKeyboardEvent) => {
     const keyboardHeight = e.endCoordinates.height;
@@ -392,7 +518,7 @@ const Menu = ({
     setRendered(false);
     isShownRef.current = false;
     focusFirstDOMNode(anchorRef.current);
-    focusNativeNode(anchorRef.current);
+    focusNativeNode(anchorTargetRef.current ?? anchorRef.current);
   });
 
   const getDuration = useMotionDuration();
@@ -730,8 +856,8 @@ const Menu = ({
   const pointerEvents = visible ? 'box-none' : 'none';
 
   const rootContext = React.useMemo(
-    () => ({ colorScheme, registerItem, items }),
-    [colorScheme, registerItem, items]
+    () => ({ colorScheme, registerItem, setItemDisabled, focusLinks }),
+    [colorScheme, registerItem, setItemDisabled, focusLinks]
   );
 
   const surfaceBackground = getMenuContainerColor({ theme, colorScheme });
@@ -743,7 +869,9 @@ const Menu = ({
       }}
       collapsable={false}
     >
-      {isCoordinate(anchor) ? null : anchor}
+      <AnchorFocusTargetContext.Provider value={registerAnchorTarget}>
+        {isCoordinate(anchor) ? null : withAnchorRef(anchor, mergedAnchorRef)}
+      </AnchorFocusTargetContext.Provider>
       {rendered ? (
         <Portal>
           <Pressable

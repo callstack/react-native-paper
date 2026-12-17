@@ -3,7 +3,7 @@ import type { View } from 'react-native';
 
 import type { MenuColorScheme } from './tokens';
 
-/** Host node of an enabled `MenuItem`. */
+/** Host node of a `MenuItem`. */
 export type MenuItemRef = React.RefObject<React.ComponentRef<
   typeof View
 > | null>;
@@ -14,13 +14,12 @@ export type MenuItemRef = React.RefObject<React.ComponentRef<
  */
 type MenuRootContextValue = {
   colorScheme: MenuColorScheme;
-  /**
-   * Enabled items in registration order. The menu focuses the first one when
-   * it opens, and items link native Up / Down focus to their neighbours.
-   */
-  items: MenuItemRef[];
-  /** Registers an enabled item. Returns an unregister function. */
+  focusLinks: Map<
+    MenuItemRef,
+    { nextFocusUp: number | undefined; nextFocusDown: number | undefined }
+  >;
   registerItem: (item: MenuItemRef) => () => void;
+  setItemDisabled: (item: MenuItemRef, disabled: boolean) => void;
 };
 
 export const MenuRootContext = React.createContext<MenuRootContextValue | null>(

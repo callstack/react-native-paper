@@ -1,6 +1,5 @@
 import * as React from 'react';
 import {
-  findNodeHandle,
   Platform,
   StyleSheet,
   View,
@@ -12,7 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { useMenuRoot, type MenuItemRef } from './context';
+import { useMenuRoot } from './context';
 import { MenuTokens, type MenuColorScheme } from './tokens';
 import {
   getContentMaxWidth,
@@ -158,25 +157,6 @@ export type Props = {
   'aria-expanded'?: boolean;
 };
 
-// Android's own directional search skips disabled items and can jump out of
-// the menu, so link each enabled item to its neighbours for Up / Down. The
-// ends are left to the default search; Tab stays native and is not trapped.
-const getNextFocusProps = (
-  order: MenuItemRef[] | undefined,
-  self: MenuItemRef
-) => {
-  const index = order?.indexOf(self) ?? -1;
-
-  if (Platform.OS !== 'android' || !order || index < 0) {
-    return null;
-  }
-
-  const tagAt = (i: number) =>
-    (order[i] && findNodeHandle(order[i].current)) || undefined;
-
-  return { nextFocusDown: tagAt(index + 1), nextFocusUp: tagAt(index - 1) };
-};
-
 // Native keeps plain `menuitem`: Android drops the role description for a
 // value it cannot map, and iOS ignores all of them anyway.
 const getRole = (
@@ -263,12 +243,12 @@ const MenuItem = ({
   const selected = selectedProp ?? false;
 
   const itemRef = React.useRef<React.ComponentRef<typeof View>>(null);
-  const nextFocusProps = getNextFocusProps(root?.items, itemRef);
   const registerItem = root?.registerItem;
-  // Only enabled items can take focus, so only they register.
+  const setItemDisabled = root?.setItemDisabled;
+  React.useEffect(() => registerItem?.(itemRef), [registerItem]);
   React.useEffect(
-    () => (disabled ? undefined : registerItem?.(itemRef)),
-    [disabled, registerItem]
+    () => setItemDisabled?.(itemRef, Boolean(disabled)),
+    [disabled, setItemDisabled]
   );
 
   const role = getRole(ariaChecked, selectedProp);
@@ -295,8 +275,7 @@ const MenuItem = ({
     noLeadingIconStart,
     itemHeight,
     denseItemHeight,
-    minWidth,
-    maxWidth,
+    itemPaddingVerticalWithSupporting,
   } = MenuTokens.sizes;
 
   const hasSupportingText =
@@ -330,7 +309,11 @@ const MenuItem = ({
   return (
     <TouchableRipple
       ref={itemRef}
-      {...nextFocusProps}
+      // Android's own directional search skips disabled items and can jump out
+      // of the menu, so link each enabled item to its neighbours for Up / Down.
+      // The ends are left to the default search; Tab stays native and is not
+      // trapped.
+      {...root?.focusLinks.get(itemRef)}
       // Items fill the menu's scroll view edge to edge with no gap, which
       // clips an outward ring and runs it into the neighbouring items.
       focusRing="inward"
@@ -339,11 +322,9 @@ const MenuItem = ({
         styles.container,
         {
           paddingHorizontal: itemPaddingHorizontal,
-          minWidth,
-          maxWidth,
           minHeight: dense ? denseItemHeight : itemHeight,
           ...(hasSupportingText || hasTrailingSupportingText
-            ? { paddingVertical: 8 }
+            ? { paddingVertical: itemPaddingVerticalWithSupporting }
             : { height: dense ? denseItemHeight : itemHeight }),
         },
         getMenuItemBorderRadius({ theme, selected }),
@@ -458,11 +439,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   trailingSupporting: {
-    marginStart: 12,
+    marginStart: MenuTokens.sizes.trailingGap,
     flexShrink: 0,
   },
   trailingIcon: {
-    marginStart: 12,
+    marginStart: MenuTokens.sizes.trailingGap,
     flexShrink: 0,
   },
 });

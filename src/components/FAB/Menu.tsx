@@ -1024,7 +1024,7 @@ const Menu = ({
   );
 };
 
-Menu.displayName = 'FAB.Menu';
+Menu.displayName = 'Menu';
 
 const styles = StyleSheet.create({
   container: {

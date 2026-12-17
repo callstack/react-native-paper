@@ -16,6 +16,9 @@ const sizes = {
   denseItemHeight: 32,
   /** Horizontal padding inside an item. */
   itemPaddingHorizontal: 12,
+  itemPaddingVerticalWithSupporting: 8,
+  trailingGap: 12,
+  trailingSupportingReserve: 48,
   /** Leading icon size. */
   iconSize: 20,
   /** Gap between leading icon and label. */

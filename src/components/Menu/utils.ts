@@ -99,16 +99,16 @@ export const getContentMaxWidth = ({
   trailingIcon,
   hasTrailingSupportingText,
 }: ContentProps) => {
-  let reserved = 12;
+  let reserved = MenuTokens.sizes.itemPaddingHorizontal;
   if (leadingIcon) {
     reserved += iconWidth + MenuTokens.sizes.iconLabelGap;
   }
   if (trailingIcon) {
-    reserved += iconWidth + 12;
+    reserved += iconWidth + MenuTokens.sizes.trailingGap;
   }
   if (hasTrailingSupportingText) {
     // Trailing supporting text shares trailing space; reserve a modest slot.
-    reserved += 48;
+    reserved += MenuTokens.sizes.trailingSupportingReserve;
   }
   return MAX_WIDTH - reserved;
 };

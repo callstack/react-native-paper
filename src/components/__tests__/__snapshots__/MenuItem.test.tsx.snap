@@ -45,9 +45,7 @@ exports[`Menu Item renders menu item 1`] = `
           },
           {
             "height": 48,
-            "maxWidth": 280,
             "minHeight": 48,
-            "minWidth": 112,
             "paddingHorizontal": 12,
           },
           {
@@ -220,9 +218,7 @@ exports[`Menu Item renders menu item 1`] = `
           },
           {
             "height": 48,
-            "maxWidth": 280,
             "minHeight": 48,
-            "minWidth": 112,
             "paddingHorizontal": 12,
           },
           {
@@ -395,9 +391,7 @@ exports[`Menu Item renders menu item 1`] = `
           },
           {
             "height": 48,
-            "maxWidth": 280,
             "minHeight": 48,
-            "minWidth": 112,
             "paddingHorizontal": 12,
           },
           {
@@ -570,9 +564,7 @@ exports[`Menu Item renders menu item 1`] = `
           },
           {
             "height": 48,
-            "maxWidth": 280,
             "minHeight": 48,
-            "minWidth": 112,
             "paddingHorizontal": 12,
           },
           {
@@ -745,9 +737,7 @@ exports[`Menu Item renders menu item 1`] = `
           },
           {
             "height": 48,
-            "maxWidth": 280,
             "minHeight": 48,
-            "minWidth": 112,
             "paddingHorizontal": 12,
           },
           {

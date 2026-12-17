@@ -673,9 +673,7 @@ exports[`renders visible menu 1`] = `
                     },
                     {
                       "height": 48,
-                      "maxWidth": 280,
                       "minHeight": 48,
-                      "minWidth": 112,
                       "paddingHorizontal": 12,
                     },
                     {
@@ -805,9 +803,7 @@ exports[`renders visible menu 1`] = `
                     },
                     {
                       "height": 48,
-                      "maxWidth": 280,
                       "minHeight": 48,
-                      "minWidth": 112,
                       "paddingHorizontal": 12,
                     },
                     {
@@ -1366,9 +1362,7 @@ exports[`respects anchorPosition bottom 1`] = `
                     },
                     {
                       "height": 48,
-                      "maxWidth": 280,
                       "minHeight": 48,
-                      "minWidth": 112,
                       "paddingHorizontal": 12,
                     },
                     {
@@ -1498,9 +1492,7 @@ exports[`respects anchorPosition bottom 1`] = `
                     },
                     {
                       "height": 48,
-                      "maxWidth": 280,
                       "minHeight": 48,
-                      "minWidth": 112,
                       "paddingHorizontal": 12,
                     },
                     {
@@ -2059,9 +2051,7 @@ exports[`uses the default anchorPosition of top 1`] = `
                     },
                     {
                       "height": 48,
-                      "maxWidth": 280,
                       "minHeight": 48,
-                      "minWidth": 112,
                       "paddingHorizontal": 12,
                     },
                     {
@@ -2191,9 +2181,7 @@ exports[`uses the default anchorPosition of top 1`] = `
                     },
                     {
                       "height": 48,
-                      "maxWidth": 280,
                       "minHeight": 48,
-                      "minWidth": 112,
                       "paddingHorizontal": 12,
                     },
                     {

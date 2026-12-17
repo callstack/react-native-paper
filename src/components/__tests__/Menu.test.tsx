@@ -1,9 +1,10 @@
-import type { ComponentRef } from 'react';
+import { createRef, type ComponentRef, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   Dimensions,
   Keyboard,
   Platform,
+  Pressable,
   StyleSheet,
   View,
 } from 'react-native';
@@ -24,10 +25,13 @@ import { render } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
 import { Palette } from '../../theme/tokens';
 import type { Elevation } from '../../theme/types';
+import Appbar from '../Appbar';
 import Button from '../Button/Button';
 import Divider from '../Divider';
+import IconButton from '../IconButton/IconButton';
 import Menu from '../Menu/Menu';
 import Portal from '../Portal/Portal';
+import TouchableRipple from '../TouchableRipple/TouchableRipple';
 
 jest.mock('react-native-reanimated', () => {
   const ReanimatedModule = jest.requireActual<
@@ -233,6 +237,146 @@ describe('screen reader focus', () => {
     expect(focusedTestIDs()).not.toContain('undo');
   });
 
+  describe('returning focus to the anchor', () => {
+    const makeAnchoredMenu = (visible: boolean, anchor: ReactNode) => (
+      <Portal.Host>
+        <Menu visible={visible} anchor={anchor}>
+          <Menu.Item title="undo" testID="undo" />
+        </Menu>
+      </Portal.Host>
+    );
+
+    const closeMenu = async (anchor: ReactNode) => {
+      const { rerender } = await render(makeAnchoredMenu(true, anchor));
+      await finishAnimation();
+      sendEvent.mockClear();
+
+      await rerender(makeAnchoredMenu(false, anchor));
+      await finishAnimation();
+    };
+
+    it('targets the anchor itself when it forwards its ref', async () => {
+      await closeMenu(
+        <Pressable testID="anchor">
+          <Button>Open menu</Button>
+        </Pressable>
+      );
+
+      expect(sendEvent).toHaveBeenCalledTimes(1);
+      expect(focusedTestIDs()).toEqual(['anchor']);
+    });
+
+    it('targets the pressable inside a Paper Button anchor', async () => {
+      await closeMenu(
+        <Button testID="anchor" onPress={() => {}}>
+          Open menu
+        </Button>
+      );
+
+      expect(sendEvent).toHaveBeenCalledTimes(1);
+      expect(focusedTestIDs()).toEqual(['anchor']);
+    });
+
+    it('targets the pressable inside an Appbar.Action anchor', async () => {
+      await closeMenu(
+        <Appbar.Action
+          testID="anchor"
+          icon="dots-vertical"
+          onPress={() => {}}
+        />
+      );
+
+      expect(sendEvent).toHaveBeenCalledTimes(1);
+      expect(focusedTestIDs()).toEqual(['anchor']);
+    });
+
+    it('targets the outermost pressable when the anchor nests another', async () => {
+      await closeMenu(
+        <TouchableRipple testID="outer" onPress={() => {}}>
+          <IconButton testID="inner" icon="dots-vertical" onPress={() => {}} />
+        </TouchableRipple>
+      );
+
+      expect(sendEvent).toHaveBeenCalledTimes(1);
+      expect(focusedTestIDs()).toEqual(['outer']);
+    });
+
+    it('falls back to the wrapper when the anchor does not forward its ref', async () => {
+      const Plain = () => <View testID="plain" />;
+
+      await closeMenu(<Plain />);
+
+      expect(sendEvent).toHaveBeenCalledTimes(1);
+      expect(focusedTestIDs()).toEqual([undefined]);
+    });
+
+    it('keeps a ref the anchor already has', async () => {
+      const ref = createRef<ComponentRef<typeof View>>();
+
+      await render(
+        makeAnchoredMenu(
+          false,
+          <Pressable ref={ref} testID="anchor">
+            <Button>Open menu</Button>
+          </Pressable>
+        )
+      );
+
+      expect(ref.current).not.toBeNull();
+    });
+  });
+
+  describe('Android Up / Down focus links', () => {
+    const originalPlatform = Platform.OS;
+    const tags: Record<string, number> = { undo: 11, redo: 22, copy: 33 };
+
+    beforeEach(() => {
+      Platform.OS = 'android';
+      jest
+        .spyOn(require('react-native'), 'findNodeHandle')
+        .mockImplementation((node) => {
+          if (typeof node !== 'object' || node === null || !('props' in node)) {
+            return null;
+          }
+          const { props } = node;
+          return typeof props === 'object' &&
+            props !== null &&
+            'testID' in props &&
+            typeof props.testID === 'string'
+            ? (tags[props.testID] ?? null)
+            : null;
+        });
+    });
+
+    afterEach(() => {
+      Platform.OS = originalPlatform;
+      jest.restoreAllMocks();
+    });
+
+    it('links each enabled item to its neighbours and skips a disabled one', async () => {
+      const { rerender } = await render(makeMenu(false, ['undo']));
+      await rerender(makeMenu(true, ['undo']));
+      await finishAnimation();
+
+      expect(screen.getByTestId('redo')).toHaveProp('nextFocusDown', 33);
+      expect(screen.getByTestId('redo')).not.toHaveProp('nextFocusUp');
+      expect(screen.getByTestId('copy')).toHaveProp('nextFocusUp', 22);
+      expect(screen.getByTestId('copy')).not.toHaveProp('nextFocusDown');
+      expect(screen.getByTestId('undo')).not.toHaveProp('nextFocusDown');
+    });
+
+    it('relinks when an item becomes enabled', async () => {
+      const { rerender } = await render(makeMenu(false, ['undo']));
+      await rerender(makeMenu(true, ['undo']));
+      await rerender(makeMenu(true));
+      await finishAnimation();
+
+      expect(screen.getByTestId('undo')).toHaveProp('nextFocusDown', 22);
+      expect(screen.getByTestId('redo')).toHaveProp('nextFocusUp', 11);
+      expect(screen.getByTestId('redo')).toHaveProp('nextFocusDown', 33);
+    });
+  });
+
   it('stops targeting an item once it becomes disabled', async () => {
     const { rerender } = await render(makeMenu(false));
     await rerender(makeMenu(true));
@@ -240,6 +384,70 @@ describe('screen reader focus', () => {
     await finishAnimation();
 
     expect(focusedTestIDs()).toEqual(['redo']);
+  });
+
+  it('keeps tree order for an item enabled while the menu is open', async () => {
+    const { rerender } = await render(makeMenu(false, ['undo']));
+    await rerender(makeMenu(true, ['undo']));
+    await rerender(makeMenu(true));
+    await finishAnimation();
+
+    expect(focusedTestIDs()).toEqual(['undo']);
+  });
+
+  describe('when host nodes can compare their position', () => {
+    let screenOrder: string[] = [];
+
+    beforeEach(() => {
+      Object.defineProperty(View.prototype, 'compareDocumentPosition', {
+        configurable: true,
+        value(this: { props: { testID: string } }, other: typeof this) {
+          const { props: ownProps } = this;
+          const { props: otherProps } = other;
+          const diff =
+            screenOrder.indexOf(otherProps.testID) -
+            screenOrder.indexOf(ownProps.testID);
+
+          return diff > 0 ? 4 : diff < 0 ? 2 : 0;
+        },
+      });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(View.prototype, 'compareDocumentPosition');
+    });
+
+    const makeOrderedMenu = (order: string[]) => (
+      <Portal.Host>
+        <Menu visible anchor={<Button>Open menu</Button>}>
+          {order.map((id) => (
+            <Menu.Item key={id} title={id} testID={id} />
+          ))}
+        </Menu>
+      </Portal.Host>
+    );
+
+    it('focuses the first item on screen after the items are reordered', async () => {
+      screenOrder = ['undo', 'redo', 'copy'];
+      const { rerender } = await render(makeOrderedMenu(screenOrder));
+
+      screenOrder = ['copy', 'redo', 'undo'];
+      await rerender(makeOrderedMenu(screenOrder));
+      await finishAnimation();
+
+      expect(focusedTestIDs()).toEqual(['copy']);
+    });
+
+    it('focuses an item inserted before the others first', async () => {
+      screenOrder = ['redo', 'copy'];
+      const { rerender } = await render(makeOrderedMenu(screenOrder));
+
+      screenOrder = ['undo', 'redo', 'copy'];
+      await rerender(makeOrderedMenu(screenOrder));
+      await finishAnimation();
+
+      expect(focusedTestIDs()).toEqual(['undo']);
+    });
   });
 
   it('sends no focus event to an item when every item is disabled', async () => {
