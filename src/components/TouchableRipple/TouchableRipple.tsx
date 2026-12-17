@@ -109,6 +109,7 @@ export type Props = PressableProps & {
    */
   underlayColor?: string;
   /**
+   * @internal
    * Color of the hover feedback on web. Set this to `transparent` when the
    * caller renders its own state layer.
    */
