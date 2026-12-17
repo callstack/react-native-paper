@@ -11,6 +11,10 @@ export type Props = ViewProps & {
    */
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /**
+   * @deprecated `Card.Actions` no longer reads the theme: it no longer sets
+   * the mode of its buttons. Set the theme on the buttons themselves.
+   */
   theme?: ThemeProp;
 };
 

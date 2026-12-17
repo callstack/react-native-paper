@@ -161,7 +161,10 @@ const CardExample = () => {
         variant={variant}
         theme={{ shapes: { corner: { medium: 24 } } }}
         media={
-          <Card.Cover source={require('../../assets/images/artist-2.jpg')} />
+          <Card.Cover
+            source={require('../../assets/images/artist-2.jpg')}
+            theme={{ shapes: { corner: { medium: 24 } } }}
+          />
         }
         title="Custom border radius"
         subtitle="The Card clips the cover to its shape"

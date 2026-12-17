@@ -30,6 +30,9 @@ export type Props = Omit<ImageProps, 'style'> & {
  * Material 3 card examples show, including the inner corners where it meets
  * the rest of the Card. In the `media` slot the Card also clips it to the
  * Card's own shape.
+ * The cover reads its own `theme`, not the Card's: when you change the Card's
+ * corners, pass the cover the same `theme` or a matching `style.borderRadius`
+ * so its inner corners match.
  * Hide decorative covers from screen readers with `accessible={false}` and
  * `aria-hidden`. For informative covers, provide `accessible`,
  * `accessibilityRole="image"`, and a useful `accessibilityLabel`.
@@ -68,6 +71,7 @@ const CardCover = ({
 
   return (
     <Image
+      accessibilityIgnoresInvertColors
       {...rest}
       style={[
         styles.image,
@@ -79,7 +83,6 @@ const CardCover = ({
           : [styles.autoHeight, { aspectRatio }],
         style,
       ]}
-      accessibilityIgnoresInvertColors
     />
   );
 };
@@ -90,7 +93,6 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     backgroundColor: grey200,
-    justifyContent: 'flex-end',
   },
   defaultHeight: {
     height: 194,

@@ -1112,7 +1112,7 @@ Use the `aspectRatio` prop to size a cover responsively. It replaces the default
 </Card.Actions>
 ```
 
-`Card.Actions` also has **16dp** of padding at the start and end, the Material Design 3 Card padding, instead of 8dp, and 8dp above and below. To keep the 5.x spacing, pass `style={{ paddingHorizontal: 8, paddingTop: 0 }}`.
+`Card.Actions` is also padded **16dp** at the start and end, the Material Design 3 Card padding, 16dp above and 8dp below, instead of 8dp on every side. To keep the 5.x spacing, pass `style={{ paddingHorizontal: 8, paddingTop: 0 }}`.
 
 #### Choose one interaction model
 

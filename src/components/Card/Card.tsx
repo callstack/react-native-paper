@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { StyleSheet, View } from 'react-native';
 import type {
+  AccessibilityProps,
   ColorValue,
   GestureResponderEvent,
   StyleProp,
@@ -31,6 +32,19 @@ import type { SurfaceStyle } from '../Surface';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 
+/**
+ * Every accessibility prop of a View, keyed so the Card's list of routed
+ * props cannot silently miss one. React Native types the accessibility
+ * handlers outside `AccessibilityProps`, so they are added by name.
+ */
+type RoutedAccessibilityProps = Record<
+  | keyof AccessibilityProps
+  | 'onAccessibilityAction'
+  | 'onAccessibilityEscape'
+  | 'onAccessibilityTap'
+  | 'onMagicTap',
+  unknown
+>;
 type ConvenienceHeaderProps = {
   /**
    * Title rendered in the Card's header region.
@@ -163,7 +177,9 @@ type ElevatedCardProps = {
    */
   variant: 'elevated';
   /**
-   * Resting shadow elevation for an elevated Card.
+   * Resting shadow elevation for an elevated Card. It applies only at rest:
+   * the hovered (2), focused and pressed (1), dragged (4) and disabled (1)
+   * elevations of Material 3 replace it in those states.
    */
   elevation?: Elevation;
   /**
@@ -316,6 +332,9 @@ const isPopulated = (slot: React.ReactNode) =>
  * controls in `actions` are the interaction targets. A neutral Card remains a
  * grouping container unless accessibility semantics are supplied explicitly.
  * Disabled Cards expose disabled semantics and suppress interaction callbacks.
+ * On web, Enter and Space trigger only `onPress`: a Card with only
+ * `onLongPress` can be focused but not activated with the keyboard, so give it
+ * `onPress` as well, or offer the long-press action somewhere else too.
  *
  * `ref` targets the outer shadow shell. On an actionable Card, `testID` targets
  * the interaction node; on a neutral Card it targets the slot-content node.
@@ -612,6 +631,11 @@ const Card = ({
 
   const actionableRole =
     role ?? (accessibilityRole === undefined ? 'button' : undefined);
+  // Every accessibility prop has to reach the Card's accessible node: the
+  // interaction node of an actionable Card, the Surface of a neutral one. A
+  // prop missing here would fall through `rest` onto the Surface, so
+  // `satisfies` makes the build fail until a new React Native accessibility
+  // prop is listed here and destructured above.
   const accessibilityProps = {
     accessible,
     accessibilityActions,
@@ -650,7 +674,7 @@ const Card = ({
     onAccessibilityEscape,
     onAccessibilityTap,
     onMagicTap,
-  };
+  } satisfies RoutedAccessibilityProps;
   const actionableAccessibilityProps = {
     ...accessibilityProps,
     role: actionableRole,
@@ -726,8 +750,10 @@ const Card = ({
 
   const layers = (
     <>
-      {/* The visual node paints an opaque container itself. Only a disabled
-          Card needs its own layer, to fade the container but not the content. */}
+      {/* The visual node paints the opaque container. A disabled Card fades
+          its disabled color on a layer over it, so the content keeps its own
+          opacity and nothing behind the Card, its shadow included, shows
+          through. */}
       {visuals.containerOpacity !== 1 ? (
         <View
           pointerEvents="none"
@@ -779,8 +805,11 @@ const Card = ({
   const visualStyle = [
     styles.visual,
     shapeStyle,
-    visuals.containerOpacity === 1 && {
-      backgroundColor: visuals.containerColor,
+    {
+      backgroundColor:
+        visuals.containerOpacity === 1
+          ? visuals.containerColor
+          : visuals.baseContainerColor,
     },
   ];
 
@@ -796,8 +825,10 @@ const Card = ({
       {...(!hasPassedTouchHandler && neutralAccessibilityProps)}
       onFocus={!hasPassedTouchHandler ? onFocus : undefined}
       onBlur={!hasPassedTouchHandler ? onBlur : undefined}
-      focusable={!hasPassedTouchHandler ? focusable : undefined}
-      tabIndex={!hasPassedTouchHandler ? tabIndex : undefined}
+      focusable={
+        hasPassedTouchHandler ? undefined : isDisabled ? false : focusable
+      }
+      tabIndex={hasPassedTouchHandler ? undefined : isDisabled ? -1 : tabIndex}
       hitSlop={!hasPassedTouchHandler ? hitSlop : undefined}
       {...rest}
       {...mergeDataSetProps(rest, focusRing.dataSetProps)}

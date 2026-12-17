@@ -178,6 +178,9 @@ describe('resolveCardVisuals', () => {
             state: cardStates[index],
             containerColor: theme.colors[containerRole],
             containerOpacity,
+            // The enabled container color, painted under a disabled Card.
+            baseContainerColor:
+              theme.colors[expectedVisuals[variant][0].containerRole],
             outlineColor: theme.colors[outlineRole],
             outlineOpacity,
             outlineWidth,

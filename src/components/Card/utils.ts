@@ -25,6 +25,12 @@ export type CardVisuals = {
   state: CardState;
   containerColor: ColorValue;
   containerOpacity: number;
+  /**
+   * The variant's enabled container color. A disabled Card paints it under
+   * the faded `containerColor`, as Compose composites the disabled color over
+   * the normal one, so the Card stays opaque.
+   */
+  baseContainerColor: ColorValue;
   outlineColor: ColorValue;
   outlineOpacity: number;
   outlineWidth: 0 | 1;
@@ -62,6 +68,8 @@ export const resolveCardVisuals = ({
     state,
     containerColor: theme.colors[stateTokens.containerColor],
     containerOpacity: stateTokens.containerOpacity,
+    baseContainerColor:
+      theme.colors[CardTokens[variant].enabled.containerColor],
     outlineColor: theme.colors[stateTokens.outlineColor],
     outlineOpacity: stateTokens.outlineOpacity,
     outlineWidth: stateTokens.outlineWidth,

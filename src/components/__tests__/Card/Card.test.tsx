@@ -122,6 +122,10 @@ const expectCardState = (
     expect(containerLayer).toBeUndefined();
     expect(visual).toHaveStyle({ backgroundColor: visuals.containerColor });
   } else {
+    // The faded disabled color sits over the opaque enabled color.
+    expect(visual).toHaveStyle({
+      backgroundColor: visuals.baseContainerColor,
+    });
     expect(containerLayer).toHaveStyle({
       backgroundColor: visuals.containerColor,
       opacity: visuals.containerOpacity,
@@ -670,6 +674,30 @@ describe('Card', () => {
     expectCardState('outlined', { disabled: true });
   });
 
+  it.each([
+    { name: 'disabled', props: { disabled: true } },
+    { name: 'left without a touch handler', props: { onPress: undefined } },
+  ] as const)(
+    'does not stay pressed after it is $name mid-press',
+    async ({ props }) => {
+      const base = { variant: 'outlined' as const, onPress: () => {} };
+      const { rerender } = await render(<Card testID="card" {...base} />);
+
+      await fireEvent(screen.getByTestId('card'), 'pressIn');
+      expectCardState('outlined', { pressed: true });
+
+      // The press-out never arrives: the Card changes while still pressed.
+      await rerender(
+        <Card testID="card" {...base} {...props} content={<Text>Body</Text>} />
+      );
+      await rerender(<Card testID="card" {...base} />);
+      await settle();
+
+      expect(getCardLayers().stateLayer).toHaveStyle({ opacity: 0 });
+      expectCardState('outlined');
+    }
+  );
+
   it('updates the controlled dragged presentation in both directions', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
     const props = { variant: 'outlined' as const, onPress: () => {} };
@@ -1132,6 +1160,24 @@ describe('Card', () => {
     });
   });
 
+  it.each([
+    { variant: 'filled', enabledColor: 'surfaceContainerHighest' },
+    { variant: 'elevated', enabledColor: 'surfaceContainerLow' },
+  ] as const)(
+    'keeps a disabled $variant Card opaque under its faded container',
+    async ({ variant, enabledColor }) => {
+      await render(
+        getVariantCard(variant, { disabled: true, onPress: () => {} })
+      );
+
+      // Compose composites the disabled color over the enabled one, so
+      // nothing behind the Card, its own shadow included, shows through.
+      expect(getCardLayers().visual).toHaveStyle({
+        backgroundColor: LightTheme.colors[enabledColor],
+      });
+    }
+  );
+
   it('draws a state layer on a neutral Card only while it is dragged', async () => {
     const { rerender } = await render(
       <Card testID="card" content={<Text>Body</Text>} />
@@ -1231,6 +1277,30 @@ describe('Card', () => {
     await render(<Card testID="card" disabled accessible role="summary" />);
 
     expect(screen.getByRole('summary')).toBeDisabled();
+  });
+
+  it('takes a disabled neutral Card out of the focus order', async () => {
+    const { rerender } = await render(
+      <Card testID="card" accessible role="summary" focusable tabIndex={0} />
+    );
+
+    expect(screen.getByRole('summary')).toHaveProp('focusable', true);
+    expect(screen.getByRole('summary')).toHaveProp('tabIndex', 0);
+
+    await rerender(
+      <Card
+        testID="card"
+        disabled
+        accessible
+        role="summary"
+        focusable
+        tabIndex={0}
+      />
+    );
+
+    // As on an actionable Card, disabled wins over the caller's focus props.
+    expect(screen.getByRole('summary')).toHaveProp('focusable', false);
+    expect(screen.getByRole('summary')).toHaveProp('tabIndex', -1);
   });
 
   it.each([
