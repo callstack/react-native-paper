@@ -35,10 +35,12 @@ import type { Props as TouchableRippleProps } from '../TouchableRipple/Touchable
 /**
  * Every accessibility prop of a View, keyed so the Card's list of routed
  * props cannot silently miss one. React Native types the accessibility
- * handlers outside `AccessibilityProps`, so they are added by name.
+ * handlers outside `AccessibilityProps` and doesn't type `aria-describedby`,
+ * which react-native-web supports, so they are added by name.
  */
 type RoutedAccessibilityProps = Record<
   | keyof AccessibilityProps
+  | 'aria-describedby'
   | 'onAccessibilityAction'
   | 'onAccessibilityEscape'
   | 'onAccessibilityTap'
@@ -295,6 +297,12 @@ export type Props = Omit<ViewProps, 'children' | 'style'> &
      */
     accessible?: boolean;
     /**
+     * Id of the element that describes the Card, e.g. a tooltip. Like the
+     * other accessibility props, it goes to the interaction node of an
+     * actionable Card. Used on the web.
+     */
+    'aria-describedby'?: string;
+    /**
      * Reference to the actionable Card interaction node.
      */
     touchableRef?: React.Ref<React.ComponentRef<typeof View>>;
@@ -425,6 +433,7 @@ const Card = ({
   accessibilityValue,
   'aria-busy': ariaBusy,
   'aria-checked': ariaChecked,
+  'aria-describedby': ariaDescribedBy,
   'aria-disabled': ariaDisabled,
   'aria-expanded': ariaExpanded,
   'aria-hidden': ariaHidden,
@@ -648,6 +657,7 @@ const Card = ({
     accessibilityValue,
     'aria-busy': ariaBusy,
     'aria-checked': ariaChecked,
+    'aria-describedby': ariaDescribedBy,
     'aria-disabled': ariaDisabled,
     'aria-expanded': ariaExpanded,
     'aria-hidden': ariaHidden,
