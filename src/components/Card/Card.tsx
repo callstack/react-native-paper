@@ -817,6 +817,8 @@ const Card = ({
     <Surface
       ref={ref}
       {...shapeStyle}
+      // The visual node paints the container. Without a color, Surface would
+      // paint `colors.elevation.level{N}` under it.
       backgroundColor="transparent"
       style={[style, ...focusRing.style]}
       theme={theme}
@@ -881,6 +883,10 @@ Card.Title = CardTitle;
 
 const styles = StyleSheet.create({
   visual: {
+    // The Surface paints nothing, so the visual node fills it: a Card taller
+    // than its content, sized by `style` or stretched by its parent, keeps its
+    // container color, outline, state layers and touch target on every edge.
+    flexGrow: 1,
     flexShrink: 1,
     overflow: 'hidden',
   },

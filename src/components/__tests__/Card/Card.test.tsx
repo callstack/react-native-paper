@@ -1261,6 +1261,22 @@ describe('Card', () => {
     });
   });
 
+  it.each([
+    { name: 'an actionable', props: { onPress: () => {} }, neutral: false },
+    { name: 'a neutral', props: {}, neutral: true },
+  ] as const)(
+    'fills $name Card that is taller than its content',
+    async ({ props, neutral }) => {
+      await render(
+        <Card testID="card" style={{ height: 300 }} title="Title" {...props} />
+      );
+
+      // The Surface is transparent, so the visual node, which paints the
+      // container and holds the outline and state layers, has to grow to it.
+      expect(getCardLayers({ neutral }).visual).toHaveStyle({ flexGrow: 1 });
+    }
+  );
+
   it('dims the slot content of a disabled Card', async () => {
     const { rerender } = await render(
       <Card testID="card" disabled content={<Text>Body</Text>} />
