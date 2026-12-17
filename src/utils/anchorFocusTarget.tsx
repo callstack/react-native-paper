@@ -1,25 +1,27 @@
 import * as React from 'react';
-import type { HostInstance } from 'react-native';
+import type { View } from 'react-native';
 
 import { mergeRefs } from './mergeRefs';
 
+type AnchorTarget = React.ComponentRef<typeof View>;
+
 type RegisterAnchorFocusTarget = (
-  node: HostInstance | null
+  node: AnchorTarget | null
 ) => void | (() => void);
 
 export const AnchorFocusTargetContext: React.Context<RegisterAnchorFocusTarget | null> =
   React.createContext<RegisterAnchorFocusTarget | null>(null);
 
 export const useAnchorFocusTarget = (
-  ref: React.Ref<HostInstance> | undefined
+  ref: React.Ref<AnchorTarget> | undefined
 ): {
-  ref: React.Ref<HostInstance> | undefined;
+  ref: React.Ref<AnchorTarget> | undefined;
   scope: (element: React.ReactElement) => React.ReactElement;
 } => {
   const register = React.useContext(AnchorFocusTargetContext);
 
   const targetRef = React.useMemo(
-    () => (register ? mergeRefs<HostInstance>(ref, register) : ref),
+    () => (register ? mergeRefs<AnchorTarget>(ref, register) : ref),
     [ref, register]
   );
 
