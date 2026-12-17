@@ -380,7 +380,9 @@ const isPopulated = (slot: React.ReactNode) =>
  *       <Text variant="bodyMedium">Review before saving.</Text>
  *     </Card.Content>}
  *     actions={<Card.Actions>
- *       <Button onPress={() => console.log('Discard')}>Discard</Button>
+ *       <Button mode="outlined" onPress={() => console.log('Discard')}>
+ *         Discard
+ *       </Button>
  *       <Button mode="filled" onPress={() => console.log('Save')}>Save</Button>
  *     </Card.Actions>}
  *   />

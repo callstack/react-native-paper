@@ -988,7 +988,28 @@ Replace `mode` with `variant`:
 | `mode="elevated"`  | `variant="elevated"` |
 | `mode="outlined"`  | `variant="outlined"` |
 
-The default variant is `filled`, which has no resting shadow. Pass `variant="elevated"` for a Card with a shadow. The `elevation` prop is accepted only with `variant="elevated"`.
+The default variant is `filled`, which has no resting shadow. Pass `variant="elevated"` for a Card with a shadow. The `elevation` prop is accepted only with `variant="elevated"`, and it sets the resting elevation only: a hovered, focused, pressed, dragged or disabled Card takes the Material 3 elevation of that state.
+
+#### Colors and shape
+
+Each variant paints a theme color: `filled` uses `surfaceContainerHighest`, `elevated` uses `surfaceContainerLow`, and `outlined` uses `surface` with an `outlineVariant` outline (5.x used `outline`). Card has no background color prop, and its `style` no longer sets the background color or the corner radius. To change a color, override the theme color, for example for one Card:
+
+```tsx
+<Card
+  theme={{ colors: { surfaceContainerHighest: '#e8def8' } }}
+  title="Card title"
+/>
+```
+
+Set the corners with the Card's own props: `borderRadius`, the per-corner props such as `borderTopStartRadius`, and `borderCurve`. They shape the shadow, the outline, the state layers, the focus indicator and the clipped media together. `Card.Cover` keeps its own rounding, so pass it a matching `style.borderRadius`:
+
+```diff
+<Card
+- style={{ borderRadius: 24 }}
++ borderRadius={24}
+  title="Card title"
+/>
+```
 
 #### Replace nested composition with slots
 
@@ -1039,7 +1060,7 @@ Use `header` when the complete header is custom. It is mutually exclusive with `
 
 #### `Card.Content` padding
 
-`Card.Content` pads the same way wherever it sits. Each region pads its own top and sides with `16dp`, and the Card adds `16dp` below its last region. An action row instead ends `8dp` below its buttons. `Card.Title` no longer has a minimum height: it sizes from its content.
+`Card.Content` pads the same way wherever it sits. `Card.Title`, `Card.Content` and `Card.Actions` pad their own top and sides with `16dp`, media stays flush with the Card's edges, and the Card adds `16dp` below a header or content region that comes last. An action row instead ends `8dp` below its buttons. `Card.Title` no longer has a minimum height: it sizes from its content.
 
 Used outside a Card, `Card.Content` has no bottom padding. Add it with the `style` prop:
 
@@ -1096,23 +1117,23 @@ Use the `aspectRatio` prop to size a cover responsively. It replaces the default
 
 #### `Card.Actions` no longer styles its buttons
 
-`Card.Actions` no longer assigns `mode="outlined"` to its first button, `mode="contained"` (now `mode="filled"`) to the rest, or `compact` to any of them. It only lays its children out in a row; set each `Button`'s `mode` explicitly to keep the old look. `compact` was removed from `Button`; see [`Button`](#button) for its `size` replacement:
+`Card.Actions` no longer assigns `mode="outlined"` to its first button and `mode="contained"` (now `mode="filled"`) to the rest, or `compact` to every button under an MD2 theme. It only lays its children out in a row; set each `Button`'s `mode` explicitly to keep the old look. `compact` was removed from `Button`; see [`Button`](#button) for its `size` replacement:
 
 ```tsx
-// Before (v5) — Card.Actions styled the buttons automatically
+// Before (v5): Card.Actions styled the buttons automatically
 <Card.Actions>
   <Button onPress={discard}>Discard</Button>
   <Button onPress={save}>Save</Button>
 </Card.Actions>
 
-// After (v6) — set mode explicitly
+// After (v6): set mode explicitly
 <Card.Actions>
   <Button mode="outlined" onPress={discard}>Discard</Button>
   <Button mode="filled" onPress={save}>Save</Button>
 </Card.Actions>
 ```
 
-`Card.Actions` is also padded **16dp** at the start and end, the Material Design 3 Card padding, 16dp above and 8dp below, instead of 8dp on every side. To keep the 5.x spacing, pass `style={{ paddingHorizontal: 8, paddingTop: 0 }}`.
+`Card.Actions` is also padded **16dp** at the start and end, the Material Design 3 Card padding, 16dp above and 8dp below, instead of 8dp on every side. To keep the 5.x spacing, pass `style={{ paddingHorizontal: 8, paddingTop: 8 }}`.
 
 #### Choose one interaction model
 
@@ -1131,7 +1152,9 @@ When buttons or other controls perform independent actions, keep the Card itself
   }
   actions={
     <Card.Actions>
-      <Button onPress={discard}>Discard</Button>
+      <Button mode="outlined" onPress={discard}>
+        Discard
+      </Button>
       <Button mode="filled" onPress={save}>
         Save
       </Button>
@@ -1140,7 +1163,7 @@ When buttons or other controls perform independent actions, keep the Card itself
 />
 ```
 
-Paper 6 warns in development if whole-Card interaction handlers and a populated `actions` slot are combined. A neutral Card remains a grouping container unless you provide accessibility semantics explicitly. The `dragged` prop controls the Material dragged presentation only; drag gestures and lifecycle remain application responsibilities.
+Paper 6 warns in development if whole-Card interaction handlers and a populated `actions` slot are combined. A neutral Card remains a grouping container unless you provide accessibility semantics explicitly. `aria-disabled` and `accessibilityState={{ disabled: true }}` now disable a Card as `disabled` does: it ignores presses and leaves the focus order. The `dragged` prop controls the Material dragged presentation only; drag gestures and lifecycle remain application responsibilities.
 
 Card refs and test IDs now target documented nodes: `ref` targets the outer shell, `touchableRef` targets the actionable interaction node, and `testID` targets the interaction node for actionable Cards or the slot-content node for neutral Cards.
 

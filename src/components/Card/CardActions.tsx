@@ -29,8 +29,8 @@ export type Props = ViewProps & {
  * const MyComponent = () => (
  *   <Card
  *     actions={<Card.Actions>
- *       <Button>Cancel</Button>
- *       <Button>Ok</Button>
+ *       <Button mode="outlined">Cancel</Button>
+ *       <Button mode="filled">Ok</Button>
  *     </Card.Actions>}
  *   />
  * );

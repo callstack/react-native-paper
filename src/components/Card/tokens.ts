@@ -56,8 +56,9 @@ const { opacity } = systemTokens.md.sys.state;
  * https://android.googlesource.com/platform/frameworks/support/+/8c85cbb3ccccbaf5ca40c45527e2028ced01e472/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens
  *
  * `filled.disabled.containerColor` follows the live `md.comp.filled-card.disabled.container.color`
- * token on m3.material.io (onSurface), which has diverged from the AndroidX
- * v0_210 source above (still SurfaceVariant there) — the live spec wins.
+ * token on m3.material.io (onSurface: #1D1B20 in the light baseline, at the
+ * 0.38 disabled container opacity), which has diverged from the AndroidX
+ * v0_210 source above (still SurfaceVariant there). The live spec wins.
  *
  * State opacities were rechecked against Material Components Android generated
  * token set 34.0.0 at commit 4d3710682140722f48a5965b68109b240e1fe79e.
