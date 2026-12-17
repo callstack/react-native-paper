@@ -57,7 +57,11 @@ const MenuExample = () => {
           visible={_getVisible('menu1')}
           onDismiss={_toggleMenu('menu1')}
           anchor={
-            <Appbar.Action icon={MORE_ICON} onPress={_toggleMenu('menu1')} />
+            <Appbar.Action
+              icon={MORE_ICON}
+              aria-label="More options"
+              onPress={_toggleMenu('menu1')}
+            />
           }
         >
           <Menu.Item onPress={() => {}} title="Undo" />
@@ -116,6 +120,7 @@ const MenuExample = () => {
             visible={_getVisible('menu3')}
             onDismiss={_toggleMenu('menu3')}
             anchor={contextualMenuCoord}
+            aria-label="List item actions"
           >
             <Menu.Item onPress={() => {}} title="Item 1" />
             <Menu.Item onPress={() => {}} title="Item 2" />
