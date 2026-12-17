@@ -1,4 +1,4 @@
-import { createRef, type ComponentRef, type ReactNode } from 'react';
+import { createRef, type ComponentProps, type ComponentRef } from 'react';
 import {
   AccessibilityInfo,
   Dimensions,
@@ -238,7 +238,9 @@ describe('screen reader focus', () => {
   });
 
   describe('returning focus to the anchor', () => {
-    const makeAnchoredMenu = (visible: boolean, anchor: ReactNode) => (
+    type Anchor = ComponentProps<typeof Menu>['anchor'];
+
+    const makeAnchoredMenu = (visible: boolean, anchor: Anchor) => (
       <Portal.Host>
         <Menu visible={visible} anchor={anchor}>
           <Menu.Item title="undo" testID="undo" />
@@ -246,7 +248,7 @@ describe('screen reader focus', () => {
       </Portal.Host>
     );
 
-    const closeMenu = async (anchor: ReactNode) => {
+    const closeMenu = async (anchor: Anchor) => {
       const { rerender } = await render(makeAnchoredMenu(true, anchor));
       await finishAnimation();
       sendEvent.mockClear();
@@ -308,6 +310,12 @@ describe('screen reader focus', () => {
 
       expect(sendEvent).toHaveBeenCalledTimes(1);
       expect(focusedTestIDs()).toEqual([undefined]);
+    });
+
+    it('does not move focus on close when the anchor is a position', async () => {
+      await closeMenu({ x: 100, y: 100 });
+
+      expect(sendEvent).not.toHaveBeenCalled();
     });
 
     it('keeps a ref the anchor already has', async () => {

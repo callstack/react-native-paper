@@ -517,8 +517,12 @@ const Menu = ({
     setMenuLayout({ width: 0, height: 0 });
     setRendered(false);
     isShownRef.current = false;
-    focusFirstDOMNode(anchorRef.current);
-    focusNativeNode(anchorTargetRef.current ?? anchorRef.current);
+    // A position has nothing to return focus to, and focusing the wrapper
+    // would undo a focus move the app made in `onDismiss`.
+    if (!isCoordinate(anchor)) {
+      focusFirstDOMNode(anchorRef.current);
+      focusNativeNode(anchorTargetRef.current ?? anchorRef.current);
+    }
   });
 
   const getDuration = useMotionDuration();
