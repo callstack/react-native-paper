@@ -9,7 +9,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { act, screen, waitFor } from '@testing-library/react-native';
+import { act, cleanup, screen, waitFor } from '@testing-library/react-native';
 import * as Reanimated from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
@@ -83,7 +83,9 @@ describe('web focus', () => {
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    // Unmount while the stand-in `document` is still there for the cleanup.
+    await cleanup();
     Platform.OS = originalPlatform;
     for (const [target, key, descriptor] of [
       [globalThis, 'HTMLElement', originalHTMLElement],
@@ -127,6 +129,176 @@ describe('web focus', () => {
     await render(makeMenu(true));
     await act(() => jest.advanceTimersByTime(PAST_ANIMATION_MS));
     expect(focus).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('web arrow keys', () => {
+  type FakeItem = {
+    name: string;
+    focus: () => void;
+    getAttribute: (name: string) => string | null;
+    contains: (node: unknown) => boolean;
+  };
+  type KeyListener = (event: {
+    key: string;
+    defaultPrevented: boolean;
+    shiftKey?: boolean;
+    preventDefault: () => void;
+  }) => void;
+
+  const originalPlatform = Platform.OS;
+  const originalHTMLElement = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'HTMLElement'
+  );
+  const originalDocument = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'document'
+  );
+  const originalQuerySelectorAll = Object.getOwnPropertyDescriptor(
+    View.prototype,
+    'querySelectorAll'
+  );
+
+  let keyListeners: KeyListener[] = [];
+  let focused: FakeItem | null = null;
+  let items: FakeItem[] = [];
+
+  const makeItem = (name: string, disabled = false): FakeItem => {
+    const item: FakeItem = {
+      name,
+      focus: () => {
+        focused = item;
+      },
+      getAttribute: (attribute) =>
+        attribute === 'aria-disabled' && disabled ? 'true' : null,
+      contains: (node) => node === item,
+    };
+
+    return item;
+  };
+
+  const press = (key: string, modifiers: { shiftKey?: boolean } = {}) => {
+    const event = {
+      key,
+      defaultPrevented: false,
+      ...modifiers,
+      preventDefault: jest.fn(),
+    };
+
+    keyListeners.forEach((listener) => listener(event));
+
+    return event;
+  };
+
+  beforeEach(() => {
+    Platform.OS = 'web';
+    keyListeners = [];
+    items = [
+      makeItem('Undo'),
+      makeItem('Cut', true),
+      makeItem('Copy'),
+      makeItem('Paste'),
+    ];
+    focused = items[0];
+    // Native View refs stand in for DOM elements in the native test renderer.
+    Object.defineProperty(globalThis, 'HTMLElement', {
+      configurable: true,
+      value: View,
+    });
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      value: {
+        get activeElement() {
+          return focused;
+        },
+        addEventListener: (type: string, listener: KeyListener) => {
+          if (type === 'keydown') keyListeners.push(listener);
+        },
+        removeEventListener: (_type: string, listener: KeyListener) => {
+          keyListeners = keyListeners.filter((l) => l !== listener);
+        },
+      },
+    });
+    Object.defineProperty(View.prototype, 'querySelectorAll', {
+      configurable: true,
+      value: () => items,
+    });
+  });
+
+  afterEach(async () => {
+    // Unmount while the stand-in `document` is still there for the cleanup.
+    await cleanup();
+    Platform.OS = originalPlatform;
+    for (const [target, key, descriptor] of [
+      [globalThis, 'HTMLElement', originalHTMLElement],
+      [globalThis, 'document', originalDocument],
+      [View.prototype, 'querySelectorAll', originalQuerySelectorAll],
+    ] as const) {
+      if (descriptor) {
+        Object.defineProperty(target, key, descriptor);
+      } else {
+        Reflect.deleteProperty(target, key);
+      }
+    }
+  });
+
+  const makeMenu = (visible: boolean) => (
+    <Portal.Host>
+      <Menu visible={visible} anchor={<Button>Open menu</Button>}>
+        <Menu.Item title="Undo" />
+      </Menu>
+    </Portal.Host>
+  );
+
+  it('moves focus with ArrowDown and ArrowUp, skipping disabled items', async () => {
+    await render(makeMenu(true));
+
+    const event = press('ArrowDown');
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(focused?.name).toBe('Copy');
+
+    press('ArrowDown');
+    expect(focused?.name).toBe('Paste');
+
+    press('ArrowDown');
+    expect(focused?.name).toBe('Undo');
+
+    press('ArrowUp');
+    expect(focused?.name).toBe('Paste');
+  });
+
+  it('moves focus to the first and last item with Home and End', async () => {
+    await render(makeMenu(true));
+
+    press('End');
+    expect(focused?.name).toBe('Paste');
+
+    press('Home');
+    expect(focused?.name).toBe('Undo');
+  });
+
+  it('leaves other keys and modified arrows alone', async () => {
+    await render(makeMenu(true));
+
+    expect(press('a').preventDefault).not.toHaveBeenCalled();
+    expect(
+      press('ArrowDown', { shiftKey: true }).preventDefault
+    ).not.toHaveBeenCalled();
+    expect(focused?.name).toBe('Undo');
+  });
+
+  it('leaves arrow keys alone while focus is outside the menu', async () => {
+    await render(makeMenu(true));
+    focused = null;
+
+    expect(press('ArrowDown').preventDefault).not.toHaveBeenCalled();
+  });
+
+  it('does not listen while closed', async () => {
+    await render(makeMenu(false));
+
+    expect(keyListeners).toHaveLength(0);
   });
 });
 
