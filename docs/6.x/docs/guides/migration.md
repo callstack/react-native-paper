@@ -147,7 +147,9 @@ Components no longer read values from the `style` prop to derive other styles, s
 
 #### Logical spacing
 
-`Appbar.Content`, `List.Item`, `List.Accordion`, `List.Image` and `Menu.Item` now use logical spacing (`marginStart`, `marginEnd`, `paddingStart`, `paddingEnd`) instead of `marginLeft`, `marginRight`, `paddingLeft` and `paddingRight`. On Android and iOS, logical properties take precedence over physical ones, so a physical override such as `contentStyle={{ paddingLeft: 80 }}` on `List.Item` or `style={{ marginLeft: 80 }}` on `Appbar.Content` no longer takes effect. Use the logical property (`paddingStart`, `paddingEnd`, `marginStart`, `marginEnd`) instead.
+`Appbar.Content`, `DataTable.Pagination`, `List.Item`, `List.Accordion`, `List.Image` and `Menu.Item` now use logical spacing (`marginStart`, `marginEnd`, `paddingStart`, `paddingEnd`) instead of `marginLeft`, `marginRight`, `paddingLeft` and `paddingRight`. On Android and iOS, logical properties take precedence over physical ones, so a physical override such as `contentStyle={{ paddingLeft: 80 }}` on `List.Item` or `style={{ marginLeft: 80 }}` on `Appbar.Content` no longer takes effect. Use the logical property (`paddingStart`, `paddingEnd`, `marginStart`, `marginEnd`) instead.
+
+The `style` that `List.Item` passes to its `left` and `right` render functions, and `List.Accordion` to its `left` one, now holds `marginStart` and `marginEnd` instead of `marginLeft` and `marginRight`. A renderer that reads `style.marginLeft` or `style.marginRight`, or overrides them after spreading `style`, such as `style={[props.style, { marginLeft: 0 }]}`, uses `marginStart` and `marginEnd` instead.
 
 ### Ripple color
 
@@ -596,11 +598,16 @@ The **`avatar`** prop still exists, but it is rendered as is inside a clipped 24
 - Disabled flat and selected chips use `onSurface` at 12% for the container (a flat chip used `surfaceContainerLow`). A disabled unselected outlined chip keeps a transparent container and uses `onSurface` at 12% for the outline (it used `surfaceContainer`).
 - The ripple and the focus fill follow the content color: `onSecondaryContainer` for a selected chip and `onSurfaceVariant` for an unselected one, or `selectedColor` when it is set. They used to be `onSurface`.
 - A chip body that gets keyboard focus on web and Android gets the focus state layer fill, together with the [focus indicator](#focus-indicator). iOS shows no fill.
+- On web, an `elevated` chip with a press handler rises from level 1 to level 2 on hover. Pressing no longer raises it: in 5.x it rose to level 2 while pressed, so on iOS and Android it now stays at level 1. A disabled chip has no elevation (a disabled `elevated` chip kept level 1).
 
 #### Close button and touch targets
 
 - The close button (`onClose`) is now a 32dp circle flush with the trailing edge of the chip, instead of a column. In a taller chip it stays a 32dp circle, centered vertically. Its touch target is 48dp tall and extends 8dp past the trailing edge (not over the label), and taps in that area that used to activate the chip's `onPress` now activate `onClose`.
 - The chip's own touch target is 48dp tall by default. A custom **`hitSlop`** replaces that default entirely.
+
+#### Direction on web
+
+On web, a chip sets its own `dir` from Paper's direction (the `direction` of `PaperProvider` or of the nearest `LocaleProvider`), so it mirrors with that direction, not with the page's `dir`: keep the two in step, as the web setup in [RTL support](./rtl#how-it-works) shows.
 
 ### Appbar
 
@@ -839,6 +846,8 @@ The trigger is now a render function. Spread the props it receives onto the trig
 + </Tooltip>
 ```
 
+On iOS and Android, the 5.x tooltip pressed its child itself: its wrapper called the child's `onPress` without an event, so a tap beside the child, where the wrapper stretched past it in a column, pressed it too. Now the trigger's own `onPress` runs, with its event, and a tap beside the trigger presses nothing.
+
 `Tooltip` no longer reads positioning styles such as `position: 'absolute'` from the `style` of the wrapped element. Apply them to a parent `View` wrapping the `Tooltip` instead.
 
 e.g.:
@@ -861,7 +870,9 @@ The tooltip now follows the Material Design 3 plain tooltip:
 - It fades in and out, and appears 4dp away from the trigger, below it or above it when there's no room. It keeps at least 8dp from the left and right screen edges, and from the top one when it's too tall for either side.
 - In right-to-left layouts it is placed from the trailing edge.
 
-On web, the tooltip also opens when the trigger gets keyboard focus, and the trigger is described by the tooltip through `aria-describedby`. On iOS and Android, the trigger gets the title as its `accessibilityHint`. For a trigger without a visible label, such as an icon button, set `titleAsAriaLabel` so the title becomes its `aria-label` on every platform instead.
+Only one tooltip is open at a time. Opening a tooltip, plain or rich (`Tooltip.Rich`, below), closes any other open one. In 5.x each `Tooltip` opened and closed on its own.
+
+On web, the tooltip also opens when the trigger gets keyboard focus, at once rather than after the `enterTouchDelay` that hover waits for, and Escape closes it while focus stays on the trigger. The trigger is described by the tooltip through `aria-describedby`. On iOS and Android, the trigger gets the title as its `accessibilityHint`. For a trigger without a visible label, such as an icon button, set `titleAsAriaLabel` so the title becomes its `aria-label` on every platform instead.
 
 `Tooltip.Rich` is new. It shows an optional title, supporting text and action buttons, and uses the same render function for its trigger. Pressing the trigger toggles the tooltip, so the trigger's own `onPress` replaces it. Use a trigger without an `onPress`, or call both:
 
@@ -2398,6 +2409,7 @@ Don't make the row itself a Tab stop with `tabIndex={0}`: Enter presses it but S
 - new `rowCount` on the table and `index` on each row give the row positions. On a page of a larger set, `index` counts from the start of the whole set
 - new `hasHeader` defaults to `true`. Pass `hasHeader={false}` for a table without a `DataTable.Header`, or every row position on the web is one too high
 - on iOS and Android, a cell is announced with the title of its column, matched by `column`
+- on iOS and Android, a row with `onPress` whose cells hold only text is one element with the `button` role, so screen readers announce it as one button. Its name is each cell's column title and text, then its position, such as `Dessert, Frozen yogurt, Calories, 159, row 3 of 6`. In 5.x it had no role. Tests that find elements with `getByRole('button')` now match these rows too
 - `nativeFocusMode="cell"` gives one stop per cell instead of one per row
 - a row with content outside any `DataTable.Cell`, including next to a cell in a fragment, gives one stop per cell, so that content stays reachable. A cell rendered by a component of your own still counts as a cell, so such a component should render nothing but cells
 - a cell or title holding elements, including an array from `map`, renders them as written and is never folded into a row's label
@@ -2551,6 +2563,7 @@ const columns = [
 - `DataTable.Pagination` labels use the `bodySmall` type style: a line height of 16 and a letter spacing of 0.4.
 - `DataTable.Cell` text uses the `bodyMedium` type style: a line height of 20 and a letter spacing of 0.25.
 - `DataTable.Header` and `DataTable.Row` draw their bottom border with `theme.colors.outlineVariant` instead of `theme.colors.surfaceVariant`.
+- `DataTable.Pagination` uses `paddingStart` and `marginEnd` instead of `paddingLeft` and `marginRight`, so it mirrors in right-to-left layouts. Override its padding through `style` with `paddingStart`, as [Logical spacing](#logical-spacing) explains.
 
 `Avatar.Text`, `DataTable.Title`, `DataTable.Cell` and `DataTable.Pagination` now read `theme.fonts.titleMedium`, `theme.fonts.labelMedium`, `theme.fonts.bodyMedium` and `theme.fonts.bodySmall`, respectively, instead of `theme.fonts.default`. These variants use the plain font family by default. Customizing only `theme.fonts.default` no longer affects these texts; customize the corresponding variants instead. A font family applied to all variants with `configureFonts({ config: { fontFamily: 'YourFont' } })` still applies to these components.
 
@@ -2628,7 +2641,7 @@ An accordion with a `left` element now indents only its `List.Item` children. An
 
 // After (v6)
 <List.Accordion title="Group" left={props => <List.Icon {...props} icon="folder" />}>
-  <View style={{ paddingLeft: 40 }}>
+  <View style={{ paddingStart: 40 }}>
     <Text>Custom row</Text>
   </View>
 </List.Accordion>

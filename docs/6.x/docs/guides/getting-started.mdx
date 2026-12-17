@@ -110,6 +110,10 @@ If you don't want to install vector icons, leave the package out. Components the
   </TabItem>
 </Tabs>
 
+:::note
+On the web, `Button` and `IconButton` morph their corners with a spring easing that Paper writes as CSS `linear()`, which Chrome 113, Firefox 112, Safari 17.2 and later support. An older browser drops that easing, so the corners morph over the same duration with the browser's default `ease` curve instead.
+:::
+
 ### Reanimated and Worklets versions
 
 Expo apps use the versions their Expo SDK includes, as the Expo tab above explains, so this table is for apps that manage these versions themselves, such as Community CLI apps.

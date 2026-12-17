@@ -17,6 +17,17 @@ With the `jest-expo` preset, add Reanimated's Jest resolver:
 }
 ```
 
+Reanimated ships this resolver from 4.7.0, and Expo SDK 58 installs 4.7. SDK 56 installs Reanimated 4.3 and SDK 57 installs 4.5, so there Jest fails with `Module react-native-reanimated/jest/resolver in the resolver option was not found.` On those SDKs, use the resolver of `react-native-worklets` instead:
+
+```json
+{
+  "jest": {
+    "preset": "jest-expo",
+    "resolver": "react-native-worklets/jest/resolver"
+  }
+}
+```
+
 ## Community CLI
 
 With React Native's Jest preset, add Reanimated's resolver, let Jest transform Paper and the packages it uses, and transform the icon font so `@react-native-vector-icons/material-design-icons` loads:
