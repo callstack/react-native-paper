@@ -2333,8 +2333,9 @@ These need no code change, but the rendering differs:
   mode. In 5.x, the label margins were **24dp** for `filled`, `tonal`,
   `elevated` and `outlined`, and **12dp** for `text` (**16dp** with an icon).
   Existing buttons change width.
-- An `elevated` button stays at elevation level **1** while pressed. In 5.x it
-  rose to level **2**.
+- An `elevated` button stays at elevation level **1** while pressed and rises
+  to level **2** while hovered. In 5.x it rose to level **2** while pressed,
+  and hover didn't change it.
 
 ### DataTable
 

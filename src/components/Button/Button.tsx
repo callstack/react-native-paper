@@ -39,8 +39,10 @@ import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
 
-// Elevation level (MD3) of the `elevated` mode, at rest and while pressed.
+// Elevation levels (MD3) of the `elevated` mode: level 1 at rest and while
+// pressed, level 2 while hovered.
 const elevatedLevel = 1;
+const elevatedHoverLevel = 2;
 
 const AnimatedTouchableRipple =
   Reanimated.createAnimatedComponent(TouchableRipple);
@@ -296,11 +298,27 @@ const Button = ({
 
   const isElevationEntitled = !disabled && isMode('elevated');
 
-  // Pressing morphs the corner (below) and leaves the elevation as it is.
   const [pressed, setPressed] = React.useState(false);
-  // `Surface` animates the change, so a `disabled` / `mode` change moves the
-  // shadow on the next render too.
-  const elevation = isElevationEntitled ? elevatedLevel : 0;
+  const [hovered, setHovered] = React.useState(false);
+
+  // A disabled button gets no hover events, and without a touch handler the
+  // ripple renders a plain View, so neither sends `onHoverOut`: clear the hover
+  // here so it can't stick.
+  const isInteractive = !disabled && hasPassedTouchHandler;
+  React.useEffect(() => {
+    if (!isInteractive) {
+      setHovered(false);
+    }
+  }, [isInteractive]);
+
+  // Hover raises the elevation to level 2 and a press brings it back to
+  // level 1. `Surface` animates the change, so a `disabled` / `mode` change
+  // moves the shadow on the next render too.
+  const elevation = isElevationEntitled
+    ? hovered && !pressed
+      ? elevatedHoverLevel
+      : elevatedLevel
+    : 0;
 
   // MD3 defines no text toggle, so `selected` is inert on `mode="text"`: no
   // toggle colors, no shape flip, and no toggle state. Every other use of
@@ -330,19 +348,19 @@ const Button = ({
     effectiveShape === 'round'
       ? sizeStyle.minHeight / 2
       : getButtonShapeRadius({ size, shape: effectiveShape, theme });
-  const radius =
-    animatesShape && pressed
-      ? getButtonPressedRadius({ size, theme })
-      : restingRadius;
+  // Only the corner morph (and its timing) follows the press when the shape
+  // animates; the elevation follows it either way.
+  const morphPressed = animatesShape && pressed;
+  const radius = morphPressed
+    ? getButtonPressedRadius({ size, theme })
+    : restingRadius;
 
   const handlePressIn = React.useCallback(
     (e: GestureResponderEvent) => {
       onPressIn?.(e);
-      if (animatesShape) {
-        setPressed(true);
-      }
+      setPressed(true);
     },
-    [onPressIn, animatesShape]
+    [onPressIn]
   );
 
   const handlePressOut = React.useCallback(
@@ -397,7 +415,7 @@ const Button = ({
 
   const surfaceTransitionDuration = getButtonTransitionDuration({
     theme,
-    pressed,
+    pressed: morphPressed,
     reduceMotion,
     containerColor,
     previousContainerColor: committedContainerColor,
@@ -492,6 +510,8 @@ const Button = ({
           onLongPress={onLongPress}
           onPressIn={hasPassedTouchHandler ? handlePressIn : undefined}
           onPressOut={hasPassedTouchHandler ? handlePressOut : undefined}
+          onHoverIn={isInteractive ? () => setHovered(true) : undefined}
+          onHoverOut={isInteractive ? () => setHovered(false) : undefined}
           delayLongPress={delayLongPress}
           aria-label={ariaLabel}
           aria-expanded={ariaExpanded}

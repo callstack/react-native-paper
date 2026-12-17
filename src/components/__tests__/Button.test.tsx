@@ -1175,6 +1175,71 @@ it.each([true, false])(
   }
 );
 
+describe('hover elevation', () => {
+  const renderElevated = () =>
+    render(
+      <Button mode="elevated" onPress={() => {}} testID="button">
+        Elevated
+      </Button>
+    );
+
+  it('raises an elevated button to level 2 while hovered', async () => {
+    const [restSpot] = shadow(1, LightTheme.colors.shadow);
+    const [hoverSpot] = shadow(2, LightTheme.colors.shadow);
+    await renderElevated();
+
+    await fireEvent(screen.getByTestId('button'), 'hoverIn');
+    expect(screen.root).toHaveStyle(hoverSpot);
+
+    await fireEvent(screen.getByTestId('button'), 'hoverOut');
+    expect(screen.root).toHaveStyle(restSpot);
+  });
+
+  it('brings a hovered elevated button back to level 1 while pressed', async () => {
+    const [restSpot] = shadow(1, LightTheme.colors.shadow);
+    const [hoverSpot] = shadow(2, LightTheme.colors.shadow);
+    await renderElevated();
+
+    await fireEvent(screen.getByTestId('button'), 'hoverIn');
+    await fireEvent(screen.getByTestId('button'), 'onPressIn');
+    expect(screen.root).toHaveStyle(restSpot);
+
+    await fireEvent(screen.getByTestId('button'), 'onPressOut');
+    expect(screen.root).toHaveStyle(hoverSpot);
+  });
+
+  it('gives a hovered button of another mode no shadow', async () => {
+    await render(
+      <Button mode="filled" onPress={() => {}} testID="button">
+        Filled
+      </Button>
+    );
+
+    await fireEvent(screen.getByTestId('button'), 'hoverIn');
+    expect(screen.root).toHaveStyle({ shadowOpacity: 0 });
+  });
+
+  it('drops the hover elevation of a button that is disabled while hovered', async () => {
+    const [restSpot] = shadow(1, LightTheme.colors.shadow);
+    const { rerender } = await renderElevated();
+
+    await fireEvent(screen.getByTestId('button'), 'hoverIn');
+    await rerender(
+      <Button mode="elevated" disabled onPress={() => {}} testID="button">
+        Elevated
+      </Button>
+    );
+    expect(screen.root).toHaveStyle({ shadowOpacity: 0 });
+
+    await rerender(
+      <Button mode="elevated" onPress={() => {}} testID="button">
+        Elevated
+      </Button>
+    );
+    expect(screen.root).toHaveStyle(restSpot);
+  });
+});
+
 it('drops the shadow when an elevated button is disabled', async () => {
   await render(
     <Button mode="elevated" disabled testID="elevated">
