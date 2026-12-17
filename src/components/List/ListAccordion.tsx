@@ -492,11 +492,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   contentItem: {
-    paddingLeft: ListTokens.leadingSpace,
+    paddingStart: ListTokens.leadingSpace,
   },
   trailingItem: {
     alignSelf: 'center',
-    paddingLeft: ListTokens.leadingSpace,
+    paddingStart: ListTokens.leadingSpace,
   },
   // Offsets for when `contentMeasureStyle` positions the content absolutely
   measuredContent: {

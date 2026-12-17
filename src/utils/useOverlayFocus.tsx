@@ -4,7 +4,7 @@ import type { HostInstance } from 'react-native';
 
 import useLatestCallback from 'use-latest-callback';
 
-const TABBABLE_SELECTOR = [
+export const TABBABLE_SELECTOR = [
   'a[href]',
   'button:not(:disabled)',
   'input:not(:disabled)',
