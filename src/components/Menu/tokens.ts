@@ -22,7 +22,7 @@ const sizes = {
   /** Leading icon size. */
   iconSize: 20,
   /** Gap between leading icon and label. */
-  iconLabelGap: 8,
+  iconLabelGap: 12,
   /** Extra start inset when there is no leading icon. */
   noLeadingIconStart: 4,
   /** Vertical margin of the menu surface. */

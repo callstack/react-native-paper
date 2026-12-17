@@ -1281,7 +1281,7 @@ const theme = {
 };
 ```
 
-The menu corners are 16dp instead of 4dp. Item titles use `labelLarge` instead of `bodyLarge`, and items have 4dp corners, or 12dp when `selected`.
+The menu corners are 16dp instead of 4dp. Item titles use `labelLarge` instead of `bodyLarge`, and items have 4dp corners, or 12dp when `selected`. The leading and trailing icons of `Menu.Item` are 20dp instead of 24dp.
 
 New: `Menu` takes `colorScheme` (`standard` or `vibrant`), and `Menu.Item` takes `selected`, `supportingText` and `trailingSupportingText`.
 
@@ -1301,11 +1301,9 @@ The `overlayAccessibilityLabel` prop was renamed to `dismissAccessibilityLabel`:
 
 On web, a menu now closes on the Escape key when it is pressed down, instead of when it is released. Back and Escape dismiss only the topmost overlay, so a menu opened from a `Modal` or `Dialog` closes first and leaves the modal open.
 
-On Android, opening a menu now moves screen reader focus to its first enabled item, and closing it moves focus back to the anchor, which works for `Button`, `IconButton` and `Appbar.Action`. For another anchor, forward its `ref` to the node that takes the press, as `Pressable` does. With a hardware keyboard, the Up and Down arrow keys move between the enabled items and skip disabled ones. Keyboard focus has these limits:
+When the menu opens, screen reader focus moves to its first enabled item, and when it closes, focus returns to the anchor. This works for Paper's own buttons, such as `Button`, `IconButton` and `Appbar.Action`. For another anchor, forward its `ref` to the node that takes the press, as `Pressable` does; if that anchor contains a Paper button with its own `onPress`, focus returns to that button instead. With an `{ x, y }` anchor there is nothing to return focus to, so move it yourself in `onDismiss` if you need to.
 
-- It does not move into the menu when it opens, unless your app enables React Native's `enableImperativeFocus` feature flag, which is off by default. Without the flag, TalkBack still works, but keyboard focus stays on the control behind the menu, and Tab reaches the menu items only after the other controls on the screen.
-- Up on the first item and Down on the last item can move focus out of the menu.
-- The menu does not trap Tab, and the controls behind it stay reachable by keyboard.
+On Android, a hardware keyboard can't reach an open menu unless the app enables React Native's `enableImperativeFocus` feature flag, which is off by default: Tab and the arrow keys keep moving through the controls behind the menu. With the flag, keyboard focus moves to the first enabled item when the menu opens, and the Up and Down arrow keys move between the enabled items and skip disabled ones. Up on the first item and Down on the last item can move focus out of the menu, and the menu doesn't trap Tab.
 
 On Android, an open menu now also keeps the back press: it calls `onDismiss`, and the screen behind no longer goes back. Previously the press reached that screen as well. Without an `onDismiss`, the menu leaves the press to whatever is underneath, so pass one to close the menu on back.
 

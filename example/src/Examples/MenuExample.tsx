@@ -147,6 +147,7 @@ const MenuExample = () => {
               onPress={() => {}}
               title="Copy"
               trailingSupportingText="⌘C"
+              selected={false}
             />
             <Menu.Item
               leadingIcon="content-paste"
@@ -160,8 +161,14 @@ const MenuExample = () => {
               onPress={() => {}}
               title="Share"
               dense
+              selected={false}
             />
-            <Menu.Item onPress={() => {}} title="Delete" disabled />
+            <Menu.Item
+              onPress={() => {}}
+              title="Delete"
+              disabled
+              selected={false}
+            />
           </Menu>
         </View>
 
@@ -176,7 +183,12 @@ const MenuExample = () => {
               </Button>
             }
           >
-            <Menu.Item leadingIcon="star" onPress={() => {}} title="Featured" />
+            <Menu.Item
+              leadingIcon="star"
+              onPress={() => {}}
+              title="Featured"
+              selected={false}
+            />
             <Menu.Item
               leadingIcon="heart"
               onPress={() => {}}
@@ -188,6 +200,7 @@ const MenuExample = () => {
               onPress={() => {}}
               title="Muted"
               disabled
+              selected={false}
             />
           </Menu>
         </View>

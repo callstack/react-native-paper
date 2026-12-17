@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 
 import { useMenuRoot } from './context';
-import { MenuTokens, type MenuColorScheme } from './tokens';
+import { MenuTokens } from './tokens';
 import {
   getContentMaxWidth,
   getMenuItemBorderRadius,
@@ -63,12 +63,6 @@ export type Props = {
    * in the group so they share the role.
    */
   selected?: boolean;
-  /**
-   * Color scheme for the item. Inherited from parent `Menu` when omitted.
-   * - `standard` (default)
-   * - `vibrant` — M3 Expressive tertiary roles
-   */
-  colorScheme?: MenuColorScheme;
   /**
    * Whether the 'item' is disabled. A disabled 'item' is greyed out and `onPress` is not called on touch.
    */
@@ -218,7 +212,6 @@ const MenuItem = ({
   supportingText,
   trailingSupportingText,
   selected: selectedProp,
-  colorScheme: colorSchemeProp,
   disabled,
   background,
   onPress,
@@ -253,7 +246,7 @@ const MenuItem = ({
 
   const role = getRole(ariaChecked, selectedProp);
 
-  const colorScheme = colorSchemeProp ?? root?.colorScheme ?? 'standard';
+  const colorScheme = root?.colorScheme ?? 'standard';
 
   const {
     titleColor,

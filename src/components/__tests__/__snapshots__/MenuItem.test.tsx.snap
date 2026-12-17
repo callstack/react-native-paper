@@ -125,10 +125,10 @@ exports[`Menu Item renders menu item 1`] = `
               "justifyContent": "center",
             },
             {
-              "maxWidth": 240,
+              "maxWidth": 236,
             },
             {
-              "marginStart": 8,
+              "marginStart": 12,
             },
             undefined,
           ]
@@ -298,10 +298,10 @@ exports[`Menu Item renders menu item 1`] = `
               "justifyContent": "center",
             },
             {
-              "maxWidth": 240,
+              "maxWidth": 236,
             },
             {
-              "marginStart": 8,
+              "marginStart": 12,
             },
             undefined,
           ]
@@ -471,10 +471,10 @@ exports[`Menu Item renders menu item 1`] = `
               "justifyContent": "center",
             },
             {
-              "maxWidth": 240,
+              "maxWidth": 236,
             },
             {
-              "marginStart": 8,
+              "marginStart": 12,
             },
             undefined,
           ]
@@ -644,10 +644,10 @@ exports[`Menu Item renders menu item 1`] = `
               "justifyContent": "center",
             },
             {
-              "maxWidth": 240,
+              "maxWidth": 236,
             },
             {
-              "marginStart": 8,
+              "marginStart": 12,
             },
             undefined,
           ]

@@ -232,19 +232,19 @@ const isCoordinate = (anchor: any): anchor is { x: number; y: number } =>
  * `labelLarge`, selected items use `tertiaryContainer` / `onTertiaryContainer`.
  *
  * ## Accessibility
- * When the menu opens, screen reader focus moves to its first enabled item, and it returns to
- * the anchor when the menu closes. This works for Paper's own buttons, such as `Button`,
- * `IconButton` and `Appbar.Action`. For another anchor, forward its `ref` to the node that takes
- * the press, as `Pressable` does. Without it, focus goes to a container that screen readers skip.
+ * When the menu opens, screen reader focus moves to its first enabled item, and when it
+ * closes, focus returns to the anchor. This works for Paper's own buttons, such as `Button`,
+ * `IconButton` and `Appbar.Action`. For another anchor, forward its `ref` to the node that
+ * takes the press, as `Pressable` does; if that anchor contains a Paper button with its own
+ * `onPress`, focus returns to that button instead. With an `{ x, y }` anchor there is nothing
+ * to return focus to, so move it yourself in `onDismiss` if you need to.
  *
- * On Android, the Up and Down arrow keys of a hardware keyboard move between the enabled items
- * and skip disabled ones. Keyboard focus has these limits:
- * - It does not move into the menu when it opens, unless the app enables React Native's
- *   `enableImperativeFocus` feature flag, which is off by default. Without the flag, keyboard
- *   focus stays on the control behind the menu, and Tab reaches the menu items only after the
- *   other controls on the screen.
- * - Up on the first item and Down on the last item can move focus out of the menu.
- * - The menu does not trap Tab, and the controls behind it stay reachable by keyboard.
+ * On Android, a hardware keyboard can't reach an open menu unless the app enables React
+ * Native's `enableImperativeFocus` feature flag, which is off by default: Tab and the arrow
+ * keys keep moving through the controls behind the menu. With the flag, keyboard focus moves
+ * to the first enabled item when the menu opens, and the Up and Down arrow keys move between
+ * the enabled items and skip disabled ones. Up on the first item and Down on the last item
+ * can move focus out of the menu, and the menu doesn't trap Tab.
  *
  * ## Usage
  * ```js
