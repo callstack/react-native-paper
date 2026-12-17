@@ -2026,6 +2026,9 @@ a plain button. It is ignored on `mode="text"`, which MD3 gives no toggle.
 - **`contentStyle={{ flexDirection: 'row-reverse' }}`** → `iconPosition="trailing"`.
 - **`rippleColor`** is removed, with no replacement. The ripple uses the label
   color at the pressed-state opacity.
+- **`background`** is removed, with no replacement. It configured the Android
+  ripple, which now uses the label color at the pressed-state opacity, as on
+  iOS and the web.
 
 ```tsx
 // Before (v5)
@@ -2041,6 +2044,19 @@ a plain button. It is ignored on `mode="text"`, which MD3 gives no toggle.
   labelStyle={{ textTransform: 'uppercase' }}
 >
   Next
+</Button>
+```
+
+#### Deprecated props
+
+The `dark` prop of `Button` is deprecated and will be removed in 7.0. It sets
+the label to black or white, not to a Material Design 3 color role. Pass the
+label color as `textColor` instead.
+
+```diff
+-<Button buttonColor="#1B1B1F" dark>
++<Button buttonColor="#1B1B1F" textColor="white">
+  Save
 </Button>
 ```
 
@@ -2123,6 +2139,8 @@ These need no code change, but the rendering differs:
   mode. In 5.x, the label margins were **24dp** for `filled`, `tonal`,
   `elevated` and `outlined`, and **12dp** for `text` (**16dp** with an icon).
   Existing buttons change width.
+- An `elevated` button stays at elevation level **1** while pressed. In 5.x it
+  rose to level **2**.
 
 ### DataTable
 
