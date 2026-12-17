@@ -173,15 +173,15 @@ const TooltipExample = () => {
         <List.Section title="Card">
           <Tooltip title="Cafeteria, 1st floor">
             {(props) => (
-              <Card {...props} style={styles.cardContainer}>
-                <Card.Title
-                  title="Lunch break"
-                  subtitle="1:00-2:00 PM"
-                  left={(leftProps) => (
-                    <Avatar.Icon {...leftProps} icon="food-fork-drink" />
-                  )}
-                />
-              </Card>
+              <Card
+                {...props}
+                style={styles.cardContainer}
+                title="Lunch break"
+                subtitle="1:00-2:00 PM"
+                leading={(leadingProps) => (
+                  <Avatar.Icon {...leadingProps} icon="food-fork-drink" />
+                )}
+              />
             )}
           </Tooltip>
         </List.Section>
