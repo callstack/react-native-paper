@@ -88,6 +88,9 @@ const {
 /**
  * Radio buttons allow the selection a single option from a set.
  *
+ * `rippleColor`, `background` and `underlayColor` have no effect: the radio
+ * always draws its own pressed state layer.
+ *
  * ## Usage
  * ```js
  * import * as React from 'react';
