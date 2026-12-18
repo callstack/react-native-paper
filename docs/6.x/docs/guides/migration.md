@@ -2461,7 +2461,7 @@ Don't make the row itself a Tab stop with `tabIndex={0}`: Enter presses it but S
 - `labels` is new, and localizes every control
 - the page buttons are named with readable text instead of their icon names: `page-first` → `First page`, `chevron-left` → `Previous page`, `chevron-right` → `Next page`, `page-last` → `Last page`
 - `aria-label="pagination-container"` and `aria-label="Options Select"` were removed: reach the controls by role or text, e.g. `getByRole('button', { name: 'Rows per page, 2' })`
-- the placeholder names `label` and `selectPageDropdownLabel` were removed. Without `aria-label` and `selectPageDropdownAccessibilityLabel`, the `label` and `selectPageDropdownLabel` texts are read as written, so a test that found them by those placeholders should query the text instead
+- the placeholder names `label` and `selectPageDropdownLabel` were removed. Without `aria-label`, the `label` text is read as written, and `selectPageDropdownLabel` is hidden from assistive technologies because the rows-per-page button announces it alongside the selected count
 - without a `label`, screen readers read the page position, such as "Page 1 of 3", from `labels.pageStatus`. It isn't shown on screen
 - on the web, a `DataTable.Pagination` passed directly to `DataTable` is rendered next to the table element instead of inside it. The `DataTable`'s `style`, `aria-hidden` and other view props then go to a wrapper around both, and the table element keeps `aria-label` and the other `aria-*` props. A pagination wrapped in your own component or a fragment stays inside the table, so render it after `</DataTable>` instead
 

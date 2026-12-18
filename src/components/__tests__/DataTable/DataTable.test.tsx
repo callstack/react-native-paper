@@ -1868,10 +1868,9 @@ describe('DataTable Android keyboard order', () => {
     );
 
     expect(screen.getByText('1-2 of 6')).not.toHaveProp('accessible', true);
-    expect(screen.getByText('Rows per page')).not.toHaveProp(
-      'accessible',
-      true
-    );
+    expect(
+      screen.getByText('Rows per page', { includeHiddenElements: true })
+    ).not.toHaveProp('accessible', true);
   });
 });
 
@@ -1915,7 +1914,7 @@ describe('DataTable.Pagination', () => {
     expect(pager).toHaveProp('aria-label', 'Pagination');
   });
 
-  it('makes its text labels their own stops on native', async () => {
+  it('makes its range label its own stop on native', async () => {
     await render(
       <DataTable.Pagination
         page={0}
@@ -1931,8 +1930,119 @@ describe('DataTable.Pagination', () => {
 
     // Unclaimed text is merged into whatever ancestor is focusable, which on
     // native is the enclosing scroll view - the whole screen.
-    expect(screen.getByText('Rows per page')).toHaveProp('accessible', true);
     expect(screen.getByText('1-2 of 6')).toHaveProp('accessible', true);
+  });
+
+  it.each(['ios', 'android', 'web'] as const)(
+    'hides the rows-per-page label from screen readers on %s so it is not read twice',
+    async (os) => {
+      Platform.OS = os;
+
+      await render(
+        <DataTable.Pagination
+          page={0}
+          numberOfPages={3}
+          onPageChange={() => {}}
+          label="1-2 of 6"
+          numberOfItemsPerPageList={[2, 4]}
+          numberOfItemsPerPage={2}
+          onItemsPerPageChange={() => {}}
+          selectPageDropdownLabel="Rows per page"
+        />
+      );
+
+      expect(
+        screen.getByRole('button', { name: 'Rows per page, 2' })
+      ).toBeOnTheScreen();
+      expect(screen.queryByText('Rows per page')).toBeNull();
+      const visibleLabel = screen.getByText('Rows per page', {
+        includeHiddenElements: true,
+      });
+      expect(visibleLabel).toHaveProp('aria-hidden', true);
+      expect(visibleLabel).toHaveProp('accessible', false);
+    }
+  );
+
+  it('names the rows-per-page button from the visible label when no override is given', async () => {
+    await render(
+      <DataTable.Pagination
+        page={0}
+        numberOfPages={3}
+        onPageChange={() => {}}
+        numberOfItemsPerPageList={[2, 4]}
+        numberOfItemsPerPage={2}
+        onItemsPerPageChange={() => {}}
+        selectPageDropdownLabel="Wierszy na stronę"
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Wierszy na stronę, 2' })
+    ).toBeOnTheScreen();
+    expect(screen.queryByText('Wierszy na stronę')).toBeNull();
+  });
+
+  it('prefers labels.itemsPerPage over selectPageDropdownAccessibilityLabel and the visible label', async () => {
+    const view = await render(
+      <DataTable.Pagination
+        page={0}
+        numberOfPages={3}
+        onPageChange={() => {}}
+        numberOfItemsPerPageList={[2, 4]}
+        numberOfItemsPerPage={2}
+        onItemsPerPageChange={() => {}}
+        selectPageDropdownLabel="Rows"
+        selectPageDropdownAccessibilityLabel="Items per page"
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Items per page, 2' })
+    ).toBeOnTheScreen();
+
+    await view.rerender(
+      <DataTable.Pagination
+        page={0}
+        numberOfPages={3}
+        onPageChange={() => {}}
+        numberOfItemsPerPageList={[2, 4]}
+        numberOfItemsPerPage={2}
+        onItemsPerPageChange={() => {}}
+        selectPageDropdownLabel="Rows"
+        selectPageDropdownAccessibilityLabel="Items per page"
+        labels={{ itemsPerPage: 'Entries per page' }}
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Entries per page, 2' })
+    ).toBeOnTheScreen();
+  });
+
+  it('falls back to the default itemsPerPage label when the visible label is blank or not plain text', async () => {
+    for (const dropdownLabel of [
+      undefined,
+      '',
+      '   ',
+      <Text key="node">Rows per page</Text>,
+    ]) {
+      const view = await render(
+        <DataTable.Pagination
+          page={0}
+          numberOfPages={3}
+          onPageChange={() => {}}
+          numberOfItemsPerPageList={[2, 4]}
+          numberOfItemsPerPage={2}
+          onItemsPerPageChange={() => {}}
+          selectPageDropdownLabel={dropdownLabel}
+        />
+      );
+
+      expect(
+        screen.getByRole('button', { name: 'Rows per page, 2' })
+      ).toBeOnTheScreen();
+      await view.unmount();
+    }
   });
 
   it('gives every control a human name', async () => {
@@ -2058,7 +2168,9 @@ describe('DataTable.Pagination', () => {
     expect(
       screen.getByRole('button', { name: 'Rows per page, 2' })
     ).toBeOnTheScreen();
-    expect(screen.getByText('Rows per page')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Rows per page', { includeHiddenElements: true })
+    ).toBeOnTheScreen();
   });
 
   it('announces the selected page size and that it opens a menu', async () => {

@@ -3,6 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import { HORIZONTAL_PADDING } from './tokens';
+import { getNodeText } from './utils';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
@@ -20,7 +21,8 @@ export type DataTablePaginationLabels = {
   container?: string;
   /**
    * Accessible name for the rows-per-page selector. Defaults to
-   * `'Rows per page'`.
+   * `selectPageDropdownAccessibilityLabel`, `selectPageDropdownLabel` when it
+   * is plain text, or `'Rows per page'`.
    */
   itemsPerPage?: string;
   /**
@@ -65,7 +67,8 @@ export type Props = ViewProps &
      */
     selectPageDropdownLabel?: React.ReactNode;
     /**
-     * AccessibilityLabel for `selectPageDropdownLabel`.
+     * Accessible name for the rows-per-page selector when `labels.itemsPerPage`
+     * is not set.
      */
     selectPageDropdownAccessibilityLabel?: string;
     /**
@@ -323,6 +326,12 @@ const PaginationDropdown = ({
  * export default MyComponent;
  * ```
  */
+const nonEmpty = (value?: string) => {
+  const trimmed = value?.trim();
+
+  return trimmed ? trimmed : undefined;
+};
+
 const DataTablePagination = ({
   label,
   'aria-label': accessibilityLabel,
@@ -343,9 +352,19 @@ const DataTablePagination = ({
   const theme = useInternalTheme(themeOverrides);
   const labelColor = theme.colors.onSurfaceVariant;
 
+  const itemsPerPageLabel =
+    nonEmpty(labelOverrides?.itemsPerPage) ??
+    nonEmpty(selectPageDropdownAccessibilityLabel) ??
+    nonEmpty(getNodeText(selectPageDropdownLabel)) ??
+    defaultLabels.itemsPerPage;
+
   const labels = React.useMemo(
-    () => ({ ...defaultLabels, ...labelOverrides }),
-    [labelOverrides]
+    () => ({
+      ...defaultLabels,
+      ...labelOverrides,
+      itemsPerPage: itemsPerPageLabel,
+    }),
+    [itemsPerPageLabel, labelOverrides]
   );
 
   const isWeb = Platform.OS === 'web';
@@ -368,8 +387,11 @@ const DataTablePagination = ({
               theme={themeOverrides}
               style={[styles.label, { color: labelColor }]}
               numberOfLines={3}
-              accessible={textIsFocusUnit}
-              aria-label={selectPageDropdownAccessibilityLabel}
+              // The dropdown button already announces this label alongside the
+              // selected count, so hide the visible text from assistive
+              // technologies instead of letting them read it twice.
+              accessible={false}
+              aria-hidden
             >
               {selectPageDropdownLabel}
             </Text>
