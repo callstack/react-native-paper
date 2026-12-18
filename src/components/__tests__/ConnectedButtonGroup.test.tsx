@@ -255,6 +255,24 @@ describe('keyboard on web', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('drive');
   });
 
+  it("calls the selected button's onPress", async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const onDrivePress = jest.fn();
+    const onValueChange = jest.fn();
+    await renderGroup({
+      value: 'train',
+      onValueChange,
+      buttons: buttons.map((button) =>
+        button.value === 'drive' ? { ...button, onPress: onDrivePress } : button
+      ),
+    });
+
+    await pressKey('Transit', 'ArrowRight');
+
+    expect(onDrivePress).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenLastCalledWith('drive');
+  });
+
   it('skips disabled buttons', async () => {
     jest.replaceProperty(Platform, 'OS', 'web');
     const onValueChange = jest.fn();

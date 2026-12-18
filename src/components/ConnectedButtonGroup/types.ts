@@ -75,7 +75,8 @@ export type ConnectedButtonConfig<T extends string = string> = {
   background?: PressableAndroidRippleConfig;
   /**
    * Callback that is called when the button is pressed, in addition to the
-   * group's `onValueChange`.
+   * group's `onValueChange`. In a single-select group on web, it is also
+   * called when the arrow keys select the button.
    */
   onPress?: (event: GestureResponderEvent) => void;
   /**

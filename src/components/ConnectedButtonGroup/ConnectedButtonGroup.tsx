@@ -183,6 +183,11 @@ const ConnectedButtonGroup = <T extends string = string>({
       const next = buttons[nextIndex];
       if (next && !next.disabled) {
         buttonRefs.current[nextIndex]?.focus();
+        // Selecting with an arrow key presses the button, as a click does.
+        // React Native Web hands key events to the press callbacks for Enter
+        // too, so the key event is passed the same way.
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+        next.onPress?.(event as unknown as GestureResponderEvent);
         // @ts-expect-error: TS doesn't preserve types after destructuring, so the type isn't inferred correctly
         onValueChange(next.value);
         return;
