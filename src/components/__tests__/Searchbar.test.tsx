@@ -17,6 +17,7 @@ import {
 } from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
+import type { Settings } from '../../core/settings';
 import { render, screen, transitionOf } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
 import * as Avatar from '../Avatar/Avatar';
@@ -625,5 +626,48 @@ it('collapses on blur on native, where focus never moves to its own controls', a
 
   expect(screen.root).toHaveStyle({
     marginHorizontal: SearchbarTokens.marginUnfocused,
+  });
+});
+
+describe('Searchbar built-in icons', () => {
+  it.each(['ltr', 'rtl'] as const)(
+    'draws the default search and clear icons through settings.icon in a %s layout',
+    async (direction) => {
+      const icon = jest.fn<NonNullable<Settings['icon']>>(() => null);
+      await render(
+        <PaperProvider direction={direction} settings={{ icon }}>
+          <Searchbar value="query" />
+        </PaperProvider>
+      );
+
+      expect(icon).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'magnify', direction })
+      );
+      expect(icon).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'close', direction })
+      );
+    }
+  );
+
+  it('uses explicit icon and clearIcon overrides instead of the built-in defaults', async () => {
+    const icon = jest.fn<NonNullable<Settings['icon']>>(() => null);
+    await render(
+      <PaperProvider settings={{ icon }}>
+        <Searchbar value="query" icon="arrow-left" clearIcon="backspace" />
+      </PaperProvider>
+    );
+
+    expect(icon).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'arrow-left' })
+    );
+    expect(icon).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'backspace' })
+    );
+    expect(icon).not.toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'magnify' })
+    );
+    expect(icon).not.toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'close' })
+    );
   });
 });

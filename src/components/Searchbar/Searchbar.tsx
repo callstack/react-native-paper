@@ -22,9 +22,18 @@ import ActivityIndicator from '../ActivityIndicator';
 import Divider from '../Divider';
 import type { IconSource } from '../Icon';
 import IconButton from '../IconButton/IconButton';
-import MaterialCommunityIcon from '../MaterialCommunityIcon';
 import Surface from '../Surface';
 import type { SurfaceStyle } from '../Surface';
+
+const DEFAULT_SEARCH_ICON: IconSource = {
+  source: 'magnify',
+  direction: 'auto',
+};
+
+const DEFAULT_CLEAR_ICON: IconSource = {
+  source: 'close',
+  direction: 'auto',
+};
 
 interface Style {
   marginRight: number;
@@ -421,17 +430,7 @@ const Searchbar = ({
         borderless
         onPress={onIconPress}
         iconColor={iconColor}
-        icon={
-          icon ||
-          (({ size, color }) => (
-            <MaterialCommunityIcon
-              name="magnify"
-              color={color}
-              size={size}
-              direction={direction}
-            />
-          ))
-        }
+        icon={icon || DEFAULT_SEARCH_ICON}
         theme={theme}
         aria-label={searchAccessibilityLabel}
         testID={searchTestID}
@@ -485,17 +484,7 @@ const Searchbar = ({
                 : 'rgba(255, 255, 255, 0)'
             }
             onPress={handleClearPress}
-            icon={
-              clearIcon ||
-              (({ size, color }) => (
-                <MaterialCommunityIcon
-                  name="close"
-                  color={color}
-                  size={size}
-                  direction={direction}
-                />
-              ))
-            }
+            icon={clearIcon || DEFAULT_CLEAR_ICON}
             testID={clearTestID}
             role="button"
             theme={theme}
