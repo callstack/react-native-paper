@@ -1,6 +1,7 @@
-import type { KeyboardEvent, Ref } from 'react';
+import type { ComponentRef, Ref } from 'react';
 import type {
   GestureResponderEvent,
+  NativeSyntheticEvent,
   PressableAndroidRippleConfig,
   StyleProp,
   TextStyle,
@@ -11,6 +12,10 @@ import type {
 import type { ConnectedButtonGroupSize } from './tokens';
 import type { ThemeProp } from '../../theme/types';
 import type { IconSource } from '../Icon';
+
+// React Native 0.87+ exports `KeyDownEvent`, but its legacy types, the default
+// before 0.87, don't, so type only what is read.
+export type ConnectedButtonKeyEvent = NativeSyntheticEvent<{ key: string }>;
 
 /**
  * Position of a button within the connected group. Determines which corners
@@ -118,7 +123,7 @@ export type ConnectedButtonProps = Omit<ConnectedButtonConfig, 'value'> & {
   /**
    * Ref to the focusable element of the button.
    */
-  ref?: Ref<View>;
+  ref?: Ref<ComponentRef<typeof View>>;
   /**
    * Whether the button is a Tab stop.
    */
@@ -126,7 +131,7 @@ export type ConnectedButtonProps = Omit<ConnectedButtonConfig, 'value'> & {
   /**
    * Called when a key goes down while the button has focus. Web only.
    */
-  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
+  onKeyDown?: (event: ConnectedButtonKeyEvent) => void;
   /**
    * @optional
    */

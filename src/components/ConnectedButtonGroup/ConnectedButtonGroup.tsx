@@ -7,7 +7,7 @@ import {
   connectedButtonSizeTokens,
   type ConnectedButtonGroupSize,
 } from './tokens';
-import type { ConnectedButtonConfig } from './types';
+import type { ConnectedButtonConfig, ConnectedButtonKeyEvent } from './types';
 import { getConnectedButtonPosition } from './utils';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
@@ -145,7 +145,9 @@ const ConnectedButtonGroup = <T extends string = string>({
   const theme = useInternalTheme(themeOverrides);
   const { direction } = useLocale();
   const { betweenSpace } = connectedButtonSizeTokens[size];
-  const buttonRefs = React.useRef<(View | null)[]>([]);
+  const buttonRefs = React.useRef<(React.ComponentRef<typeof View> | null)[]>(
+    []
+  );
 
   // A single-select group on web follows the WAI-ARIA radio group pattern:
   // one Tab stop on the checked button, and the arrow keys move the selection.
@@ -158,18 +160,16 @@ const ConnectedButtonGroup = <T extends string = string>({
       ? buttons.findIndex((item) => !item.disabled)
       : checkedIndex;
 
-  const handleArrowKey = (
-    index: number,
-    event: React.KeyboardEvent<HTMLElement>
-  ) => {
+  const handleArrowKey = (index: number, event: ConnectedButtonKeyEvent) => {
+    const { key } = event.nativeEvent;
     const [previousKey, nextKey] =
       direction === 'rtl'
         ? ['ArrowRight', 'ArrowLeft']
         : ['ArrowLeft', 'ArrowRight'];
     const step =
-      event.key === nextKey || event.key === 'ArrowDown'
+      key === nextKey || key === 'ArrowDown'
         ? 1
-        : event.key === previousKey || event.key === 'ArrowUp'
+        : key === previousKey || key === 'ArrowUp'
           ? -1
           : 0;
     if (step === 0) {

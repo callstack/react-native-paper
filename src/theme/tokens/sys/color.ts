@@ -1,6 +1,3 @@
-import color from 'color';
-
-import { state } from './state';
 import type { ElevationColors, ThemeColors } from '../../types';
 import { palette as defaultPalette } from '../ref/palette';
 
@@ -8,7 +5,7 @@ type Palette = typeof defaultPalette;
 type PaletteKey = keyof Palette;
 
 /** Roles that map 1:1 to a palette key. Excludes the computed fields. */
-type MappedRoles = Omit<ThemeColors, 'stateLayerPressed' | 'elevation'>;
+type MappedRoles = Omit<ThemeColors, 'elevation'>;
 
 type Contrast = 'standard'; // extend with 'medium' | 'high' when those ship
 
@@ -146,6 +143,18 @@ const elevationToTone: Record<
   },
 };
 
+/** The palette color a role maps to in the light or dark scheme. */
+export function getRoleColor(
+  palette: Palette,
+  opts: {
+    mode: 'light' | 'dark';
+    role: keyof MappedRoles;
+    contrast?: Contrast;
+  }
+): string {
+  return palette[roleToTone[opts.mode][opts.contrast ?? 'standard'][opts.role]];
+}
+
 export function buildScheme(
   palette: Palette,
   opts: { mode: 'light' | 'dark'; contrast?: Contrast }
@@ -161,10 +170,6 @@ export function buildScheme(
 
   return {
     ...mapped,
-    stateLayerPressed: color(palette[tones.onSurface])
-      .alpha(state.opacity.pressed)
-      .rgb()
-      .string(),
     elevation: {
       level0: 'transparent',
       level1: palette[elevTones.level1],

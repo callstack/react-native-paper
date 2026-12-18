@@ -1,6 +1,8 @@
 import * as React from 'react';
 import {
+  AccessibilityInfo,
   Dimensions,
+  findNodeHandle,
   Keyboard,
   Platform,
   Pressable,
@@ -10,6 +12,7 @@ import {
 } from 'react-native';
 import type { KeyboardEvent as RNKeyboardEvent } from 'react-native';
 import type {
+  ColorValue,
   EmitterSubscription,
   LayoutRectangle,
   NativeEventSubscription,
@@ -29,12 +32,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import useLatestCallback from 'use-latest-callback';
 
+import { MenuRootContext, type MenuItemRef } from './context';
 import MenuItem from './MenuItem';
+import { MenuTokens, type MenuColorScheme } from './tokens';
+import { getMenuContainerBorderRadius, getMenuContainerColor } from './utils';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
+import { useMotionDuration } from '../../theme/accessibility/ReduceMotionContext';
 import type { Elevation, ThemeProp } from '../../theme/types';
 import { addEventListener } from '../../utils/addEventListener';
-import { BackHandler } from '../../utils/BackHandler/BackHandler';
+import { AnchorFocusTargetContext } from '../../utils/anchorFocusTarget';
+import { mergeRefs } from '../../utils/mergeRefs';
+import { useOverlayDismiss } from '../../utils/useOverlayDismiss';
 import Portal from '../Portal/Portal';
 import Surface from '../Surface';
 import type { SurfaceStyle } from '../Surface';
@@ -82,18 +91,30 @@ export type Props = {
   contentStyle?: StyleProp<SurfaceStyle>;
   style?: StyleProp<ViewStyle>;
   /**
-   * Elevation level of the menu's content. Shadow styles are calculated based on this value. Default `backgroundColor` is taken from the corresponding `theme.colors.elevation` property. By default equals `2`.
+   * Elevation level of the menu's content. Shadow styles are calculated based on this value. The menu background comes from `colorScheme` (`theme.colors.surfaceContainerLow` by default) and is not affected by `elevation`. By default equals `2`.
    * @supported Available in v5.x with theme version 3
    */
   elevation?: Elevation;
   /**
+   * Background color of the menu's content. Overrides the container color of
+   * the `colorScheme` (`theme.colors.surfaceContainerLow` for `standard`,
+   * `theme.colors.tertiaryContainer` for `vibrant`). Item colors are unchanged.
+   */
+  backgroundColor?: ColorValue;
+  /**
    * Mode of the menu's content.
-   * - `elevated` - Surface with a shadow and background color corresponding to set `elevation` value.
-   * - `flat` - Surface without a shadow, with the background color corresponding to set `elevation` value.
+   * - `elevated` - Surface with a shadow corresponding to set `elevation` value.
+   * - `flat` - Surface without a shadow.
    *
    * @supported Available in v5.x with theme version 3
    */
   mode?: 'flat' | 'elevated';
+  /**
+   * Color scheme for the menu surface and its items.
+   * - `standard` (default) — `surfaceContainerLow` fill + onSurface content
+   * - `vibrant` — M3 Expressive tertiary roles
+   */
+  colorScheme?: MenuColorScheme;
   /**
    * @optional
    */
@@ -109,7 +130,7 @@ export type Props = {
 };
 
 // Minimum padding between the edge of the screen and the menu
-const SCREEN_INDENT = 8;
+const SCREEN_INDENT = MenuTokens.sizes.screenIndent;
 // From https://material.io/design/motion/speed.html#duration
 const ANIMATION_DURATION = 250;
 // From the 'Standard easing' section of https://material.io/design/motion/speed.html#easing
@@ -117,10 +138,14 @@ const EASING = Easing.bezier(0.4, 0, 0.2, 1);
 
 const WINDOW_LAYOUT = Dimensions.get('window');
 
-const DEFAULT_ELEVATION: Elevation = 2;
+const getKeyboardHeight = (fallback: number) =>
+  Keyboard.metrics?.()?.height ?? fallback;
+const DEFAULT_ELEVATION: Elevation = MenuTokens.elevation.default;
 const DEFAULT_MODE = 'elevated';
 
-const focusFirstDOMNode = (el: View | null | undefined) => {
+const focusFirstDOMNode = (
+  el: React.ComponentRef<typeof View> | null | undefined
+) => {
   if (el && Platform.OS === 'web') {
     // When in the browser, we want to focus the first focusable item on toggle
     // For example, when menu is shown, focus the first item in the menu
@@ -134,6 +159,66 @@ const focusFirstDOMNode = (el: View | null | undefined) => {
   }
 };
 
+const focusNativeNode = (
+  el: React.ComponentRef<typeof View> | null | undefined
+) => {
+  if (el && Platform.OS !== 'web') {
+    // Moves TalkBack / VoiceOver focus; the native node may not be
+    // accessible yet right after the animation, so defer one frame.
+    requestAnimationFrame(() => {
+      AccessibilityInfo.sendAccessibilityEvent(el, 'focus');
+      // Input focus for a hardware keyboard. A no-op unless the app enables
+      // RN's `enableImperativeFocus` feature flag, and absent on older RN.
+      el.focus?.();
+    });
+  }
+};
+
+type MenuItemEntry = { ref: MenuItemRef; disabled: boolean };
+
+type FocusOrder = { items: MenuItemRef[]; tags: Array<number | undefined> };
+
+const NO_ITEMS: FocusOrder = { items: [], tags: [] };
+
+const isSameList = <T,>(a: T[], b: T[]) =>
+  a.length === b.length && a.every((it, i) => it === b[i]);
+
+const DOCUMENT_POSITION_PRECEDING = 2;
+const DOCUMENT_POSITION_FOLLOWING = 4;
+
+const sortInTreeOrder = (refs: MenuItemRef[]) =>
+  [...refs].sort((a, b) => {
+    const nodeA = a.current;
+    const nodeB = b.current;
+
+    if (
+      !nodeA ||
+      !nodeB ||
+      typeof nodeA.compareDocumentPosition !== 'function'
+    ) {
+      return 0;
+    }
+
+    const position = nodeA.compareDocumentPosition(nodeB);
+
+    if (position & DOCUMENT_POSITION_FOLLOWING) {
+      return -1;
+    }
+
+    return position & DOCUMENT_POSITION_PRECEDING ? 1 : 0;
+  });
+
+type AnchorElementProps = { ref?: React.Ref<React.ComponentRef<typeof View>> };
+
+const withAnchorRef = (
+  anchor: React.ReactNode,
+  ref: React.RefCallback<React.ComponentRef<typeof View>>
+) =>
+  React.isValidElement<AnchorElementProps>(anchor) &&
+  anchor.type !== React.Fragment
+    ? React.cloneElement(anchor, { ref })
+    : anchor;
+
 const isCoordinate = (anchor: any): anchor is { x: number; y: number } =>
   !React.isValidElement(anchor) &&
   typeof anchor?.x === 'number' &&
@@ -141,6 +226,25 @@ const isCoordinate = (anchor: any): anchor is { x: number; y: number } =>
 
 /**
  * Menus display a list of choices on temporary elevated surfaces. Their placement varies based on the element that opens them.
+ *
+ * Follows [Material Design 3 menus](https://m3.material.io/components/menus/specs): container
+ * `corner.large`, fill `surfaceContainerLow` (elevation controls shadow only), item label
+ * `labelLarge`, selected items use `tertiaryContainer` / `onTertiaryContainer`.
+ *
+ * ## Accessibility
+ * When the menu opens, screen reader focus moves to its first enabled item, and when it
+ * closes, focus returns to the anchor. This works for Paper's own buttons, such as `Button`,
+ * `IconButton` and `Appbar.Action`. For another anchor, forward its `ref` to the node that
+ * takes the press, as `Pressable` does; if that anchor contains a Paper button with its own
+ * `onPress`, focus returns to that button instead. With an `{ x, y }` anchor there is nothing
+ * to return focus to, so move it yourself in `onDismiss` if you need to.
+ *
+ * On Android, a hardware keyboard can't reach an open menu unless the app enables React
+ * Native's `enableImperativeFocus` feature flag, which is off by default: Tab and the arrow
+ * keys keep moving through the controls behind the menu. With the flag, keyboard focus moves
+ * to the first enabled item when the menu opens, and the Up and Down arrow keys move between
+ * the enabled items and skip disabled ones. Up on the first item and Down on the last item
+ * can move focus out of the menu, and the menu doesn't trap Tab.
  *
  * ## Usage
  * ```js
@@ -167,10 +271,24 @@ const isCoordinate = (anchor: any): anchor is { x: number; y: number } =>
  *           visible={visible}
  *           onDismiss={closeMenu}
  *           anchor={<Button onPress={openMenu}>Show menu</Button>}>
- *           <Menu.Item onPress={() => {}} title="Item 1" />
- *           <Menu.Item onPress={() => {}} title="Item 2" />
+ *           <Menu.Item
+ *             leadingIcon="content-paste"
+ *             onPress={() => {}}
+ *             title="Paste"
+ *             supportingText="Insert clipboard"
+ *             trailingSupportingText="⌘V"
+ *             selected
+ *           />
+ *           <Menu.Item onPress={() => {}} title="Undo" />
  *           <Divider />
- *           <Menu.Item onPress={() => {}} title="Item 3" />
+ *           <Menu.Item onPress={() => {}} title="Share" dense />
+ *         </Menu>
+ *         <Menu
+ *           visible={false}
+ *           onDismiss={() => {}}
+ *           colorScheme="vibrant"
+ *           anchor={<Button onPress={() => {}}>Vibrant</Button>}>
+ *           <Menu.Item onPress={() => {}} title="Featured" selected />
  *         </Menu>
  *       </View>
  *     </PaperProvider>
@@ -198,7 +316,9 @@ const Menu = ({
   contentStyle,
   style,
   elevation = DEFAULT_ELEVATION,
+  backgroundColor,
   mode = DEFAULT_MODE,
+  colorScheme = 'standard',
   children,
   theme: themeOverrides,
   keyboardShouldPersistTaps,
@@ -207,7 +327,6 @@ const Menu = ({
 
   const { direction } = useLocale();
   const insets = useSafeAreaInsets();
-
   const [rendered, setRendered] = React.useState(visible);
   const [left, setLeft] = React.useState(0);
   const [top, setTop] = React.useState(0);
@@ -226,10 +345,84 @@ const Menu = ({
   const scaleY = useSharedValue(0);
 
   const keyboardHeightRef = React.useRef(0);
-  const prevVisible = React.useRef<boolean | null>(null);
-  const anchorRef = React.useRef<View | null>(null);
-  const menuRef = React.useRef<View | null>(null);
+  const prevVisible = React.useRef(visible);
+  const anchorRef = React.useRef<React.ComponentRef<typeof View> | null>(null);
+  const anchorTargetRef = React.useRef<React.ComponentRef<typeof View> | null>(
+    null
+  );
+  const registerAnchorTarget = React.useCallback(
+    (node: React.ComponentRef<typeof View> | null) => {
+      if (!node || anchorTargetRef.current) {
+        return undefined;
+      }
+
+      anchorTargetRef.current = node;
+
+      return () => {
+        if (anchorTargetRef.current === node) {
+          anchorTargetRef.current = null;
+        }
+      };
+    },
+    []
+  );
+  const anchorOwnRef = React.isValidElement<AnchorElementProps>(anchor)
+    ? anchor.props.ref
+    : undefined;
+  const mergedAnchorRef = React.useMemo(
+    () => mergeRefs(registerAnchorTarget, anchorOwnRef),
+    [registerAnchorTarget, anchorOwnRef]
+  );
+  const menuRef = React.useRef<React.ComponentRef<typeof View> | null>(null);
   const isShownRef = React.useRef(false);
+  const [entries, setEntries] = React.useState<MenuItemEntry[]>([]);
+  const [focusOrder, setFocusOrder] = React.useState<FocusOrder>(NO_ITEMS);
+  const { items } = focusOrder;
+  const focusLinks = React.useMemo(
+    () =>
+      new Map(
+        items.map((item, i) => [
+          item,
+          {
+            nextFocusUp: focusOrder.tags[i - 1],
+            nextFocusDown: focusOrder.tags[i + 1],
+          },
+        ])
+      ),
+    [items, focusOrder.tags]
+  );
+  const registerItem = React.useCallback((ref: MenuItemRef) => {
+    setEntries((prev) => [...prev, { ref, disabled: false }]);
+    return () => setEntries((prev) => prev.filter((it) => it.ref !== ref));
+  }, []);
+  const setItemDisabled = React.useCallback(
+    (ref: MenuItemRef, disabled: boolean) => {
+      setEntries((prev) =>
+        prev.some((it) => it.ref === ref && it.disabled !== disabled)
+          ? prev.map((it) => (it.ref === ref ? { ref, disabled } : it))
+          : prev
+      );
+    },
+    []
+  );
+
+  React.useEffect(() => {
+    const next = sortInTreeOrder(
+      entries.filter((it) => !it.disabled).map((it) => it.ref)
+    );
+    const tags =
+      Platform.OS === 'android'
+        ? next.map(
+            (it) => (it.current && findNodeHandle(it.current)) || undefined
+          )
+        : [];
+
+    setFocusOrder((prev) =>
+      isSameList(prev.items, next) && isSameList(prev.tags, tags)
+        ? prev
+        : { items: next, tags }
+    );
+  }, [entries, children]);
 
   const keyboardDidShow = React.useCallback((e: RNKeyboardEvent) => {
     const keyboardHeight = e.endCoordinates.height;
@@ -247,9 +440,6 @@ const Menu = ({
     EmitterSubscription | undefined
   > = React.useRef(undefined);
 
-  const backHandlerSubscriptionRef: React.RefObject<
-    NativeEventSubscription | undefined
-  > = React.useRef(undefined);
   const dimensionsSubscriptionRef: React.RefObject<
     NativeEventSubscription | undefined
   > = React.useRef(undefined);
@@ -260,37 +450,26 @@ const Menu = ({
     }
   }, [onDismiss, visible]);
 
-  const handleKeypress = React.useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onDismiss?.();
-      }
-    },
-    [onDismiss]
-  );
+  // Back and Escape go through the overlay stack, so that a menu opened from a
+  // modal closes first and the modal stays. Without `onDismiss` there is
+  // nothing to close, and the press is left to whatever is underneath.
+  useOverlayDismiss({
+    enabled: visible && onDismiss !== undefined,
+    dismissable: true,
+    onDismiss,
+  });
 
   const removeListeners = React.useCallback(() => {
-    backHandlerSubscriptionRef.current?.remove();
     dimensionsSubscriptionRef.current?.remove();
-
-    if (Platform.OS === 'web' && 'document' in global) {
-      document.removeEventListener('keyup', handleKeypress);
-    }
-  }, [handleKeypress]);
+  }, []);
 
   const attachListeners = React.useCallback(() => {
-    backHandlerSubscriptionRef.current = addEventListener(
-      BackHandler,
-      'hardwareBackPress',
-      handleDismiss
-    );
     dimensionsSubscriptionRef.current = addEventListener(
       Dimensions,
       'change',
       handleDismiss
     );
-    Platform.OS === 'web' && document.addEventListener('keyup', handleKeypress);
-  }, [handleDismiss, handleKeypress]);
+  }, [handleDismiss]);
 
   const measureMenuLayout = () =>
     new Promise<LayoutRectangle>((resolve) => {
@@ -325,6 +504,7 @@ const Menu = ({
 
     isShownRef.current = true;
     focusFirstDOMNode(menuRef.current);
+    focusNativeNode(items[0]?.current);
   });
 
   const handleHideAnimationFinished = useLatestCallback((finished: boolean) => {
@@ -332,11 +512,20 @@ const Menu = ({
       return;
     }
 
+    scaleX.value = 0;
+    scaleY.value = 0;
     setMenuLayout({ width: 0, height: 0 });
     setRendered(false);
     isShownRef.current = false;
-    focusFirstDOMNode(anchorRef.current);
+    // A position has nothing to return focus to, and focusing the wrapper
+    // would undo a focus move the app made in `onDismiss`.
+    if (!isCoordinate(anchor)) {
+      focusFirstDOMNode(anchorRef.current);
+      focusNativeNode(anchorTargetRef.current ?? anchorRef.current);
+    }
   });
+
+  const getDuration = useMotionDuration();
 
   const show = React.useCallback(async () => {
     const windowLayoutResult = Dimensions.get('window');
@@ -380,7 +569,9 @@ const Menu = ({
     });
 
     setWindowLayout({
-      height: windowLayoutResult.height - keyboardHeightRef.current,
+      height:
+        windowLayoutResult.height -
+        getKeyboardHeight(keyboardHeightRef.current),
       width: windowLayoutResult.width,
     });
 
@@ -391,10 +582,8 @@ const Menu = ({
         return;
       }
 
-      const { animation } = theme;
-
       const config = {
-        duration: ANIMATION_DURATION * animation.scale,
+        duration: getDuration(ANIMATION_DURATION),
         easing: EASING,
         reduceMotion: ReduceMotion.Never,
       };
@@ -409,30 +598,28 @@ const Menu = ({
   }, [
     anchor,
     attachListeners,
+    getDuration,
     handleShowAnimationFinished,
     measureAnchorLayout,
     opacity,
     scaleX,
     scaleY,
-    theme,
   ]);
 
   const hide = React.useCallback(() => {
     removeListeners();
     isShownRef.current = false;
 
-    const { animation } = theme;
-
     opacity.value = withTiming(
       0,
       {
-        duration: ANIMATION_DURATION * animation.scale,
+        duration: getDuration(ANIMATION_DURATION),
         easing: EASING,
         reduceMotion: ReduceMotion.Never,
       },
       (finished) => scheduleOnRN(handleHideAnimationFinished, finished ?? false)
     );
-  }, [handleHideAnimationFinished, opacity, removeListeners, theme]);
+  }, [getDuration, handleHideAnimationFinished, opacity, removeListeners]);
 
   const updateVisibility = React.useCallback(
     async (display: boolean) => {
@@ -461,6 +648,8 @@ const Menu = ({
       'keyboardDidHide',
       keyboardDidHide
     );
+    // iOS does not replay keyboardDidShow for a keyboard that is already open.
+    keyboardHeightRef.current = getKeyboardHeight(keyboardHeightRef.current);
 
     return () => {
       removeListeners();
@@ -670,6 +859,13 @@ const Menu = ({
 
   const pointerEvents = visible ? 'box-none' : 'none';
 
+  const rootContext = React.useMemo(
+    () => ({ colorScheme, registerItem, setItemDisabled, focusLinks }),
+    [colorScheme, registerItem, setItemDisabled, focusLinks]
+  );
+
+  const surfaceBackground = getMenuContainerColor({ theme, colorScheme });
+
   return (
     <View
       ref={(ref) => {
@@ -677,7 +873,9 @@ const Menu = ({
       }}
       collapsable={false}
     >
-      {isCoordinate(anchor) ? null : anchor}
+      <AnchorFocusTargetContext.Provider value={registerAnchorTarget}>
+        {isCoordinate(anchor) ? null : withAnchorRef(anchor, mergedAnchorRef)}
+      </AnchorFocusTargetContext.Provider>
       {rendered ? (
         <Portal>
           <Pressable
@@ -704,7 +902,8 @@ const Menu = ({
             >
               <Surface
                 mode={mode}
-                borderRadius={theme.shapes.corner.extraSmall}
+                borderRadius={getMenuContainerBorderRadius(theme)}
+                backgroundColor={backgroundColor ?? surfaceBackground}
                 style={[
                   styles.shadowMenuContainer,
                   { pointerEvents },
@@ -722,13 +921,15 @@ const Menu = ({
                     contentStyle,
                   ]}
                 >
-                  {(scrollableMenuHeight && (
-                    <ScrollView
-                      keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-                    >
-                      {children}
-                    </ScrollView>
-                  )) || <React.Fragment>{children}</React.Fragment>}
+                  <MenuRootContext.Provider value={rootContext}>
+                    {(scrollableMenuHeight && (
+                      <ScrollView
+                        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+                      >
+                        {children}
+                      </ScrollView>
+                    )) || <React.Fragment>{children}</React.Fragment>}
+                  </MenuRootContext.Provider>
                 </Animated.View>
               </Surface>
             </Animated.View>
@@ -749,7 +950,9 @@ const styles = StyleSheet.create({
     opacity: 0,
   },
   menuContent: {
-    paddingVertical: 8,
+    paddingHorizontal: MenuTokens.sizes.containerPaddingHorizontal,
+    paddingVertical: MenuTokens.sizes.containerPaddingVertical,
+    marginVertical: MenuTokens.sizes.containerMarginVertical,
   },
   fill: {
     height: '100%',

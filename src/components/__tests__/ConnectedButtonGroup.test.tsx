@@ -218,7 +218,7 @@ it('names the group with aria-label or aria-labelledby', async () => {
 describe('keyboard on web', () => {
   const pressKey = (name: string, key: string) =>
     fireEvent(screen.getByRole('radio', { name }), 'keyDown', {
-      key,
+      nativeEvent: { key },
       preventDefault: () => {},
     });
 
@@ -270,6 +270,73 @@ describe('keyboard on web', () => {
 
     await pressKey('Walking', 'ArrowRight');
     expect(onValueChange).toHaveBeenLastCalledWith('drive');
+  });
+});
+
+describe('Space on web', () => {
+  const space = () => ({
+    nativeEvent: { key: ' ' },
+    preventDefault: jest.fn(),
+  });
+
+  it('toggles a multi-select button once on release, without scrolling', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const onValueChange = jest.fn();
+    await render(
+      <ConnectedButtonGroup
+        multiSelect
+        value={['bold'] as string[]}
+        onValueChange={onValueChange}
+        buttons={[
+          { value: 'bold', label: 'Bold' },
+          { value: 'italic', label: 'Italic' },
+        ]}
+      />
+    );
+    const italic = screen.getByRole('checkbox', { name: 'Italic' });
+    const down = space();
+
+    await fireEvent(italic, 'keyDown', down);
+
+    expect(down.preventDefault).toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await fireEvent(italic, 'keyUp', space());
+
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenLastCalledWith(['bold', 'italic']);
+  });
+
+  it('selects a radio once its Space key events bubble past the arrow keys', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const onValueChange = jest.fn();
+    await renderGroup({ value: 'walk', onValueChange });
+    // The pressable takes the group's arrow-key handler, so fire on the
+    // container the Space key events bubble up to in the DOM.
+    const container = screen.getByTestId('drive-container');
+
+    await fireEvent(container, 'keyDown', space());
+    await fireEvent(container, 'keyUp', space());
+
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenLastCalledWith('drive');
+  });
+
+  it('does not press a disabled button', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const onValueChange = jest.fn();
+    await renderGroup({
+      onValueChange,
+      buttons: buttons.map((button) =>
+        button.value === 'drive' ? { ...button, disabled: true } : button
+      ),
+    });
+    const container = screen.getByTestId('drive-container');
+
+    await fireEvent(container, 'keyDown', space());
+    await fireEvent(container, 'keyUp', space());
+
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });
 

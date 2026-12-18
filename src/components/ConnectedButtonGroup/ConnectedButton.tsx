@@ -20,6 +20,7 @@ import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
 import { tokens } from '../../theme/tokens';
 import { isKeyboardFocusEvent } from '../../utils/isKeyboardFocusEvent';
+import { useSpaceKeyPress } from '../../utils/useSpaceKeyPress';
 import Icon from '../Icon';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
@@ -129,6 +130,15 @@ const ConnectedButton = ({
     [onPress]
   );
 
+  // React Native Web presses on Space only for `role="button"`, so the
+  // checkbox and radio roles below would scroll the page instead.
+  const { keyHandlers: spaceKeyHandlers, onBlur: handleSpaceKeyBlur } =
+    useSpaceKeyPress({
+      onPress: disabled ? undefined : handlePress,
+      onPressIn: handlePressIn,
+      onPressOut: handlePressOut,
+    });
+
   const [focusVisible, setFocusVisible] = React.useState(false);
   const handleFocus = React.useCallback(
     (event: NativeSyntheticEvent<TargetedEvent>) => {
@@ -136,9 +146,13 @@ const ConnectedButton = ({
     },
     []
   );
-  const handleBlur = React.useCallback(() => {
-    setFocusVisible(false);
-  }, []);
+  const handleBlur = React.useCallback(
+    (event: NativeSyntheticEvent<TargetedEvent>) => {
+      setFocusVisible(false);
+      handleSpaceKeyBlur(event);
+    },
+    [handleSpaceKeyBlur]
+  );
 
   const focusRingStyle: ViewStyle | null =
     focusVisible && !disabled
@@ -186,8 +200,11 @@ const ConnectedButton = ({
     : colors.containerColor;
 
   return (
+    // Space is handled here as its key events bubble up from the pressable,
+    // which leaves the group's arrow-key handler on the pressable in place.
     <Animated.View
       testID={getTestID(testID, 'container')}
+      {...spaceKeyHandlers}
       style={[
         styles.container,
         {
@@ -245,7 +262,7 @@ const ConnectedButton = ({
             },
           ]}
         >
-          {swapsIcon ? (
+          {swapsIcon && icon ? (
             <View style={gap}>
               <Animated.View
                 testID={getTestID(testID, 'icon')}
