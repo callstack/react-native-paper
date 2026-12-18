@@ -48,6 +48,7 @@ exports[`Snackbar renders a message with an action and a close icon button 1`] =
       <View
         aria-live="polite"
         collapsable={false}
+        onAccessibilityEscape={[Function]}
         style={
           [
             {},
