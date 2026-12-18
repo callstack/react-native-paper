@@ -12,11 +12,18 @@ import type {
 
 import type { PressableProps } from './Pressable';
 import { Pressable } from './Pressable';
-import { IDLE_STATE, getTouchableRippleColors, resolveChildren } from './utils';
+import {
+  IDLE_STATE,
+  getAndroidRippleBackground,
+  getAndroidRippleColor,
+  getTouchableRippleColors,
+  resolveChildren,
+} from './utils';
 import { SettingsContext } from '../../core/settings';
 import type { Settings } from '../../core/settings';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
+import { useAnchorFocusTarget } from '../../utils/anchorFocusTarget';
 import hasTouchHandler, {
   getNonControlA11yProps,
 } from '../../utils/hasTouchHandler';
@@ -38,6 +45,7 @@ export type Props = PressableProps & {
   onPressOut?: (e: GestureResponderEvent) => void;
   rippleColor?: ColorValue;
   underlayColor?: string;
+  hoverColor?: ColorValue;
   ref?: React.Ref<React.ComponentRef<typeof View>>;
   theme?: ThemeProp;
 };
@@ -49,6 +57,7 @@ const TouchableRipple = ({
   disabled: disabledProp,
   rippleColor,
   underlayColor,
+  hoverColor: _hoverColor,
   children,
   theme: themeOverrides,
   focusRing = 'outward',
@@ -60,6 +69,7 @@ const TouchableRipple = ({
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
   const { rippleEffectEnabled } = React.useContext<Settings>(SettingsContext);
+  const { ref: controlRef, scope } = useAnchorFocusTarget(ref);
 
   const { onPress, onLongPress, onPressIn, onPressOut } = rest;
 
@@ -89,12 +99,15 @@ const TouchableRipple = ({
     target.onBlur?.();
   };
 
-  const { calculatedRippleColor, calculatedUnderlayColor } =
-    getTouchableRippleColors({
-      theme,
-      rippleColor,
-      underlayColor,
-    });
+  const {
+    calculatedRippleColor,
+    calculatedUnderlayColor,
+    calculatedUnderlayOpacity,
+  } = getTouchableRippleColors({
+    theme,
+    rippleColor,
+    underlayColor,
+  });
 
   const useForeground =
     Platform.OS === 'android' && Platform.Version >= ANDROID_VERSION_PIE;
@@ -131,17 +144,20 @@ const TouchableRipple = ({
 
   if (TouchableRipple.supported) {
     const androidRipple = rippleEffectEnabled
-      ? (background ?? {
-          color: calculatedRippleColor,
+      ? (getAndroidRippleBackground({ theme, background }) ?? {
+          ...getAndroidRippleColor({
+            theme,
+            rippleColor: calculatedRippleColor,
+          }),
           borderless,
           foreground: useForeground,
         })
       : undefined;
 
-    return (
+    return scope(
       <Pressable
         {...rest}
-        ref={ref}
+        ref={controlRef}
         disabled={Boolean(disabledProp)}
         hitSlop={effectiveHitSlop}
         onFocus={handleFocus}
@@ -156,10 +172,10 @@ const TouchableRipple = ({
     );
   }
 
-  return (
+  return scope(
     <Pressable
       {...rest}
-      ref={ref}
+      ref={controlRef}
       disabled={Boolean(disabledProp)}
       hitSlop={effectiveHitSlop}
       onFocus={handleFocus}
@@ -172,7 +188,10 @@ const TouchableRipple = ({
             <View
               style={[
                 styles.underlay,
-                { backgroundColor: calculatedUnderlayColor },
+                {
+                  backgroundColor: calculatedUnderlayColor,
+                  opacity: calculatedUnderlayOpacity,
+                },
               ]}
             />
           )}

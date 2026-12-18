@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Platform, View } from 'react-native';
-import type { ViewProps } from 'react-native';
+import type { ColorValue, ViewProps } from 'react-native';
 
 import {
   afterEach,
@@ -10,14 +10,17 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { fireEvent, userEvent } from '@testing-library/react-native';
+import { fireEvent, userEvent, waitFor } from '@testing-library/react-native';
 import * as Reanimated from 'react-native-reanimated';
 import { getAnimatedStyle } from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
 import { act, render, screen } from '../../test-utils';
+import { LightTheme } from '../../theme/schemes';
 import FAB from '../FAB';
+import type { Variant } from '../FAB/tokens';
 import Tooltip from '../Tooltip/Tooltip';
+import * as rippleUtils from '../TouchableRipple/utils';
 
 jest.mock('react-native-reanimated', () => {
   const ReanimatedModule = jest.requireActual<
@@ -148,6 +151,23 @@ it('keeps the visibility springs on with reduceMotion="off" whatever the device 
   ]);
 });
 
+it.each<[Variant, ColorValue]>([
+  ['primaryContainer', LightTheme.colors.onPrimaryContainer],
+  ['primary', LightTheme.colors.onPrimary],
+  ['tertiaryContainer', LightTheme.colors.onTertiaryContainer],
+])(
+  'presses a %s FAB with a ripple in its content color',
+  async (variant, contentColor) => {
+    const spy = jest.spyOn(rippleUtils, 'getTouchableRippleColors');
+
+    await render(<FAB icon="plus" variant={variant} onPress={() => {}} />);
+
+    expect(spy).toHaveBeenCalledWith(
+      expect.objectContaining({ rippleColor: contentColor })
+    );
+  }
+);
+
 it('calls onPress when FAB is pressed', async () => {
   const user = userEvent.setup();
   const onPress = jest.fn();
@@ -190,12 +210,60 @@ it('shows Tooltip when FAB is long pressed', async () => {
   await render(
     <PaperProvider>
       <Tooltip title="Press Me">
-        <FAB icon="plus" aria-label="Add item" onPress={() => {}} />
+        {(props) => (
+          <FAB
+            {...props}
+            icon="plus"
+            aria-label="Add item"
+            onPress={() => {}}
+          />
+        )}
       </Tooltip>
     </PaperProvider>
   );
   await user.longPress(screen.getByRole('button', { name: 'Add item' }));
   expect(screen.getByText('Press Me')).toBeOnTheScreen();
+});
+
+describe.each(['ios', 'android'] as const)('in a Tooltip on %s', (os) => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', os);
+  });
+
+  it.each(['icon', 'extended'] as const)(
+    'gives the %s FAB the title as its hint',
+    async (type) => {
+      await render(
+        <PaperProvider>
+          <Tooltip title="Press Me">
+            {(props) =>
+              type === 'icon' ? (
+                <FAB
+                  {...props}
+                  icon="plus"
+                  aria-label="Add item"
+                  onPress={() => {}}
+                />
+              ) : (
+                <FAB.Extended
+                  {...props}
+                  icon="plus"
+                  label="Add item"
+                  expanded
+                  onPress={() => {}}
+                />
+              )
+            }
+          </Tooltip>
+        </PaperProvider>
+      );
+
+      expect(screen.getByRole('button', { name: 'Add item' })).toHaveProp(
+        'accessibilityHint',
+        'Press Me'
+      );
+    }
+  );
 });
 
 describe('without a touch handler', () => {
@@ -648,6 +716,8 @@ describe('on web', () => {
         get activeElement() {
           return activeElement;
         },
+        addEventListener: () => {},
+        removeEventListener: () => {},
       },
     });
     Object.defineProperty(View.prototype, 'matches', {
@@ -726,6 +796,50 @@ describe('on web', () => {
     });
     return { blur, hide: () => rerender(fab(false)) };
   };
+
+  it.each(['icon', 'extended'] as const)(
+    'shows Tooltip when the %s FAB gets keyboard focus',
+    async (type) => {
+      await render(
+        <PaperProvider>
+          <Tooltip title="Press Me" leaveTouchDelay={0}>
+            {(props) =>
+              type === 'icon' ? (
+                <FAB
+                  {...props}
+                  icon="plus"
+                  aria-label="Add item"
+                  onPress={() => {}}
+                />
+              ) : (
+                <FAB.Extended
+                  {...props}
+                  icon="plus"
+                  label="Add item"
+                  expanded
+                  onPress={() => {}}
+                />
+              )
+            }
+          </Tooltip>
+        </PaperProvider>
+      );
+      const fab = screen.getByRole('button', { name: 'Add item' });
+
+      await act(async () => {
+        await fireEvent(fab, 'focus', { nativeEvent: {} });
+      });
+      expect(screen.getByText('Press Me')).toBeOnTheScreen();
+      expect(fab).toHaveProp('aria-describedby', expect.any(String));
+
+      await act(async () => {
+        await fireEvent(fab, 'blur');
+      });
+      await waitFor(() =>
+        expect(screen.queryByText('Press Me')).not.toBeOnTheScreen()
+      );
+    }
+  );
 
   it.each(['icon', 'extended'] as const)(
     'keeps the %s FAB at rest on focus, changes its elevation while hovered and restores it while pressed',

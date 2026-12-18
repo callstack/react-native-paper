@@ -37,10 +37,6 @@ declare module 'react-native' {
     // eslint-disable-next-line jest/no-export
     export function removeChangeListener(): void;
   }
-
-  interface ViewProps {
-    theme?: object;
-  }
 }
 
 const getMockedAccessibilityInfo = () =>
@@ -113,7 +109,9 @@ const mockAccessibilityInfo = () => {
 
 const FakeChild = () => {
   const theme = useTheme();
-  return <View testID="provider-child-view" theme={theme} />;
+  // `theme` isn't a View prop. A spread skips the excess prop check, so the
+  // tests can still read it back from the View.
+  return <View testID="provider-child-view" {...{ theme }} />;
 };
 
 const ReduceMotionProbe = () => {

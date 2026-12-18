@@ -77,7 +77,6 @@ const ChipRow = <T extends string>({
         <Chip
           key={option}
           selected={option === value}
-          showSelectedOverlay
           onPress={() => onChange(option)}
         >
           {option}
@@ -161,7 +160,7 @@ const FABExample = () => {
           )}
           onPress={() => setShowFab((v) => !v)}
         />
-        <Divider bold style={{ backgroundColor: colors.outline }} />
+        <Divider style={{ backgroundColor: colors.outline }} />
       </View>
       <FlatList
         data={rows}

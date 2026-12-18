@@ -9,7 +9,7 @@ export const themeColors = {
       backgroundColor: 'theme.colors.surface',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   'Appbar.Action': {
@@ -30,11 +30,12 @@ export const themeColors = {
       backgroundColor: 'theme.colors.surface',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level2',
+      backgroundColor: 'theme.colors.surfaceContainer',
     },
   },
   Banner: {
     '-': {
+      backgroundColor: 'theme.colors.surfaceContainerLow',
       textColor: 'theme.colors.onSurface',
       'action textColor': 'theme.colors.primary',
     },
@@ -126,15 +127,15 @@ export const themeColors = {
     },
   },
   Card: {
-    contained: {
-      backgroundColor: 'theme.colors.surfaceVariant',
+    filled: {
+      backgroundColor: 'theme.colors.surfaceContainerHighest',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level1',
+      backgroundColor: 'theme.colors.surfaceContainerLow',
     },
     outlined: {
       backgroundColor: 'theme.colors.surface',
-      borderColor: 'theme.colors.outline',
+      borderColor: 'theme.colors.outlineVariant',
     },
   },
   Dialog: {
@@ -168,10 +169,15 @@ export const themeColors = {
     inactive: {
       'iconColor/textColor': 'theme.colors.onSurfaceVariant',
     },
+    focused: {
+      focusIndicatorColor: 'theme.colors.secondary',
+      'iconColor/textColor (inactive)': 'theme.colors.onSurface',
+    },
   },
   'Drawer.Section': {
     '-': {
       titleColor: 'theme.colors.onSurfaceVariant',
+      dividerColor: 'theme.colors.outlineVariant',
     },
   },
   FAB: {
@@ -289,18 +295,41 @@ export const themeColors = {
     },
   },
   Menu: {
-    '-': {
-      backgroundColor: 'theme.colors.elevation.level2',
+    standard: {
+      backgroundColor: 'theme.colors.surfaceContainerLow',
+    },
+    vibrant: {
+      backgroundColor: 'theme.colors.tertiaryContainer',
+    },
+    'selected item': {
+      backgroundColor: 'theme.colors.tertiaryContainer',
+      textColor: 'theme.colors.onTertiaryContainer',
     },
   },
   'Menu.Item': {
     default: {
       textColor: 'theme.colors.onSurface',
       iconColor: 'theme.colors.onSurfaceVariant',
+      supportingColor: 'theme.colors.onSurfaceVariant',
+    },
+    selected: {
+      backgroundColor: 'theme.colors.tertiaryContainer',
+      textColor: 'theme.colors.onTertiaryContainer',
+      iconColor: 'theme.colors.onTertiaryContainer',
     },
     disabled: {
-      textColor: 'theme.colors.onSurfaceDisabled',
-      iconColor: 'theme.colors.onSurfaceDisabled',
+      textColor: 'theme.colors.onSurface',
+      iconColor: 'theme.colors.onSurfaceVariant',
+      contentOpacity: 'theme.state.opacity.disabled (0.38)',
+    },
+    vibrant: {
+      textColor: 'theme.colors.onTertiaryContainer',
+      iconColor: 'theme.colors.onTertiaryContainer',
+    },
+    'vibrant selected': {
+      backgroundColor: 'theme.colors.tertiary',
+      textColor: 'theme.colors.onTertiary',
+      iconColor: 'theme.colors.onTertiary',
     },
   },
   Modal: {
@@ -316,11 +345,11 @@ export const themeColors = {
   },
   Searchbar: {
     '-': {
-      backgroundColor: 'theme.colors.elevation.level3',
-      placeholderTextColor: 'theme.colors.onSurface',
-      textColor: 'theme.colors.onSurfaceVariant',
+      backgroundColor: 'theme.colors.surfaceContainerHigh',
+      placeholderTextColor: 'theme.colors.onSurfaceVariant',
+      textColor: 'theme.colors.onSurface',
       selectionColor: 'theme.colors.primary',
-      iconColor: 'theme.colors.onSurfaceVariant',
+      iconColor: 'theme.colors.onSurface',
       trailingIconColor: 'theme.colors.onSurfaceVariant',
       dividerColor: 'theme.colors.outline',
     },
@@ -366,8 +395,15 @@ export const themeColors = {
   },
   Tooltip: {
     '-': {
-      backgroundColor: 'theme.colors.onSurface',
-      textColor: 'theme.colors.surface',
+      backgroundColor: 'theme.colors.inverseSurface',
+      textColor: 'theme.colors.inverseOnSurface',
+    },
+  },
+  'Tooltip.Rich': {
+    '-': {
+      backgroundColor: 'theme.colors.surfaceContainer',
+      'title textColor': 'theme.colors.onSurfaceVariant',
+      textColor: 'theme.colors.onSurfaceVariant',
     },
   },
 };

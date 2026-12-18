@@ -283,5 +283,3 @@ Final result:
 <img src="/react-native-paper/screenshots/react-navigation-appBar4.gif" width="300" />
 
 That's all we need! We have app bar that contains everything we need to navigate through screens and access an additional menu on the main screen. As you can see, with Material design `Appbar` provided by `react-native-paper` used together with `react-navigation` we can easily create an app that looks and works great.
-
-Grab the Expo [snack](https://snack.expo.dev/@react-native-paper/integrate-appbar-with-react-navigation) if you want to check the whole code!

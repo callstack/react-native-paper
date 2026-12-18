@@ -632,7 +632,9 @@ html:not(.dark) .paper-version-selector-menu {
 }
 
 .rp-nav__others > .rp-nav-menu__item,
-.rp-nav-hamburger__md__hover-group > .rp-nav-menu__item {
+.rp-nav-hamburger__md__hover-group > .rp-nav-menu__item,
+.rp-nav-screen .rp-nav-screen-versions,
+.rp-nav-screen .rp-nav-screen-versions-group {
   display: none;
 }
 
@@ -651,10 +653,7 @@ html:not(.dark) .paper-version-selector-menu {
 }
 
 .rp-outline__bottom:not(:has(.rp-edit-link, .rp-scroll-to-top))
-  + .rp-outline__divider,
-.rp-outline__divider:has(
-  + .rp-outline__bottom:not(:has(.rp-edit-link, .rp-scroll-to-top))
-) {
+  + .rp-outline__divider {
   display: none;
 }
 

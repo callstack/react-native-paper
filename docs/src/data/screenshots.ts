@@ -19,8 +19,6 @@ export const screenshots = {
     dot: 'screenshots/badge-3.png',
   },
   Banner: 'screenshots/banner.gif',
-  BottomNavigation: 'screenshots/bottom-navigation.gif',
-  'BottomNavigation.Bar': 'screenshots/bottom-navigation-tabs.jpg',
   Button: {
     filled: 'screenshots/button-3.png',
     tonal: 'screenshots/button-5.png',
@@ -29,9 +27,9 @@ export const screenshots = {
     text: 'screenshots/button-1.png',
   },
   Card: {
+    filled: 'screenshots/card-3.png',
     elevated: 'screenshots/card-1.png',
     outlined: 'screenshots/card-2.png',
-    contained: 'screenshots/card-3.png',
   },
   'Card.Actions': 'screenshots/card-actions.png',
   'Card.Content': 'screenshots/card-content-example.png',
@@ -51,10 +49,7 @@ export const screenshots = {
     enabled: 'screenshots/checkbox-enabled.ios.png',
     disabled: 'screenshots/checkbox-disabled.ios.png',
   },
-  Chip: {
-    flat: 'screenshots/chip-1.png',
-    outlined: 'screenshots/chip-2.png',
-  },
+  Chip: 'screenshots/chip.png',
   DataTable: 'screenshots/data-table-full-width.png',
   'DataTable.Cell': 'screenshots/data-table-row-cell.png',
   'DataTable.Header': 'screenshots/data-table-header.png',
@@ -108,33 +103,22 @@ export const screenshots = {
   'List.Section': 'screenshots/list-section.png',
   Menu: {
     'with icons': 'screenshots/menu-1.png',
-    'without icons': 'screenshots/menu-2.png',
+    'selected + supporting': 'screenshots/menu-2.png',
+    'vibrant scheme': 'screenshots/menu-3.png',
+    'bottom anchor': 'screenshots/menu-4.png',
   },
   'Menu.Item': 'screenshots/menu-item.png',
   Modal: 'screenshots/modal.gif',
+  NavigationBar: 'screenshots/navigation-bar.png',
   ProgressBar: 'screenshots/progress-bar.png',
   RadioButton: {
-    'Android (enabled)': 'screenshots/radio-enabled.android.png',
-    'Android (disabled)': 'screenshots/radio-disabled.android.png',
-    'iOS (enabled)': 'screenshots/radio-enabled.ios.png',
-    'iOS (disabled)': 'screenshots/radio-disabled.ios.png',
-  },
-  'RadioButton.Android': {
     enabled: 'screenshots/radio-enabled.android.png',
     disabled: 'screenshots/radio-disabled.android.png',
   },
-  'RadioButton.Group': {
-    Android: 'screenshots/radio-button-group-android.gif',
-    iOS: 'screenshots/radio-button-group-ios.gif',
-  },
-  'RadioButton.IOS': {
-    enabled: 'screenshots/radio-enabled.ios.png',
-    disabled: 'screenshots/radio-disabled.ios.png',
-  },
-  'RadioButton.Item': 'screenshots/radio-item.ios.png',
+  'RadioButton.Group': 'screenshots/radio-button-group-android.gif',
   Searchbar: {
-    bar: 'screenshots/searchbar.png',
-    view: 'screenshots/searchbar-view.png',
+    contained: 'screenshots/searchbar.png',
+    divided: 'screenshots/searchbar-view.png',
   },
   SegmentedButtons: {
     'single select': 'screenshots/segmented-button-single-select.png',

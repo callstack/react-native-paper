@@ -3,8 +3,10 @@ import { Platform, StyleSheet, View } from 'react-native';
 import type {
   ColorValue,
   GestureResponderEvent,
+  NativeSyntheticEvent,
   PressableAndroidRippleConfig,
   StyleProp,
+  TargetedEvent,
   ViewStyle,
 } from 'react-native';
 
@@ -96,6 +98,14 @@ export type ShellProps = {
    */
   delayLongPress?: number;
   /**
+   * Function to execute when the element receives focus.
+   */
+  onFocus?: (e: NativeSyntheticEvent<TargetedEvent>) => void;
+  /**
+   * Function to execute when the element loses focus.
+   */
+  onBlur?: (e: NativeSyntheticEvent<TargetedEvent>) => void;
+  /**
    * Whether the shell can't be pressed. Turns a control off without removing
    * `onPress`, which would render another element and remount the content.
    */
@@ -121,6 +131,19 @@ export type ShellProps = {
    * Indicates whether the element's controlled content is expanded.
    */
   'aria-expanded'?: boolean;
+  /**
+   * Id of the element that describes this one, e.g. a tooltip.
+   */
+  'aria-describedby'?: string;
+  /**
+   * Indicates that the element opens a popup, such as a menu.
+   */
+  'aria-haspopup'?: boolean | 'menu';
+  /**
+   * Accessibility hint read after the label on iOS and Android, e.g. a
+   * tooltip's title.
+   */
+  accessibilityHint?: string;
   /**
    * Largest scale the label font can reach (auto-built content only).
    */
@@ -181,6 +204,10 @@ export type ShellProps = {
    */
   theme?: ThemeProp;
   ref?: React.Ref<React.ComponentRef<typeof View>>;
+  /**
+   * Ref to the pressable inside the shell, the element that receives focus.
+   */
+  buttonRef?: React.Ref<React.ComponentRef<typeof View>>;
 };
 
 /**
@@ -208,12 +235,17 @@ const Shell = ({
   onLongPress,
   onPressOut,
   delayLongPress,
+  onFocus,
+  onBlur,
   disabled,
   'aria-label': ariaLabel = label,
   'aria-checked': ariaChecked,
   'aria-selected': ariaSelected,
   'aria-busy': ariaBusy,
   'aria-expanded': ariaExpanded,
+  'aria-describedby': ariaDescribedBy,
+  'aria-haspopup': ariaHasPopup,
+  accessibilityHint,
   labelMaxFontSizeMultiplier,
   labelAnimatedStyle,
   background,
@@ -227,11 +259,28 @@ const Shell = ({
   testID,
   theme: themeOverrides,
   ref,
+  buttonRef,
 }: ShellProps) => {
   const theme = useInternalTheme(themeOverrides);
   const [hovered, setHovered] = React.useState(false);
   const [pressed, setPressed] = React.useState(false);
-  const touchableRef = React.useRef<React.ComponentRef<typeof View>>(null);
+  const touchableRef = React.useRef<React.ComponentRef<typeof View> | null>(
+    null
+  );
+  // The touchable is the element the web focus handling below looks at, and
+  // the one `buttonRef` hands to the caller, so a single ref feeds both.
+  const setTouchableRef = React.useCallback(
+    (node: React.ComponentRef<typeof View> | null) => {
+      touchableRef.current = node;
+
+      if (typeof buttonRef === 'function') {
+        buttonRef(node);
+      } else if (buttonRef) {
+        buttonRef.current = node;
+      }
+    },
+    [buttonRef]
+  );
   const previousFocusedElement = React.useRef<HTMLElement | null>(null);
   const hoveredRef = React.useRef(false);
   const pressingRef = React.useRef(false);
@@ -443,9 +492,11 @@ const Shell = ({
       >
         {overlay}
         <TouchableRipple
-          ref={Platform.OS === 'web' ? touchableRef : undefined}
+          ref={setTouchableRef}
           borderless
           background={background}
+          // The state layer takes the content color, per the MD3 FAB spec.
+          rippleColor={colors.content}
           focusRing="none"
           onPress={visible ? onPress : undefined}
           onLongPress={visible ? onLongPress : undefined}
@@ -475,16 +526,27 @@ const Shell = ({
                       previous instanceof HTMLElement ? previous : null;
                   }
                   focusTarget.onFocus?.(event);
+                  onFocus?.(event);
                 }
               : undefined
           }
-          onBlur={focusTarget.onBlur}
+          onBlur={
+            onBlur
+              ? (event) => {
+                  focusTarget.onBlur?.();
+                  onBlur(event);
+                }
+              : focusTarget.onBlur
+          }
           aria-label={ariaLabel}
           role={isWebImage ? 'img' : 'button'}
           aria-checked={ariaChecked}
           aria-selected={ariaSelected}
           aria-busy={ariaBusy}
           aria-expanded={ariaExpanded}
+          aria-describedby={ariaDescribedBy}
+          aria-haspopup={ariaHasPopup}
+          accessibilityHint={accessibilityHint}
           testID={testID}
           style={[children ? styles.fill : null, ...focusTarget.style]}
         >

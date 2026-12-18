@@ -1,5 +1,12 @@
 import * as React from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import {
+  Platform,
+  PlatformColor,
+  Pressable,
+  Text,
+  View,
+  processColor,
+} from 'react-native';
 import type { GestureResponderEvent, Role } from 'react-native';
 
 import {
@@ -13,8 +20,11 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
+import color from 'color';
 
 import { ownFocusEvent, render, screen } from '../../test-utils';
+import { LightTheme } from '../../theme/schemes';
+import { tokens } from '../../theme/tokens';
 import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
 
 describe('TouchableRipple', () => {
@@ -267,6 +277,190 @@ describe('TouchableRipple', () => {
       );
     });
 
+    // React Native 0.86 made the native ripple take a `PlatformColor` and an
+    // `alpha`. Older versions throw "Unexpected color given for Ripple color"
+    // for a color `processColor` doesn't turn into a number, and ignore
+    // `alpha`. Jest's `PlatformColor` is the iOS one, which processes to an
+    // object as the Android one does.
+    describe('ripple color', () => {
+      const platformColor = PlatformColor('@android:color/system_accent1_600');
+      const pressed = tokens.md.sys.state.opacity.pressed;
+      const withPressedAlpha = (value: string) =>
+        processColor(color(value).alpha(pressed).rgb().string());
+
+      const setReactNativeMinor = (minor: number) => {
+        const constants = Platform.constants;
+        jest.spyOn(Platform, 'constants', 'get').mockReturnValue({
+          ...constants,
+          reactNativeVersion: {
+            major: 0,
+            minor,
+            patch: 0,
+            prerelease: undefined,
+          },
+        });
+      };
+
+      beforeEach(() => {
+        jest.replaceProperty(TouchableRipple, 'supported', true);
+        jest.spyOn(Platform, 'Version', 'get').mockReturnValue(34);
+      });
+
+      it('draws the opaque onSurface at the pressed alpha by default on React Native 0.86', async () => {
+        setReactNativeMinor(86);
+
+        await render(
+          <TouchableRipple testID="ripple" onPress={() => {}}>
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeForegroundAndroid',
+          expect.objectContaining({
+            type: 'RippleAndroid',
+            color: processColor(LightTheme.colors.onSurface),
+            alpha: pressed,
+          })
+        );
+      });
+
+      it('keeps the PlatformColor on React Native 0.86, with the pressed alpha', async () => {
+        setReactNativeMinor(86);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            rippleColor={platformColor}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeForegroundAndroid',
+          expect.objectContaining({
+            color: processColor(platformColor),
+            alpha: pressed,
+          })
+        );
+      });
+
+      it('puts the pressed opacity into a string ripple color on React Native 0.85', async () => {
+        setReactNativeMinor(85);
+
+        await render(
+          <TouchableRipple testID="ripple" rippleColor="red" onPress={() => {}}>
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeForegroundAndroid',
+          expect.objectContaining({
+            color: withPressedAlpha('red'),
+            alpha: null,
+          })
+        );
+      });
+
+      it("draws the default theme's onSurface for a PlatformColor on React Native 0.85", async () => {
+        setReactNativeMinor(85);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            rippleColor={platformColor}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeForegroundAndroid',
+          expect.objectContaining({
+            type: 'RippleAndroid',
+            color: withPressedAlpha(String(LightTheme.colors.onSurface)),
+          })
+        );
+      });
+
+      it("fills in the pressed alpha of the caller's own background, keeping its other fields", async () => {
+        setReactNativeMinor(86);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            rippleColor={platformColor}
+            background={{ color: 'blue', borderless: true, radius: 12 }}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeBackgroundAndroid',
+          expect.objectContaining({
+            color: processColor('blue'),
+            alpha: pressed,
+            borderless: true,
+            rippleRadius: 12,
+          })
+        );
+      });
+
+      it("keeps the alpha the caller's own background sets", async () => {
+        setReactNativeMinor(86);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            background={{ color: 'blue', alpha: 0.3 }}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeBackgroundAndroid',
+          expect.objectContaining({ color: processColor('blue'), alpha: 0.3 })
+        );
+      });
+
+      it("gives the caller's own background with a PlatformColor the default ripple color on React Native 0.85, keeping its other fields", async () => {
+        setReactNativeMinor(85);
+
+        await render(
+          <TouchableRipple
+            testID="ripple"
+            background={{
+              color: platformColor,
+              borderless: true,
+              radius: 12,
+              foreground: true,
+            }}
+            onPress={() => {}}
+          >
+            <Text>Press</Text>
+          </TouchableRipple>
+        );
+
+        expect(screen.getByTestId('ripple')).toHaveProp(
+          'nativeForegroundAndroid',
+          expect.objectContaining({
+            type: 'RippleAndroid',
+            color: withPressedAlpha(String(LightTheme.colors.onSurface)),
+            borderless: true,
+            rippleRadius: 12,
+          })
+        );
+      });
+    });
+
     it('is a keyboard stop when the consumer passes accessible', async () => {
       await render(
         <TouchableRipple testID="plain" accessible>
@@ -387,7 +581,52 @@ describe('TouchableRipple', () => {
   });
 
   describe('on iOS', () => {
-    Platform.OS = 'ios';
+    beforeEach(() => {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    const getUnderlay = () => screen.getByTestId('ripple').children[0];
+
+    it('draws a rippleColor underlay at the pressed opacity', async () => {
+      await render(
+        <TouchableRipple
+          testID="ripple"
+          testOnly_pressed
+          rippleColor="red"
+          onPress={() => {}}
+        >
+          <Text>Press me!</Text>
+        </TouchableRipple>
+      );
+
+      expect(getUnderlay()).toHaveStyle({
+        backgroundColor: 'red',
+        opacity: tokens.md.sys.state.opacity.pressed,
+      });
+    });
+
+    it('draws an underlayColor as it is', async () => {
+      await render(
+        <TouchableRipple
+          testID="ripple"
+          testOnly_pressed
+          rippleColor="red"
+          underlayColor="#00000020"
+          onPress={() => {}}
+        >
+          <Text>Press me!</Text>
+        </TouchableRipple>
+      );
+
+      expect(getUnderlay()).toHaveStyle({
+        backgroundColor: '#00000020',
+        opacity: 1,
+      });
+    });
 
     it('displays the underlay when pressed', async () => {
       const { toJSON } = await render(

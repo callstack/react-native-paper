@@ -3,7 +3,6 @@ import { Platform, StyleSheet, View } from 'react-native';
 import type {
   ColorValue,
   GestureResponderEvent,
-  PressableAndroidRippleConfig,
   Role,
   StyleProp,
   TextStyle,
@@ -38,13 +37,10 @@ import Surface from '../Surface';
 import type { SurfaceStyle } from '../Surface';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
-import { getRippleColorFromContent } from '../TouchableRipple/utils';
 import Text from '../Typography/Text';
 
-// Elevation levels (MD3) used by the `elevated` mode: level 1 at rest,
-// level 2 while pressed.
-const initialElevation = 1;
-const activeElevation = 2;
+// Elevation level (MD3) of the `elevated` mode, at rest and while pressed.
+const elevatedLevel = 1;
 
 const AnimatedTouchableRipple =
   Reanimated.createAnimatedComponent(TouchableRipple);
@@ -62,6 +58,7 @@ export type Props = Omit<ViewProps, 'style'> & {
   /**
    * Whether the color is a dark color. A dark button will render light text and vice-versa. Only applicable for the `filled`, `tonal` and `elevated` modes.
    * On a toggle (`selected` defined), it applies only with a custom `buttonColor`.
+   * @deprecated Use `textColor` instead. `dark` will be removed in 7.0.
    */
   dark?: boolean;
   /**
@@ -149,11 +146,6 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   children: React.ReactNode;
   /**
-   * Type of background drawable to display the feedback (Android).
-   * https://reactnative.dev/docs/pressable#rippleconfig
-   */
-  background?: PressableAndroidRippleConfig;
-  /**
    * Accessibility label for the button. This is read by the screen reader when the user taps the button.
    */
   'aria-label'?: string;
@@ -194,8 +186,9 @@ export type Props = Omit<ViewProps, 'style'> & {
    * Use this prop to apply custom height and width or to set a custom padding.
    *
    * The content takes `minHeight`, `paddingStart` and `paddingEnd` from `size`.
-   * To change them, set these same properties. On Android and iOS, `padding`
-   * and `paddingHorizontal` do not override them, and a `height` below
+   * To change them, set these same properties. On Android and iOS, `padding`,
+   * `paddingHorizontal`, `paddingLeft` and `paddingRight` do not override
+   * them, and on the web `paddingHorizontal` doesn't either. A `height` below
    * `minHeight` has no effect.
    */
   contentStyle?: StyleProp<ViewStyle>;
@@ -275,7 +268,6 @@ const Button = ({
   labelStyle,
   testID,
   accessible,
-  background,
   maxFontSizeMultiplier,
   touchableRef,
   ref,
@@ -304,14 +296,11 @@ const Button = ({
 
   const isElevationEntitled = !disabled && isMode('elevated');
 
-  // Level 1 at rest, level 2 while pressed. `Surface` animates the change, so
-  // a `disabled` / `mode` change moves the shadow on the next render too.
+  // Pressing morphs the corner (below) and leaves the elevation as it is.
   const [pressed, setPressed] = React.useState(false);
-  const elevation = isElevationEntitled
-    ? pressed
-      ? activeElevation
-      : initialElevation
-    : 0;
+  // `Surface` animates the change, so a `disabled` / `mode` change moves the
+  // shadow on the next render too.
+  const elevation = isElevationEntitled ? elevatedLevel : 0;
 
   // MD3 defines no text toggle, so `selected` is inert on `mode="text"`: no
   // toggle colors, no shape flip, and no toggle state. Every other use of
@@ -345,16 +334,15 @@ const Button = ({
     animatesShape && pressed
       ? getButtonPressedRadius({ size, theme })
       : restingRadius;
-  const tracksPress = animatesShape || isElevationEntitled;
 
   const handlePressIn = React.useCallback(
     (e: GestureResponderEvent) => {
       onPressIn?.(e);
-      if (tracksPress) {
+      if (animatesShape) {
         setPressed(true);
       }
     },
-    [onPressIn, tracksPress]
+    [onPressIn, animatesShape]
   );
 
   const handlePressOut = React.useCallback(
@@ -395,11 +383,6 @@ const Button = ({
       dark,
       toggleSelected,
     ]
-  );
-
-  const rippleColor = React.useMemo(
-    () => getRippleColorFromContent({ contentColor: labelColor }),
-    [labelColor]
   );
 
   const containerColor =
@@ -504,8 +487,7 @@ const Button = ({
           onFocus={focusTarget.onFocus}
           onBlur={focusTarget.onBlur}
           style={[innerClipStyle, ...focusTarget.style]}
-          background={background}
-          rippleColor={rippleColor}
+          rippleColor={labelColor}
           onPress={onPress}
           onLongPress={onLongPress}
           onPressIn={hasPassedTouchHandler ? handlePressIn : undefined}

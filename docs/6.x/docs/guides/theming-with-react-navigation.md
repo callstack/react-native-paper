@@ -19,16 +19,19 @@ However, to simplify adapting React Navigation theme colors, to use the ones fro
 
 ```ts
 import {
-  DarkTheme as NavigationDarkTheme,
-  DefaultTheme as NavigationDefaultTheme,
+  DarkTheme as ReactNavigationDarkTheme,
+  DefaultTheme as ReactNavigationDefaultTheme,
 } from '@react-navigation/native';
 import { adaptNavigationTheme } from 'react-native-paper';
 
-const { LightTheme, DarkTheme } = adaptNavigationTheme({
-  reactNavigationLight: NavigationDefaultTheme,
-  reactNavigationDark: NavigationDarkTheme,
-});
+const { LightTheme: NavigationLightTheme, DarkTheme: NavigationDarkTheme } =
+  adaptNavigationTheme({
+    reactNavigationLight: ReactNavigationDefaultTheme,
+    reactNavigationDark: ReactNavigationDarkTheme,
+  });
 ```
+
+`adaptNavigationTheme` maps React Navigation's `card` color to `surfaceContainer`. In 5.x it used `elevation.level2`: with `LightTheme` and `DarkTheme` the color is the same, but a custom theme that set `elevation.level2` to change the navigation cards sets `surfaceContainer` now.
 
 Library exports also Material Design 3 themes in both modes:
 
@@ -45,7 +48,6 @@ For React Native Paper theme to work, we need to use `PaperProvider` also at the
 ```js
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { TouchableOpacity } from 'react-native';
 import { Card, Text, List, PaperProvider } from 'react-native-paper';
 
 const Stack = createNativeStackNavigator();
@@ -54,21 +56,21 @@ const title = 'Card title';
 const content = 'Card content';
 
 const HomeScreen = ({ navigation }) => (
-  <TouchableOpacity
+  <Card
+    accessibilityLabel={`Open ${title}`}
     onPress={() =>
       navigation?.push('Details', {
         title,
         content,
       })
     }
-  >
-    <Card>
+    title={title}
+    content={
       <Card.Content>
-        <Text variant="titleLarge">{title}</Text>
         <Text variant="bodyMedium">{content}</Text>
       </Card.Content>
-    </Card>
-  </TouchableOpacity>
+    }
+  />
 );
 
 const DetailsScreen = (props) => {
@@ -104,8 +106,8 @@ We can merge them with object spread. React Navigation 7 themes also have `fonts
 ```js
 import {
   NavigationContainer,
-  DarkTheme as NavigationDarkTheme,
-  DefaultTheme as NavigationDefaultTheme,
+  DarkTheme as ReactNavigationDarkTheme,
+  DefaultTheme as ReactNavigationDefaultTheme,
 } from '@react-navigation/native';
 import {
   DarkTheme as PaperDarkTheme,
@@ -113,33 +115,34 @@ import {
   adaptNavigationTheme,
 } from 'react-native-paper';
 
-const { LightTheme, DarkTheme } = adaptNavigationTheme({
-  reactNavigationLight: NavigationDefaultTheme,
-  reactNavigationDark: NavigationDarkTheme,
-});
+const { LightTheme: NavigationLightTheme, DarkTheme: NavigationDarkTheme } =
+  adaptNavigationTheme({
+    reactNavigationLight: ReactNavigationDefaultTheme,
+    reactNavigationDark: ReactNavigationDarkTheme,
+  });
 
 const CombinedDefaultTheme = {
   ...PaperLightTheme,
-  ...LightTheme,
+  ...NavigationLightTheme,
   colors: {
     ...PaperLightTheme.colors,
-    ...LightTheme.colors,
+    ...NavigationLightTheme.colors,
   },
   fonts: {
     ...PaperLightTheme.fonts,
-    ...LightTheme.fonts,
+    ...NavigationLightTheme.fonts,
   },
 };
 const CombinedDarkTheme = {
   ...PaperDarkTheme,
-  ...DarkTheme,
+  ...NavigationDarkTheme,
   colors: {
     ...PaperDarkTheme.colors,
-    ...DarkTheme.colors,
+    ...NavigationDarkTheme.colors,
   },
   fonts: {
     ...PaperDarkTheme.fonts,
-    ...DarkTheme.fonts,
+    ...NavigationDarkTheme.fonts,
   },
 };
 ```

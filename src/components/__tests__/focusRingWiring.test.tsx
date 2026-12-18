@@ -23,7 +23,6 @@ import Appbar from '../Appbar/Appbar';
 import AppbarAction from '../Appbar/AppbarAction';
 import AppbarBackAction from '../Appbar/AppbarBackAction';
 import AppbarContent from '../Appbar/AppbarContent';
-import BottomNavigation from '../BottomNavigation/BottomNavigation';
 import Button from '../Button/Button';
 import Card from '../Card/Card';
 import CheckboxItem from '../Checkbox/CheckboxItem';
@@ -39,9 +38,10 @@ import IconButton from '../IconButton/IconButton';
 import ListAccordion from '../List/ListAccordion';
 import ListItem from '../List/ListItem';
 import MenuItem from '../Menu/MenuItem';
+import NavigationBar from '../NavigationBar/NavigationBar';
 import RadioButtonItem from '../RadioButton/RadioButtonItem';
 import SegmentedButtons from '../SegmentedButtons/SegmentedButtons';
-import Snackbar from '../Snackbar';
+import Snackbar from '../Snackbar/Snackbar';
 import Switch from '../Switch/Switch';
 import TextInputIcon from '../TextInput/TextInputIcon';
 import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
@@ -69,6 +69,14 @@ const ringOffset = () => {
   return ringed.length ? style(ringed[0]).outlineOffset : undefined;
 };
 
+const ringedStyle = () =>
+  style(
+    walk(
+      (screen as unknown as { root: Node }).root,
+      (n) => style(n).outlineStyle === 'solid'
+    )[0]
+  );
+
 /** Focus whichever node actually has the handler wired. */
 const focusFirstFocusable = async () => {
   const root = (screen as unknown as { root: Node }).root;
@@ -94,20 +102,9 @@ describe('focus ring wiring', () => {
   });
 
   // Outward like MD3 and Material Web. A scrolling chip row that trims it is
-  // the app's container, not the chip's own view.
-  it('Chip rings outward', async () => {
-    await render(<Chip onPress={() => {}}>chip</Chip>);
-
-    await focusFirstFocusable();
-
-    expect(ringOffset()).toBe(OUTWARD);
-  });
-
-  // The caller's `style` sizes the chip around the ripple that takes focus,
-  // and on Android and iOS the ripple keeps its own height at the top of a
-  // taller chip. So the ring goes on the chip's own box, and the 2dp gap is
-  // measured from its border, the visible edge.
-  it('Chip rings its own box, whatever its height', async () => {
+  // the app's container, not the chip's own view. The ring goes on the chip's
+  // own box, not the ripple that sits at the top of a taller chip.
+  it('Chip rings its own box outward', async () => {
     await render(
       <Chip onPress={() => {}} style={{ height: 40 }}>
         chip
@@ -116,14 +113,8 @@ describe('focus ring wiring', () => {
 
     await focusFirstFocusable();
 
-    const root = (screen as unknown as { root: Node }).root;
-    const ringed = walk(root, (n) => style(n).outlineStyle === 'solid');
-    expect(ringed).toHaveLength(1);
-    expect(style(ringed[0])).toMatchObject({
-      height: 40,
-      borderWidth: 1,
-      outlineOffset: OUTWARD,
-    });
+    expect(ringOffset()).toBe(OUTWARD);
+    expect(ringedStyle()).toMatchObject({ height: 40 });
   });
 
   it('Chip drops its ring when it is disabled while focused', async () => {
@@ -150,9 +141,9 @@ describe('focus ring wiring', () => {
   // The bar clips (`overflow: 'hidden'`) and tabs fill it edge to edge, so an
   // outward ring loses its top and bottom. Rendered through a custom
   // `renderTouchable` so the test runs the ring path on every platform.
-  it('BottomNavigation.Bar rings its tabs inward', async () => {
+  it('NavigationBar rings its tabs inward', async () => {
     await render(
-      <BottomNavigation.Bar
+      <NavigationBar
         navigationState={{
           index: 0,
           routes: [
@@ -172,9 +163,7 @@ describe('focus ring wiring', () => {
     expect(ringOffset()).toBe(INWARD);
   });
 
-  // Material Web rings the remove button with a circle around the glyph, not
-  // the whole close column.
-  it('Chip rings its close button with a circle around the glyph', async () => {
+  it('Chip rings its close button with a circle', async () => {
     await render(
       <Chip onPress={() => {}} onClose={() => {}}>
         chip
@@ -185,22 +174,14 @@ describe('focus ring wiring', () => {
       await fireEvent(screen.getByLabelText('Close'), 'focus', ownFocusEvent());
     });
 
-    const root = (screen as unknown as { root: Node }).root;
-    const ringed = walk(root, (n) => style(n).outlineStyle === 'solid');
-    expect(ringed).toHaveLength(1);
-    // Material Web: a 24dp circle with the ring right outside it. The shared
-    // ring adds the outer offset, so the circle is that much smaller. It is
-    // an overlay filling the glyph's box, which sets the size.
-    const size = 24 - 2 * outerOffset;
-    expect(style(ringed[0])).toMatchObject({
-      outlineOffset: OUTWARD,
-      position: 'absolute',
+    // The ring sits on a childless circle around the glyph, inside the close
+    // ripple: 24dp across once the shared ring adds its 2dp offset.
+    const size = 24 - 2 * tokens.md.sys.state.focusIndicator.outerOffset;
+    expect(ringedStyle()).toMatchObject({
+      width: size,
+      height: size,
       borderRadius: size / 2,
     });
-    const box = walk(root, (n) =>
-      (n.children ?? []).some((c) => c === ringed[0])
-    )[0];
-    expect(style(box)).toMatchObject({ width: size, height: size });
   });
 
   it('Checkbox.Item rings inward, clear of the rows above and below', async () => {
@@ -491,11 +472,7 @@ describe('focus ring wiring', () => {
   });
 
   it('Card rings outward', async () => {
-    await render(
-      <Card onPress={() => {}}>
-        <Text>card</Text>
-      </Card>
-    );
+    await render(<Card onPress={() => {}} content={<Text>card</Text>} />);
 
     await focusFirstFocusable();
 
@@ -507,9 +484,11 @@ describe('focus ring wiring', () => {
   // Pressable would stop at the content's height and sit inside the padding.
   it('Card rings its own box, whatever its size and padding', async () => {
     await render(
-      <Card onPress={() => {}} style={{ height: 200, padding: 12 }}>
-        <Text>card</Text>
-      </Card>
+      <Card
+        onPress={() => {}}
+        style={{ height: 200, padding: 12 }}
+        content={<Text>card</Text>}
+      />
     );
 
     await focusFirstFocusable();
@@ -704,8 +683,8 @@ describe('focus ring color follows the theme prop', () => {
       </DataTableRow>,
     ],
     [
-      'BottomNavigation.Bar',
-      <BottomNavigation.Bar
+      'NavigationBar',
+      <NavigationBar
         key="bar"
         navigationState={{
           index: 0,
@@ -773,16 +752,14 @@ describe.each([
     render(
       <Snackbar
         visible
+        portal={false}
         onDismiss={() => {}}
+        message="Saved"
         action={{ label: 'Undo', onPress: () => {} }}
         onIconPress={() => {}}
         iconAccessibilityLabel="Close"
         theme={theme}
-      >
-        <Button onPress={() => {}} theme={theme}>
-          Details
-        </Button>
-      </Snackbar>
+      />
     );
 
   const ringColors = () => {
@@ -804,20 +781,6 @@ describe.each([
     });
 
     expect(ringColors()).toEqual([theme.colors.inversePrimary]);
-  });
-
-  it('rings a control in the message in secondary', async () => {
-    await renderSnackbar();
-
-    await act(async () => {
-      await fireEvent(
-        screen.getByRole('button', { name: 'Details' }),
-        'focus',
-        ownFocusEvent()
-      );
-    });
-
-    expect(ringColors()).toEqual([theme.colors.secondary]);
   });
 });
 
@@ -845,12 +808,8 @@ describe('focus ring after the handler goes away and comes back', () => {
 
   it('Card shows no ring until it is focused again', async () => {
     await dropAndRestore(
-      <Card onPress={() => {}}>
-        <Text>card</Text>
-      </Card>,
-      <Card>
-        <Text>card</Text>
-      </Card>
+      <Card onPress={() => {}} content={<Text>card</Text>} />,
+      <Card content={<Text>card</Text>} />
     );
 
     expect(ringOffset()).toBeUndefined();
@@ -866,11 +825,21 @@ describe('focus ring after the handler goes away and comes back', () => {
   });
 
   it('Chip close button shows no ring until it is focused again', async () => {
-    await dropAndRestore(
-      <Chip onClose={() => {}}>chip</Chip>,
-      <Chip>chip</Chip>
-    );
+    // Focus the close button by its label: it is the only focusable node.
+    const { rerender } = await render(<Chip onClose={() => {}}>chip</Chip>);
+    await act(async () => {
+      await fireEvent(screen.getByLabelText('Close'), 'focus', ownFocusEvent());
+    });
+    expect(ringOffset()).toBeDefined();
 
+    await act(async () => {
+      await rerender(<Chip>chip</Chip>);
+    });
+    expect(ringOffset()).toBeUndefined();
+
+    await act(async () => {
+      await rerender(<Chip onClose={() => {}}>chip</Chip>);
+    });
     expect(ringOffset()).toBeUndefined();
   });
 
@@ -956,10 +925,13 @@ describe('focus ring wiring (web)', () => {
 
   // These spread the caller's props onto the ringed element, so the ring's
   // `data-*` attribute must join the caller's `dataSet`, not replace it.
-  it("DataTable.Title and Appbar.Content keep a caller's own dataSet", async () => {
+  it("DataTable.Title, Appbar.Content and Chip keep a caller's own dataSet", async () => {
     const dataSet = { qa: 'title' };
     await render(
       <>
+        <Chip testID="chip" onPress={() => {}} {...{ dataSet }}>
+          chip
+        </Chip>
         <DataTableTitle onPress={() => {}} testID="table" {...{ dataSet }}>
           title
         </DataTableTitle>
@@ -972,13 +944,21 @@ describe('focus ring wiring (web)', () => {
       </>
     );
 
-    expect(screen.getByTestId('table').props.dataSet).toEqual({
-      qa: 'title',
-      focusRing: 'inward',
-    });
+    // On the web a sortable title is a column header holding a button, and the
+    // button is what takes focus and the caller's props.
+    expect(screen.getByRole('button', { name: 'title' }).props.dataSet).toEqual(
+      {
+        qa: 'title',
+        focusRing: 'inward',
+      }
+    );
     expect(screen.getByTestId('appbar').props.dataSet).toEqual({
       qa: 'title',
       focusRing: 'outward',
+    });
+    expect(screen.getByTestId('chip').parent?.props.dataSet).toEqual({
+      qa: 'title',
+      focusRingWithin: 'outward',
     });
   });
 
@@ -1008,9 +988,12 @@ describe('focus ring wiring (web)', () => {
 
   it("Card marks its own box as the ring and leaves the Pressable's outline to the stylesheet", async () => {
     await render(
-      <Card testID="card" onPress={() => {}} style={{ height: 200 }}>
-        <Text>card</Text>
-      </Card>
+      <Card
+        testID="card"
+        onPress={() => {}}
+        style={{ height: 200 }}
+        content={<Text>card</Text>}
+      />
     );
 
     const pressable = screen.getByTestId('card');
@@ -1058,50 +1041,18 @@ describe('focus ring wiring (web)', () => {
     expect(walk(ringed[0], (n) => n === button)).toHaveLength(1);
   });
 
-  it("Chip marks its own box as the ring, keeps the caller's dataSet and leaves the ripple's outline to the stylesheet", async () => {
-    await render(
-      <Chip
-        testID="chip"
-        onPress={() => {}}
-        style={{ height: 40 }}
-        {...{ dataSet: { qa: 'chip' } }}
-      >
-        chip
-      </Chip>
-    );
-
-    const ripple = screen.getByTestId('chip');
-    // The stylesheet hides its outline, and only where `:has()` works.
-    expect(style(ripple)).not.toHaveProperty('outline');
-
-    const root = (screen as unknown as { root: Node }).root;
-    const ringed = walk(
-      root,
-      (n) =>
-        (n.props?.dataSet as Record<string, string> | undefined)
-          ?.focusRingWithin !== undefined
-    );
-    expect(ringed).toHaveLength(1);
-    expect(ringed[0].props?.dataSet).toEqual({
-      qa: 'chip',
-      focusRingWithin: 'outward',
-    });
-    expect(style(ringed[0])).toMatchObject({ height: 40, borderWidth: 1 });
-    expect(walk(ringed[0], (n) => n === ripple)).toHaveLength(1);
-  });
-
-  it('Chip marks its close button as the focus target and rings the glyph circle inside it', async () => {
+  it('Chip marks its close button as the focus target and rings a circle inside it', async () => {
     await render(
       <Chip onPress={() => {}} onClose={() => {}}>
         chip
       </Chip>
     );
 
-    const close = screen.getByLabelText('Close');
-    expect(close.props.dataSet).toEqual({ focusRingTarget: 'true' });
+    const button = screen.getByLabelText('Close');
+    expect(button.props.dataSet).toEqual({ focusRingTarget: 'true' });
 
     const ringed = walk(
-      close,
+      button,
       (n) =>
         (n.props?.dataSet as Record<string, string> | undefined)
           ?.focusRingDescendant !== undefined
@@ -1110,9 +1061,5 @@ describe('focus ring wiring (web)', () => {
     expect(
       (ringed[0].props?.dataSet as Record<string, string>).focusRingDescendant
     ).toBe('outward');
-    expect(style(ringed[0])).toMatchObject({
-      position: 'absolute',
-      borderRadius: 12 - outerOffset,
-    });
   });
 });

@@ -29,8 +29,12 @@ export type LocaleProviderProps = {
 
 type DirectionProviderProps = LocaleProviderProps & {
   /**
-   * Whether to lay the children out in `direction` on web. `PaperProvider`
-   * leaves the layout direction of the whole app to the page (`<html dir>`).
+   * Whether to lay the children out in `direction` on web, through a `dir` on
+   * a wrapper around them. The page's `<html dir>` drives the browser's layout
+   * of rows and text, but react-native-web resolves `start` and `end` styles
+   * from its own `dir` only, which is left to right unless a wrapper sets it.
+   * `PaperProvider` leaves this off, and the layout direction of the whole app
+   * to the page.
    */
   setsLayout?: boolean;
 };

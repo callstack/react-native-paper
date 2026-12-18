@@ -43,10 +43,10 @@ export const ownFocusEvent = () => {
 export const transitionOf = (
   element: ReturnType<typeof screen.getByTestId> | null
 ) => {
-  const { transitionDuration, transitionTimingFunction } =
+  const { transitionProperty, transitionDuration, transitionTimingFunction } =
     // eslint-disable-next-line no-restricted-properties -- test-only read of a plain style.
     StyleSheet.flatten(element?.props.jestInlineStyle) ?? {};
-  return { transitionDuration, transitionTimingFunction };
+  return { transitionProperty, transitionDuration, transitionTimingFunction };
 };
 
 export * from '@testing-library/react-native';
