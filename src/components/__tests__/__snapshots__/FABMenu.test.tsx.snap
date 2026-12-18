@@ -651,7 +651,7 @@ exports[`renders FAB.Menu closed 1`] = `
             },
             {},
             {
-              "backgroundColor": "transparent",
+              "backgroundColor": "rgba(234, 221, 255, 1)",
             },
             {
               "borderBottomEndRadius": undefined,
@@ -698,7 +698,7 @@ exports[`renders FAB.Menu closed 1`] = `
               {},
               {},
               {
-                "backgroundColor": "transparent",
+                "backgroundColor": "rgba(234, 221, 255, 1)",
               },
               {
                 "borderBottomEndRadius": undefined,
@@ -1633,7 +1633,7 @@ exports[`renders FAB.Menu not expanded when trigger is not visible 1`] = `
             },
             {},
             {
-              "backgroundColor": "transparent",
+              "backgroundColor": "rgba(234, 221, 255, 1)",
             },
             {
               "borderBottomEndRadius": undefined,
@@ -1680,7 +1680,7 @@ exports[`renders FAB.Menu not expanded when trigger is not visible 1`] = `
               {},
               {},
               {
-                "backgroundColor": "transparent",
+                "backgroundColor": "rgba(234, 221, 255, 1)",
               },
               {
                 "borderBottomEndRadius": undefined,
@@ -2616,7 +2616,7 @@ exports[`renders FAB.Menu open 1`] = `
             },
             {},
             {
-              "backgroundColor": "transparent",
+              "backgroundColor": "rgba(103, 80, 164, 1)",
             },
             {
               "borderBottomEndRadius": undefined,
@@ -2663,7 +2663,7 @@ exports[`renders FAB.Menu open 1`] = `
               {},
               {},
               {
-                "backgroundColor": "transparent",
+                "backgroundColor": "rgba(103, 80, 164, 1)",
               },
               {
                 "borderBottomEndRadius": undefined,
@@ -4642,7 +4642,7 @@ exports[`renders FAB.Menu with 6 items 1`] = `
             },
             {},
             {
-              "backgroundColor": "transparent",
+              "backgroundColor": "rgba(103, 80, 164, 1)",
             },
             {
               "borderBottomEndRadius": undefined,
@@ -4689,7 +4689,7 @@ exports[`renders FAB.Menu with 6 items 1`] = `
               {},
               {},
               {
-                "backgroundColor": "transparent",
+                "backgroundColor": "rgba(103, 80, 164, 1)",
               },
               {
                 "borderBottomEndRadius": undefined,
@@ -5625,7 +5625,7 @@ exports[`renders FAB.Menu with center alignment 1`] = `
             },
             {},
             {
-              "backgroundColor": "transparent",
+              "backgroundColor": "rgba(103, 80, 164, 1)",
             },
             {
               "borderBottomEndRadius": undefined,
@@ -5672,7 +5672,7 @@ exports[`renders FAB.Menu with center alignment 1`] = `
               {},
               {},
               {
-                "backgroundColor": "transparent",
+                "backgroundColor": "rgba(103, 80, 164, 1)",
               },
               {
                 "borderBottomEndRadius": undefined,
@@ -6665,7 +6665,7 @@ exports[`renders FAB.Menu with items having icons 1`] = `
             },
             {},
             {
-              "backgroundColor": "transparent",
+              "backgroundColor": "rgba(103, 80, 164, 1)",
             },
             {
               "borderBottomEndRadius": undefined,
@@ -6712,7 +6712,7 @@ exports[`renders FAB.Menu with items having icons 1`] = `
               {},
               {},
               {
-                "backgroundColor": "transparent",
+                "backgroundColor": "rgba(103, 80, 164, 1)",
               },
               {
                 "borderBottomEndRadius": undefined,
@@ -7647,7 +7647,7 @@ exports[`renders FAB.Menu with start alignment 1`] = `
             },
             {},
             {
-              "backgroundColor": "transparent",
+              "backgroundColor": "rgba(103, 80, 164, 1)",
             },
             {
               "borderBottomEndRadius": undefined,
@@ -7694,7 +7694,7 @@ exports[`renders FAB.Menu with start alignment 1`] = `
               {},
               {},
               {
-                "backgroundColor": "transparent",
+                "backgroundColor": "rgba(103, 80, 164, 1)",
               },
               {
                 "borderBottomEndRadius": undefined,
