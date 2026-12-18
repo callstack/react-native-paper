@@ -63,8 +63,8 @@ export type Props = Omit<ViewProps, 'style' | 'children'> & {
    */
   visible: boolean;
   /**
-   * Text of the banner. Screen readers announce it when the banner goes from
-   * hidden to visible.
+   * Text of the banner. Screen readers announce it when the banner appears,
+   * including when it mounts visible.
    */
   message: string;
   /**
@@ -395,20 +395,15 @@ const Banner = ({
     };
   });
 
-  // announced only when the banner appears after mount: one that mounts
-  // visible is part of the page, not news, and a re-render while visible (a
-  // new message, a flipped `urgent`) is not a new appearance
-  const wasVisible = React.useRef(visible);
+  // announced whenever the banner appears, including on mount. a re-render
+  // while visible (a new message, a flipped `urgent`) is not a new appearance
   React.useEffect(() => {
-    const appeared = visible && !wasVisible.current;
-    wasVisible.current = visible;
-
     if (!visible) {
       setAnnouncement('');
       return undefined;
     }
 
-    return appeared ? announce() : undefined;
+    return announce();
   }, [announce, visible]);
 
   // tells the actions apart for the focus rescue only. the buttons are keyed
