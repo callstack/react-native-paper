@@ -117,6 +117,9 @@ const RIPPLE_START_SCALE = 0.6;
 /**
  * Checkboxes allow the selection of multiple options from a set.
  *
+ * `rippleColor`, `background` and `underlayColor` have no effect: the
+ * checkbox always draws its own pressed state layer.
+ *
  * ## Usage
  * ```js
  * import * as React from 'react';
