@@ -14,12 +14,6 @@ import { resolveCornerRadius, type ShapeToken } from '../../theme/utils/shape';
 
 const stateOpacity = tokens.md.sys.state.opacity;
 
-/**
- * The MD3 disabled container is `onSurface` composited at 12% opacity.
- * @see https://m3.material.io/foundations/interaction/states/state-layers
- */
-const DISABLED_CONTAINER_OPACITY = 0.12;
-
 export const getConnectedButtonPosition = (
   index: number,
   count: number
@@ -142,8 +136,9 @@ export const getConnectedButtonColors = ({
   });
   // Opacity is applied as a style instead of blending it into the color so
   // that PlatformColor values (Android dynamic themes) keep working.
+  // The MD3 disabled container is `onSurface` at 12% opacity.
   const containerOpacity = disabled
-    ? DISABLED_CONTAINER_OPACITY
+    ? stateOpacity.disabledContainer
     : stateOpacity.enabled;
   const contentOpacity = disabled
     ? stateOpacity.disabled
