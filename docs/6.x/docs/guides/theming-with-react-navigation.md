@@ -105,7 +105,6 @@ We can merge them with object spread. React Navigation 7 themes also have `fonts
 
 ```js
 import {
-  NavigationContainer,
   DarkTheme as ReactNavigationDarkTheme,
   DefaultTheme as ReactNavigationDefaultTheme,
 } from '@react-navigation/native';
@@ -151,11 +150,9 @@ const CombinedDarkTheme = {
 
 After combining the themes, we will be able to control theming in both libraries from a single source, which will come in handy later.
 
-Next, we need to pass merged themes into the Providers. For this part, we use the dark one - `CombinedDarkTheme`.
+Keep the `Stack` created with `createNativeStackNavigator()` above. Replace `App` to pass `CombinedDarkTheme` to both providers.
 
 ```js
-const Stack = createStackNavigator();
-
 export default function App() {
   return (
     <PaperProvider theme={CombinedDarkTheme}>
@@ -186,7 +183,7 @@ React Context proves itself very useful in handling cross-cutting concerns like 
 
 ## Creating Context
 
-First, we define our Context.
+Define the context in `PreferencesContext.js`.
 
 ```js
 import React from 'react';
@@ -199,18 +196,33 @@ export const PreferencesContext = React.createContext({
 
 ## Using Context
 
-Context Provider should be imported also at the entry point, as we want it to wrap the whole app, for the theme values to be accessible at every component that we have.
+In the same file as `App`, add a switch that reads the current theme preference from context.
 
 ```js
 import React from 'react';
+import { Switch } from 'react-native-paper';
 import { PreferencesContext } from './PreferencesContext';
 
-const Stack = createStackNavigator();
+function ThemeSwitch() {
+  const { toggleTheme, isThemeDark } = React.useContext(PreferencesContext);
 
+  return (
+    <Switch
+      aria-label="Dark theme"
+      value={isThemeDark}
+      onValueChange={toggleTheme}
+    />
+  );
+}
+```
+
+Replace `App` with the following version. Set `headerRight` in the navigator's `screenOptions` to show the switch on both screens while keeping the native title and back button.
+
+```js
 export default function App() {
   const [isThemeDark, setIsThemeDark] = React.useState(false);
 
-  let theme = isThemeDark ? CombinedDarkTheme : CombinedDefaultTheme;
+  const theme = isThemeDark ? CombinedDarkTheme : CombinedDefaultTheme;
 
   const toggleTheme = React.useCallback(() => {
     return setIsThemeDark(!isThemeDark);
@@ -225,11 +237,13 @@ export default function App() {
   );
 
   return (
-    // Context is wired into the local state of our main component, so that its values could be propagated throughout the entire application
     <PreferencesContext.Provider value={preferences}>
       <PaperProvider theme={theme}>
         <NavigationContainer theme={theme}>
-          <Stack.Navigator initialRouteName="Home">
+          <Stack.Navigator
+            initialRouteName="Home"
+            screenOptions={{ headerRight: () => <ThemeSwitch /> }}
+          >
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="Details" component={DetailsScreen} />
           </Stack.Navigator>
@@ -240,40 +254,9 @@ export default function App() {
 }
 ```
 
-Now that the Context is available at every component, all we need to do is import it. Next, provide the user with some UI element to control changing the theme. We will use `Paper`'s [Switch](https://callstack.github.io/react-native-paper/docs/components/Switch) for this purpose.
-
-```js
-import React from 'react';
-import { useTheme, Appbar, TouchableRipple, Switch } from 'react-native-paper';
-import { PreferencesContext } from './PreferencesContext';
-
-const Header = ({ scene }) => {
-  const theme = useTheme();
-  const { toggleTheme, isThemeDark } = React.useContext(PreferencesContext);
-
-  return (
-    <Appbar.Header
-      theme={{
-        colors: {
-          primary: theme?.colors.surface,
-        },
-      }}
-    >
-      <Appbar.Content title={scene.route?.name} />
-      <Switch value={isThemeDark} onValueChange={toggleTheme} />
-    </Appbar.Header>
-  );
-};
-```
-
-And now you can switch between light and dark theme!
+Toggle the switch on Home, then open Details. Both screens and their headers use the same theme. Toggle it again and go back to Home to see the updated theme there too.
 
 ![paperGuide1](../../../public/screenshots/themingWithReactNavigationDarkLightSwitch.gif)
-
-Thanks to the linking of themes that we did earlier, switching themes can be controlled with only one piece of state.
-
-React Native Paper components will automatically use the provided theme thanks to the `PaperProvider` that is wrapped around the entry point of our application, but we can also access theme values manually with `useTheme` hook,
-exposed by the library. You can see how it's done in the `Header` component code above.
 
 If light/dark themes are not enough for your use case, you can learn more about creating Material Design themes [here](https://material.io/design/material-theming/implementing-your-theme.html#color).
 On `main` branch of the example app, you will find implemented [Menu](https://callstack.github.io/react-native-paper/docs/components/Menu) component, which allows you to choose a few custom themes. Inspecting code in `utils` and `Header` may give you some idea of how to use your own themes with `Paper`, in addition to dedicated [docs](https://callstack.github.io/react-native-paper/docs/components/Menu).
