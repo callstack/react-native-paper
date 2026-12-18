@@ -334,6 +334,47 @@ describe('Snackbar', () => {
     expect(latestOnDismiss).toHaveBeenCalledTimes(1);
   });
 
+  it('does not dismiss itself while focus is inside it', async () => {
+    const runHandOff = deferJsHandOff();
+    const onDismiss = jest.fn();
+
+    await renderSnackbar({
+      onDismiss,
+      duration: 1000,
+      testID: 'snackbar',
+      action: { label: 'Undo', onPress: jest.fn() },
+    });
+    await act(() => {
+      jest.runAllTimers();
+    });
+    // Starts the dismiss timer.
+    await runHandOff();
+
+    // Focus and blur bubble up from the action on every platform; the testing
+    // library calls only the nearest handler, so they start at the container.
+    const snackbar = screen.getByTestId('snackbar');
+    await fireEvent(snackbar, 'focus');
+    await act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    // Leaving starts the full duration again.
+    await fireEvent(snackbar, 'blur');
+    await act(() => {
+      jest.advanceTimersByTime(999);
+    });
+
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    await act(() => {
+      jest.advanceTimersByTime(1);
+    });
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
   it('removes itself from the tree after being dismissed', async () => {
     const { rerender } = await renderSnackbar();
     await settle();

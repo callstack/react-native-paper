@@ -25,6 +25,8 @@ exports[`Snackbar renders a message with an action and a close icon button 1`] =
     }
   >
     <View
+      onBlur={[Function]}
+      onFocus={[Function]}
       style={
         [
           {
