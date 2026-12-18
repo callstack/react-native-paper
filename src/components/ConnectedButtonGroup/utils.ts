@@ -112,6 +112,13 @@ const getContentColor = ({
   return uncheckedColor ?? colors.onSurfaceVariant;
 };
 
+type ConnectedButtonColors = {
+  containerColor: ColorValue;
+  containerOpacity: number;
+  contentColor: ColorValue;
+  contentOpacity: number;
+};
+
 export const getConnectedButtonColors = ({
   theme,
   selected,
@@ -124,7 +131,7 @@ export const getConnectedButtonColors = ({
   disabled?: boolean;
   checkedColor?: string;
   uncheckedColor?: string;
-}) => {
+}): ConnectedButtonColors => {
   const containerColor = getContainerColor({ theme, selected, disabled });
   const contentColor = getContentColor({
     theme,
