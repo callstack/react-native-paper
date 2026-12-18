@@ -444,6 +444,17 @@ it('names its search icon as an image on web when it has no onIconPress', async 
   }
 });
 
+it('applies className on the searchbar surface as well', async () => {
+  await render(
+    <Searchbar placeholder="Search" value="" className="bg-red-500" />
+  );
+
+  const input = screen.getByPlaceholderText('Search');
+
+  expect(input).toHaveProp('className', 'bg-red-500');
+  expect(input.parent).toHaveProp('className', 'bg-red-500');
+});
+
 describe('with reduce motion', () => {
   // `PaperProvider` renders views of its own around the Searchbar, so the bar
   // is found from its input instead of being the root.
