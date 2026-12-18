@@ -1144,6 +1144,16 @@ Use the `aspectRatio` prop to size a cover responsively. It replaces the default
 </Card.Actions>
 ```
 
+`Card.Actions` no longer accepts `theme`. Set the theme on the buttons instead:
+
+```diff
+-<Card.Actions theme={theme}>
+-  <Button mode="filled" onPress={save}>Save</Button>
++<Card.Actions>
++  <Button mode="filled" theme={theme} onPress={save}>Save</Button>
+ </Card.Actions>
+```
+
 `Card.Actions` is also padded **16dp** at the start and end, the Material Design 3 Card padding, 16dp above and 8dp below, instead of 8dp on every side. To keep the 5.x spacing, pass `style={{ paddingHorizontal: 8, paddingTop: 8 }}`.
 
 #### Choose one interaction model
