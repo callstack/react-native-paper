@@ -202,8 +202,9 @@ const ListItem = ({
   const theme = useInternalTheme(themeOverrides);
   const { hasLeft } = React.useContext(ListAccordionContext);
   const shouldIndent = hasLeft && !left && !right && !leading && !trailing;
-  const { isDescriptionMultiline, onDescriptionTextLayout, rowContext } =
-    useListRow(!!description);
+  const { isDescriptionMultiline, descriptionProps, rowContext } = useListRow(
+    !!description && typeof description !== 'function'
+  );
 
   const backgroundColor = getSelectedContainerColor({
     theme,
@@ -236,7 +237,7 @@ const ListItem = ({
         numberOfLines={descriptionNumberOfLines}
         ellipsizeMode={descriptionEllipsizeMode}
         style={[{ color: descriptionColor }, descriptionStyle]}
-        onTextLayout={onDescriptionTextLayout}
+        {...descriptionProps}
         maxFontSizeMultiplier={descriptionMaxFontSizeMultiplier}
       >
         {description}

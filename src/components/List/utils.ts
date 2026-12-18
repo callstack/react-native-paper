@@ -1,14 +1,10 @@
 import * as React from 'react';
 import { Platform, StyleSheet } from 'react-native';
-import type {
-  ColorValue,
-  StyleProp,
-  TextLayoutEvent,
-  TextProps,
-  ViewStyle,
-} from 'react-native';
+import type { ColorValue, StyleProp, TextProps, ViewStyle } from 'react-native';
 
 import { ListTokens } from './tokens';
+import { useMultilineDescription } from './useMultilineDescription';
+import type { MultilineDescription } from './useMultilineDescription.types';
 import type { ColorRole, InternalTheme, ThemeProp } from '../../theme/types';
 
 type Description =
@@ -131,20 +127,23 @@ export const getSelectedStateProps = ({
     : { 'aria-selected': selected };
 };
 
+type ListRow = {
+  isDescriptionMultiline: boolean;
+  descriptionProps: MultilineDescription['descriptionProps'];
+  rowContext: { verticalPadding: number };
+};
+
 /**
  * Tracks whether the description wraps to more lines, which changes the
  * row's vertical padding and where its leading and trailing elements sit.
  *
- * A removed description sends no layout event, so the row is multiline only
- * while it has a description.
+ * Pass whether the row renders its description `Text`, and spread
+ * `descriptionProps` on it: native reads its line count from `onTextLayout`,
+ * web measures it from the DOM. A custom description is not measured.
  */
-export const useListRow = (hasDescription: boolean) => {
-  const [isDescriptionWrapped, setIsDescriptionWrapped] = React.useState(false);
-  const isDescriptionMultiline = hasDescription && isDescriptionWrapped;
-
-  const onDescriptionTextLayout = (event: TextLayoutEvent) => {
-    setIsDescriptionWrapped(event.nativeEvent.lines.length >= 2);
-  };
+export const useListRow = (hasDescriptionText: boolean): ListRow => {
+  const { isMultiline: isDescriptionMultiline, descriptionProps } =
+    useMultilineDescription(hasDescriptionText);
 
   const rowContext = React.useMemo(
     () => ({
@@ -155,7 +154,7 @@ export const useListRow = (hasDescription: boolean) => {
     [isDescriptionMultiline]
   );
 
-  return { isDescriptionMultiline, onDescriptionTextLayout, rowContext };
+  return { isDescriptionMultiline, descriptionProps, rowContext };
 };
 
 export const getRowContainerStyles = (
