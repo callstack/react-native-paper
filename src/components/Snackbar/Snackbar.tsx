@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import type {
   ColorValue,
+  FocusEvent,
   GestureResponderEvent,
   LayoutChangeEvent,
   StyleProp,
@@ -255,6 +256,9 @@ const Snackbar = ({
     undefined
   );
   const isMountedRef = React.useRef(false);
+  const wrapperRef = React.useRef<React.ComponentRef<typeof View>>(null);
+  // Web only: the element that had focus before it moved into the Snackbar.
+  const focusOriginRef = React.useRef<HTMLElement | null>(null);
 
   const [mounted, setMounted] = React.useState(visible);
   const [isMultiline, setIsMultiline] = React.useState(false);
@@ -380,6 +384,54 @@ const Snackbar = ({
     visible,
   ]);
 
+  // On web a Snackbar that hides with focus inside would drop it on the body
+  // once it unmounts, so keyboard focus goes back to where it came from. A
+  // mouse click also focuses the action, and moving focus back after it could
+  // jump into an earlier text field, so only keyboard focus is moved.
+  React.useEffect(() => {
+    if (visible || Platform.OS !== 'web') {
+      return;
+    }
+
+    const origin = focusOriginRef.current;
+    const wrapper: unknown = wrapperRef.current;
+    const focused = document.activeElement;
+
+    focusOriginRef.current = null;
+
+    if (
+      wrapper instanceof HTMLElement &&
+      focused instanceof HTMLElement &&
+      wrapper.contains(focused) &&
+      focused.matches(':focus-visible') &&
+      origin?.isConnected &&
+      !origin.closest('[aria-hidden="true"], [inert]')
+    ) {
+      origin.focus({ preventScroll: true });
+    }
+  }, [visible]);
+
+  // react-native-web forwards the DOM focus event, whose `relatedTarget` names
+  // the element focus left. Moves between the action and the close icon keep
+  // the element from before focus entered.
+  const handleFocus = (event: FocusEvent) => {
+    const wrapper: unknown = wrapperRef.current;
+    const previous =
+      'relatedTarget' in event.nativeEvent
+        ? event.nativeEvent.relatedTarget
+        : null;
+
+    if (
+      wrapper instanceof HTMLElement &&
+      previous instanceof Node &&
+      wrapper.contains(previous)
+    ) {
+      return;
+    }
+
+    focusOriginRef.current = previous instanceof HTMLElement ? previous : null;
+  };
+
   // `aria-live` only reaches Android and web; VoiceOver needs an explicit
   // announcement when the Snackbar appears. It's queued, so that it waits for
   // whatever VoiceOver is reading instead of interrupting it, like a polite
@@ -490,6 +542,8 @@ const Snackbar = ({
 
   const snackbar = (
     <View
+      ref={wrapperRef}
+      onFocus={Platform.OS === 'web' ? handleFocus : undefined}
       style={[
         styles.wrapper,
         {
