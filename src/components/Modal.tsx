@@ -381,8 +381,12 @@ const styles = StyleSheet.create({
   content: {
     justifyContent: 'center',
   },
+  // Anchored to the bottom-end corner so screen readers ordering elements
+  // visually (TalkBack, VoiceOver) reach modal content before the hidden button.
   dismiss: {
     position: 'absolute',
+    bottom: 0,
+    end: 0,
     width: 1,
     height: 1,
   },
