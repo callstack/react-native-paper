@@ -60,8 +60,9 @@ export type DataTableRowContextValue = {
   header: boolean;
   rowIsFocusUnit: boolean;
   /**
-   * Set while the row can become one accessibility element. Returns the
-   * function that unregisters the cell.
+   * Set while the row collects its cells, either to become one accessibility
+   * element or, on Android, to keep a pressable row holding a control out of
+   * the keyboard order. Returns the function that unregisters the cell.
    */
   registerCell?: (id: string, cell: RegisteredCell) => () => void;
 };
