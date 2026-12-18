@@ -441,8 +441,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginVertical: 6,
+    // When the label and the dropdown are wider than the table (large font
+    // scale), shrink to the row so the label wraps instead of the row
+    // overflowing past the start edge.
+    flexShrink: 1,
   },
   label: {
+    flexShrink: 1,
     marginEnd: HORIZONTAL_PADDING,
   },
   button: {

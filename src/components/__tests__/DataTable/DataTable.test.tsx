@@ -1935,6 +1935,30 @@ describe('DataTable.Pagination', () => {
     expect(screen.getByText('1-2 of 6')).toHaveProp('accessible', true);
   });
 
+  it('wraps the rows-per-page label instead of pushing it past the start edge', async () => {
+    await render(
+      <DataTable.Pagination
+        page={0}
+        numberOfPages={3}
+        onPageChange={() => {}}
+        label="1-2 of 6"
+        numberOfItemsPerPageList={[2, 4]}
+        numberOfItemsPerPage={2}
+        onItemsPerPageChange={() => {}}
+        selectPageDropdownLabel="Rows per page"
+      />
+    );
+
+    // At a large font scale the label and the dropdown are wider than the
+    // table. Both the label and its row must be able to shrink, or the
+    // row overflows on the start side and the label's start is cut off.
+    const label = screen.getByText('Rows per page');
+
+    expect(label).toHaveStyle({ flexShrink: 1 });
+    expect(label.parent).toHaveStyle({ flexShrink: 1 });
+    expect(screen.getByText('1-2 of 6')).toHaveStyle({ flexShrink: 1 });
+  });
+
   it('gives every control a human name', async () => {
     await render(
       <DataTable.Pagination

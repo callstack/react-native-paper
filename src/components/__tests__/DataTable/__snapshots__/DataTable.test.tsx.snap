@@ -599,6 +599,7 @@ exports[`DataTable snapshots renders pagination 1`] = `
           },
           [
             {
+              "flexShrink": 1,
               "marginEnd": 16,
             },
             {
