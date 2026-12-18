@@ -273,6 +273,20 @@ describe('keyboard on web', () => {
   });
 });
 
+it('draws the keyboard focus ring inward on the focused button', async () => {
+  await renderGroup();
+
+  await fireEvent(screen.getByRole('radio', { name: 'Transit' }), 'focus');
+
+  expect(screen.getByTestId('train-container')).toHaveStyle({
+    outlineStyle: 'solid',
+    outlineOffset: -3,
+  });
+  expect(screen.getByTestId('walk-container')).not.toHaveStyle({
+    outlineStyle: 'solid',
+  });
+});
+
 describe('Space on web', () => {
   const space = () => ({
     nativeEvent: { key: ' ' },

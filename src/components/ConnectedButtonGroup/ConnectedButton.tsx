@@ -18,14 +18,11 @@ import {
 } from './utils';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
-import { tokens } from '../../theme/tokens';
-import { isKeyboardFocusEvent } from '../../utils/isKeyboardFocusEvent';
+import { useFocusRing } from '../../utils/useFocusRing';
 import { useSpaceKeyPress } from '../../utils/useSpaceKeyPress';
 import Icon from '../Icon';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
-
-const FOCUS_RING_THICKNESS = tokens.md.sys.state.focusIndicator.thickness;
 
 const getCornerRadiusProps = () =>
   Platform.OS === 'web'
@@ -143,30 +140,20 @@ const ConnectedButton = ({
   // default before 0.87, have no `onKeyDown` on a pressable.
   const keyHandlers = onKeyDown ? { onKeyDown } : null;
 
-  const [focusVisible, setFocusVisible] = React.useState(false);
-  const handleFocus = React.useCallback(
-    (event: NativeSyntheticEvent<TargetedEvent>) => {
-      setFocusVisible(isKeyboardFocusEvent(event));
-    },
-    []
+  // The keyboard focus ring goes on the container (`scope: 'within'`, as on
+  // Button), not on the ripple that takes focus: the container carries the
+  // morphing corners and clips, so the ring is drawn inward to stay visible
+  // and follow the shape.
+  const { target: focusTarget, ring: focusRing } = useFocusRing(
+    disabled,
+    theme.colors.secondary,
+    'inward',
+    'within'
   );
-  const handleBlur = React.useCallback(
-    (event: NativeSyntheticEvent<TargetedEvent>) => {
-      setFocusVisible(false);
-      handleSpaceKeyBlur(event);
-    },
-    [handleSpaceKeyBlur]
-  );
-
-  const focusRingStyle: ViewStyle | null =
-    focusVisible && !disabled
-      ? {
-          outlineWidth: FOCUS_RING_THICKNESS,
-          outlineStyle: 'solid',
-          outlineColor: theme.colors.secondary,
-          outlineOffset: -FOCUS_RING_THICKNESS,
-        }
-      : null;
+  const handleBlur = (event: NativeSyntheticEvent<TargetedEvent>) => {
+    focusTarget.onBlur?.();
+    handleSpaceKeyBlur(event);
+  };
 
   const { start: animateStart, end: animateEnd } = morphingCorners[position];
 
@@ -217,9 +204,10 @@ const ConnectedButton = ({
           backgroundColor: containerBackground,
         },
         shapeStyle,
-        focusRingStyle,
+        ...focusRing.style,
         style,
       ]}
+      {...focusRing.dataSetProps}
     >
       {hasContainerOverlay ? (
         // Opacity is applied as a style so PlatformColor container values
@@ -243,7 +231,8 @@ const ConnectedButton = ({
         onPress={handlePress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
-        onFocus={handleFocus}
+        focusRing="none"
+        onFocus={focusTarget.onFocus}
         onBlur={handleBlur}
         disabled={disabled}
         background={background}
@@ -251,7 +240,7 @@ const ConnectedButton = ({
         aria-disabled={disabled}
         aria-checked={checked}
         role={multiSelect ? 'checkbox' : 'radio'}
-        style={[styles.ripple, Platform.OS === 'web' && styles.webNoOutline]}
+        style={[styles.ripple, ...focusTarget.style]}
         theme={theme}
         testID={testID}
       >
@@ -343,10 +332,6 @@ const styles = StyleSheet.create({
   },
   ripple: {
     flex: 1,
-  },
-  webNoOutline: {
-    outlineStyle: 'solid',
-    outlineWidth: 0,
   },
   content: {
     flexDirection: 'row',
