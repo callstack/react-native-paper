@@ -139,6 +139,10 @@ const ConnectedButton = ({
       onPressOut: handlePressOut,
     });
 
+  // Spread rather than passed as a prop: React Native's legacy types, the
+  // default before 0.87, have no `onKeyDown` on a pressable.
+  const keyHandlers = onKeyDown ? { onKeyDown } : null;
+
   const [focusVisible, setFocusVisible] = React.useState(false);
   const handleFocus = React.useCallback(
     (event: NativeSyntheticEvent<TargetedEvent>) => {
@@ -235,7 +239,7 @@ const ConnectedButton = ({
         ref={ref}
         borderless
         tabIndex={tabIndex}
-        onKeyDown={onKeyDown}
+        {...keyHandlers}
         onPress={handlePress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
