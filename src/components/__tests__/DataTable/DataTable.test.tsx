@@ -1853,6 +1853,305 @@ describe('DataTable Android keyboard order', () => {
     expect(screen.getByTestId('row')).toHaveProp('focusable', false);
   });
 
+  it('reaches a pressable row holding a control through the control under nativeFocusMode="cell"', async () => {
+    await render(
+      <Table nativeFocusMode="cell">
+        <DataTable.Row onPress={() => {}} testID="row" index={2}>
+          <DataTable.Cell column="name">
+            <Checkbox status="checked" testID="pick" aria-label="Pick" />
+          </DataTable.Cell>
+          <DataTable.Cell column="calories">159</DataTable.Cell>
+        </DataTable.Row>
+      </Table>
+    );
+
+    const row = screen.getByTestId('row');
+
+    expect(row).toHaveProp('focusable', false);
+    expect(row).toHaveProp('accessible', false);
+    expect(row).not.toHaveProp('aria-label');
+    expect(screen.getByTestId('pick')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Calories, 159')).toHaveProp(
+      'screenReaderFocusable',
+      true
+    );
+  });
+
+  it('reaches a pressable row holding wrapped, arrayed, fragment, or interactive control cells under nativeFocusMode="cell"', async () => {
+    const SelectCell = () => (
+      <DataTable.Cell column="name">
+        <Checkbox status="checked" aria-label="Pick wrapped" />
+      </DataTable.Cell>
+    );
+    const actions = ['Edit', 'Delete'];
+
+    await render(
+      <Table nativeFocusMode="cell">
+        <DataTable.Row onPress={() => {}} testID="wrapped-row" index={0}>
+          <SelectCell />
+          <DataTable.Cell column="calories">159</DataTable.Cell>
+        </DataTable.Row>
+        <DataTable.Row onPress={() => {}} testID="array-row" index={1}>
+          <DataTable.Cell column="name">
+            {actions.map((action) => (
+              <IconButton
+                key={action}
+                icon="pencil"
+                aria-label={action}
+                onPress={() => {}}
+              />
+            ))}
+          </DataTable.Cell>
+          <DataTable.Cell column="calories">262</DataTable.Cell>
+        </DataTable.Row>
+        <DataTable.Row onPress={() => {}} testID="fragment-row" index={2}>
+          <>
+            <DataTable.Cell column="name">
+              <Checkbox status="unchecked" aria-label="Pick fragment" />
+            </DataTable.Cell>
+            <DataTable.Cell column="calories">356</DataTable.Cell>
+          </>
+        </DataTable.Row>
+        <DataTable.Row
+          onPress={() => {}}
+          testID="interactive-cell-row"
+          index={3}
+        >
+          <DataTable.Cell column="name" onPress={() => {}}>
+            Frozen yogurt
+          </DataTable.Cell>
+          <DataTable.Cell column="calories">159</DataTable.Cell>
+        </DataTable.Row>
+      </Table>
+    );
+
+    expect(screen.getByTestId('wrapped-row')).toHaveProp('focusable', false);
+    expect(screen.getByTestId('array-row')).toHaveProp('focusable', false);
+    expect(screen.getByTestId('fragment-row')).toHaveProp('focusable', false);
+    expect(screen.getByTestId('interactive-cell-row')).toHaveProp(
+      'focusable',
+      false
+    );
+  });
+
+  it('keeps a text-only pressable row in it under nativeFocusMode="cell"', async () => {
+    await render(
+      <Table nativeFocusMode="cell">
+        <DataTable.Row onPress={() => {}} testID="row" index={2}>
+          <DataTable.Cell column="name">Frozen yogurt</DataTable.Cell>
+          <DataTable.Cell column="calories">159</DataTable.Cell>
+        </DataTable.Row>
+      </Table>
+    );
+
+    const row = screen.getByTestId('row');
+
+    expect(row).toHaveProp('focusable', true);
+    expect(row).toHaveProp('accessible', false);
+    expect(screen.getByLabelText('Dessert, Frozen yogurt')).toHaveProp(
+      'screenReaderFocusable',
+      true
+    );
+  });
+
+  it('updates keyboard focusability when control cells change under nativeFocusMode="cell"', async () => {
+    const DynamicRow = ({
+      mode,
+    }: {
+      mode: 'control' | 'text' | 'extra-control';
+    }) => (
+      <DataTable nativeFocusMode="cell">
+        <DataTable.Row onPress={() => {}} testID="row">
+          <DataTable.Cell>
+            {mode === 'control' ? (
+              <Checkbox status="checked" aria-label="Pick" />
+            ) : (
+              'Frozen yogurt'
+            )}
+          </DataTable.Cell>
+          <DataTable.Cell>159</DataTable.Cell>
+          {mode === 'extra-control' ? (
+            <DataTable.Cell>
+              <IconButton icon="pencil" aria-label="Edit" onPress={() => {}} />
+            </DataTable.Cell>
+          ) : null}
+        </DataTable.Row>
+      </DataTable>
+    );
+
+    const view = await render(<DynamicRow mode="control" />);
+    expect(screen.getByTestId('row')).toHaveProp('focusable', false);
+
+    await view.rerender(<DynamicRow mode="text" />);
+    expect(screen.getByTestId('row')).toHaveProp('focusable', true);
+
+    await view.rerender(<DynamicRow mode="extra-control" />);
+    expect(screen.getByTestId('row')).toHaveProp('focusable', false);
+
+    await view.rerender(<DynamicRow mode="text" />);
+    expect(screen.getByTestId('row')).toHaveProp('focusable', true);
+  });
+
+  it('keeps a cell-mode row with a control unfocusable when onPress is added later', async () => {
+    const DynamicPressableRow = ({
+      pressable,
+      withControl,
+    }: {
+      pressable: boolean;
+      withControl: boolean;
+    }) => (
+      <Table nativeFocusMode="cell">
+        <DataTable.Row
+          onPress={pressable ? () => {} : undefined}
+          testID="row"
+          index={0}
+        >
+          <DataTable.Cell column="name">
+            {withControl ? (
+              <Checkbox status="checked" aria-label="Pick" />
+            ) : (
+              'Frozen yogurt'
+            )}
+          </DataTable.Cell>
+          <DataTable.Cell column="calories">159</DataTable.Cell>
+        </DataTable.Row>
+      </Table>
+    );
+
+    const view = await render(
+      <DynamicPressableRow pressable={false} withControl />
+    );
+    expect(screen.getByTestId('row')).not.toHaveProp('focusable');
+
+    await view.rerender(<DynamicPressableRow pressable withControl />);
+    expect(screen.getByTestId('row')).toHaveProp('focusable', false);
+
+    await view.rerender(
+      <DynamicPressableRow pressable={false} withControl={false} />
+    );
+    expect(screen.getByTestId('row')).not.toHaveProp('focusable');
+
+    await view.rerender(<DynamicPressableRow pressable withControl={false} />);
+    expect(screen.getByTestId('row')).toHaveProp('focusable', true);
+  });
+
+  it('keeps a pressable row without cells in it under nativeFocusMode="cell"', async () => {
+    await render(
+      <DataTable nativeFocusMode="cell">
+        <DataTable.Row onPress={() => {}} testID="row">
+          <Text>Frozen yogurt</Text>
+        </DataTable.Row>
+      </DataTable>
+    );
+
+    expect(screen.getByTestId('row')).toHaveProp('focusable', true);
+  });
+
+  it('keeps a cell-mode pressable row with a control out of it in RTL and with onLongPress', async () => {
+    await render(
+      <LocaleProvider direction="rtl">
+        <Table nativeFocusMode="cell">
+          <DataTable.Row onLongPress={() => {}} testID="row" index={0}>
+            <DataTable.Cell column="name" aria-label="Selected">
+              <Checkbox status="checked" aria-label="Pick" />
+            </DataTable.Cell>
+            <DataTable.Cell column="calories">159</DataTable.Cell>
+          </DataTable.Row>
+        </Table>
+      </LocaleProvider>
+    );
+
+    expect(screen.getByTestId('row')).toHaveProp('focusable', false);
+  });
+
+  it('keeps focusable consistent when toggling nativeFocusMode between row and cell', async () => {
+    const SwitchableTable = ({
+      nativeFocusMode,
+    }: {
+      nativeFocusMode: 'row' | 'cell';
+    }) => (
+      <Table nativeFocusMode={nativeFocusMode}>
+        <DataTable.Row onPress={() => {}} testID="control-row" index={0}>
+          <DataTable.Cell column="name">
+            <Checkbox status="checked" aria-label="Pick" />
+          </DataTable.Cell>
+          <DataTable.Cell column="calories">159</DataTable.Cell>
+        </DataTable.Row>
+        <DataTable.Row onPress={() => {}} testID="text-row" index={1}>
+          <DataTable.Cell column="name">Cupcake</DataTable.Cell>
+          <DataTable.Cell column="calories">356</DataTable.Cell>
+        </DataTable.Row>
+      </Table>
+    );
+
+    const view = await render(<SwitchableTable nativeFocusMode="row" />);
+    expect(screen.getByTestId('control-row')).toHaveProp('focusable', false);
+    expect(screen.getByTestId('text-row')).toHaveProp('focusable', true);
+    expect(screen.getByTestId('text-row')).toHaveProp('accessible', true);
+
+    await view.rerender(<SwitchableTable nativeFocusMode="cell" />);
+    expect(screen.getByTestId('control-row')).toHaveProp('focusable', false);
+    expect(screen.getByTestId('text-row')).toHaveProp('focusable', true);
+    expect(screen.getByTestId('text-row')).toHaveProp('accessible', false);
+
+    await view.rerender(<SwitchableTable nativeFocusMode="row" />);
+    expect(screen.getByTestId('control-row')).toHaveProp('focusable', false);
+    expect(screen.getByTestId('text-row')).toHaveProp('focusable', true);
+    expect(screen.getByTestId('text-row')).toHaveProp('accessible', true);
+  });
+
+  it('keeps a pressable row with accessible={false} and a control out of it', async () => {
+    await render(
+      <DataTable>
+        <DataTable.Row onPress={() => {}} accessible={false} testID="row">
+          <DataTable.Cell>
+            <Checkbox status="checked" aria-label="Pick" />
+          </DataTable.Cell>
+          <DataTable.Cell>Frozen yogurt</DataTable.Cell>
+        </DataTable.Row>
+      </DataTable>
+    );
+
+    expect(screen.getByTestId('row')).toHaveProp('focusable', false);
+  });
+
+  it('does not disable focusable on ios or web for pressable rows under nativeFocusMode="cell"', async () => {
+    Platform.OS = 'ios';
+
+    await render(
+      <Table nativeFocusMode="cell">
+        <DataTable.Row onPress={() => {}} testID="ios-row" index={0}>
+          <DataTable.Cell column="name">
+            <Checkbox status="checked" testID="ios-pick" aria-label="Pick" />
+          </DataTable.Cell>
+          <DataTable.Cell column="calories">159</DataTable.Cell>
+        </DataTable.Row>
+      </Table>
+    );
+
+    expect(screen.getByTestId('ios-row')).toHaveProp('accessible', false);
+    expect(screen.getByTestId('ios-row')).not.toHaveProp('focusable', false);
+    expect(screen.getByTestId('ios-pick')).toBeOnTheScreen();
+
+    Platform.OS = 'web';
+
+    await render(
+      <Table nativeFocusMode="cell">
+        <DataTable.Row onPress={() => {}} testID="web-row" index={0}>
+          <DataTable.Cell column="name">
+            <Checkbox status="checked" testID="web-pick" aria-label="Pick" />
+          </DataTable.Cell>
+          <DataTable.Cell column="calories">159</DataTable.Cell>
+        </DataTable.Row>
+      </Table>
+    );
+
+    expect(screen.getByTestId('web-row')).toHaveProp('role', 'row');
+    expect(screen.getByTestId('web-row')).toHaveProp('tabIndex', -1);
+    expect(screen.getByTestId('web-row')).not.toHaveProp('focusable', false);
+    expect(screen.getByTestId('web-pick')).toBeOnTheScreen();
+  });
+
   it('keeps the pagination texts out of it', async () => {
     await render(
       <DataTable.Pagination
