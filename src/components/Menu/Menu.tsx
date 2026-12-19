@@ -406,7 +406,18 @@ const Menu = ({
     []
   );
 
+  // `children` is a new element on every render of the parent, so the sort
+  // below keys on the children's keys instead: they change when items move
+  // without remounting. Moves deeper in the tree are picked up on next open.
+  const childKeys = React.Children.toArray(children)
+    .map((child) => (React.isValidElement(child) ? child.key : ''))
+    .join('|');
+
   React.useEffect(() => {
+    if (!visible) {
+      return;
+    }
+
     const next = sortInTreeOrder(
       entries.filter((it) => !it.disabled).map((it) => it.ref)
     );
@@ -422,7 +433,7 @@ const Menu = ({
         ? prev
         : { items: next, tags }
     );
-  }, [entries, children]);
+  }, [entries, childKeys, visible]);
 
   const keyboardDidShow = React.useCallback((e: RNKeyboardEvent) => {
     const keyboardHeight = e.endCoordinates.height;
