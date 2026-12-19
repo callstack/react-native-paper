@@ -257,6 +257,31 @@ it('does not announce a chip without a touch handler as a button', async () => {
   expect(onWrapPress).toHaveBeenCalledTimes(1);
 });
 
+it("doesn't announce a chip with handlers but no onPress as a button", async () => {
+  const onLongPress = jest.fn<(e: GestureResponderEvent) => void>();
+  await render(
+    <Chip testID="chip" onLongPress={onLongPress}>
+      Info
+    </Chip>
+  );
+
+  expect(screen.queryByRole('button')).not.toBeOnTheScreen();
+
+  await userEvent.longPress(screen.getByTestId('chip'));
+
+  expect(onLongPress).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the role the consumer passes to a chip without onPress', async () => {
+  await render(
+    <Chip role="link" onLongPress={() => {}}>
+      Info
+    </Chip>
+  );
+
+  expect(screen.getByRole('link', { name: 'Info' })).toBeOnTheScreen();
+});
+
 describe('close icon button', () => {
   it('is not rendered without onClose', async () => {
     await render(<Chip onPress={() => {}}>Example</Chip>);

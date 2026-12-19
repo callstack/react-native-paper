@@ -201,7 +201,7 @@ const Chip = ({
   disabled = false,
   background,
   'aria-label': ariaLabel,
-  role = 'button',
+  role: roleProp,
   closeIconAccessibilityLabel = 'Close',
   closeIconTestID,
   onPress,
@@ -235,6 +235,12 @@ const Chip = ({
     onPressOut,
   });
   const isTouchableDisabled = disabled || !hasPassedTouchHandler;
+  // Activating a chip (a tap, Enter or Space, a screen reader's double tap)
+  // calls only `onPress`, so only then is it a button. Without it, a Tooltip's
+  // long-press handlers keep the chip pressable and focusable, so its tooltip
+  // still shows, but it doesn't claim an action it doesn't have. A disabled
+  // chip stays a (disabled) button, as before.
+  const role = roleProp ?? (onPress || disabled ? 'button' : undefined);
 
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
@@ -375,6 +381,10 @@ const Chip = ({
         }}
         delayLongPress={delayLongPress}
         disabled={disabled}
+        // On Android a focusable view is clickable, so TalkBack would add
+        // "Double-tap to activate" with nothing to activate. TalkBack still
+        // reaches the chip, as it stays accessible.
+        focusable={Platform.OS === 'android' && !onPress ? false : undefined}
         aria-label={ariaLabel}
         role={role}
         aria-selected={selected}
