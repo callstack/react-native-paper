@@ -333,6 +333,30 @@ it('exposes the accessibility hint', async () => {
   expect(screen.getByRole('button')).toHaveProp('accessibilityHint', 'hint');
 });
 
+it('puts a tooltip trigger description and popup props on the focusable button, not its container', async () => {
+  await render(
+    <Button
+      testID="button"
+      onPress={() => {}}
+      aria-describedby="tooltip"
+      aria-haspopup="dialog"
+      aria-controls="tooltip-dialog"
+    >
+      Button
+    </Button>
+  );
+
+  const button = screen.getByRole('button', { name: 'Button' });
+
+  expect(button).toBe(screen.getByTestId('button'));
+  expect(button).toHaveProp('aria-describedby', 'tooltip');
+  expect(button).toHaveProp('aria-haspopup', 'dialog');
+  expect(button).toHaveProp('aria-controls', 'tooltip-dialog');
+  expect(screen.root).not.toHaveProp('aria-describedby');
+  expect(screen.root).not.toHaveProp('aria-haspopup');
+  expect(screen.root).not.toHaveProp('aria-controls');
+});
+
 it('should execute onPressIn', async () => {
   const onPressInMock = jest.fn();
   const onPress = jest.fn();

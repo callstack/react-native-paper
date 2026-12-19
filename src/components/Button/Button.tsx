@@ -154,6 +154,18 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   'aria-expanded'?: boolean;
   /**
+   * Id of the element that describes the button, e.g. a tooltip. Used on the web.
+   */
+  'aria-describedby'?: string;
+  /**
+   * Indicates that the button opens a popup, such as a menu or a dialog. Used on the web.
+   */
+  'aria-haspopup'?: boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog';
+  /**
+   * Id of the element the button controls, e.g. the popup it opens. Used on the web.
+   */
+  'aria-controls'?: string;
+  /**
    * Accessibility hint for the button. This is read by the screen reader when the user taps the button.
    */
   accessibilityHint?: string;
@@ -254,6 +266,9 @@ const Button = ({
   children,
   'aria-label': ariaLabel,
   'aria-expanded': ariaExpanded,
+  'aria-describedby': ariaDescribedBy,
+  'aria-haspopup': ariaHasPopup,
+  'aria-controls': ariaControls,
   accessibilityHint,
   role = 'button',
   hitSlop,
@@ -495,6 +510,9 @@ const Button = ({
           delayLongPress={delayLongPress}
           aria-label={ariaLabel}
           aria-expanded={ariaExpanded}
+          aria-describedby={ariaDescribedBy}
+          aria-haspopup={ariaHasPopup}
+          aria-controls={ariaControls}
           accessibilityHint={accessibilityHint}
           role={role}
           aria-disabled={disabled}

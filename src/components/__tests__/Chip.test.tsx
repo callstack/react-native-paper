@@ -46,6 +46,35 @@ it('exposes the label as the accessible name of the chip button', async () => {
   ).toBeOnTheScreen();
 });
 
+it('puts a tooltip trigger description and popup props on the focusable chip, not its container', async () => {
+  await render(
+    <Chip
+      testID="chip"
+      onPress={() => {}}
+      accessibilityHint="Copied"
+      aria-describedby="tooltip"
+      aria-haspopup="dialog"
+      aria-expanded={false}
+      aria-controls="tooltip-dialog"
+    >
+      John Doe
+    </Chip>
+  );
+
+  const chip = screen.getByRole('button', { name: 'John Doe' });
+
+  expect(chip).toBe(screen.getByTestId('chip'));
+  expect(chip).toHaveProp('accessibilityHint', 'Copied');
+  expect(chip).toHaveProp('aria-describedby', 'tooltip');
+  expect(chip).toHaveProp('aria-haspopup', 'dialog');
+  expect(chip).toBeCollapsed();
+  expect(chip).toHaveProp('aria-controls', 'tooltip-dialog');
+  expect(screen.root).not.toHaveProp('accessibilityHint');
+  expect(screen.root).not.toHaveProp('aria-describedby');
+  expect(screen.root).not.toHaveProp('aria-haspopup');
+  expect(screen.root).not.toHaveProp('aria-controls');
+});
+
 it('exposes the accessible name for non-string children', async () => {
   await render(
     <Chip onPress={() => {}}>
