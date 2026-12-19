@@ -86,6 +86,11 @@ export type Props = {
  *
  * For tooltips with a title, supporting text and action buttons, see `Tooltip.Rich`.
  *
+ * The trigger props make the trigger pressable, so the tooltip shows on a long
+ * press. A `Card` or `Chip` trigger without `onPress` is still not announced as
+ * a button, since activating it does nothing; its tooltip shows on a long
+ * press, and on web on hover and keyboard focus.
+ *
  * ## Usage
  * ```js
  * import * as React from 'react';

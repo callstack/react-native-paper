@@ -47,7 +47,6 @@ exports[`renders chip with close button 1`] = `
     onFocus={[Function]}
     onHoverIn={[Function]}
     onHoverOut={[Function]}
-    role="none"
     style={
       [
         {
@@ -337,7 +336,6 @@ exports[`renders chip with custom close button 1`] = `
     onFocus={[Function]}
     onHoverIn={[Function]}
     onHoverOut={[Function]}
-    role="none"
     style={
       [
         {
@@ -627,7 +625,6 @@ exports[`renders chip with icon 1`] = `
     onFocus={[Function]}
     onHoverIn={[Function]}
     onHoverOut={[Function]}
-    role="none"
     style={
       [
         {
@@ -1104,7 +1101,6 @@ exports[`renders selected chip 1`] = `
     onFocus={[Function]}
     onHoverIn={[Function]}
     onHoverOut={[Function]}
-    role="none"
     style={
       [
         {
