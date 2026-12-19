@@ -38,8 +38,17 @@ const sizes = {
 const shapes = {
   /** Menu surface corner. Spec: corner.large (16dp). */
   container: 'large',
-  /** Item corners at rest. Spec: corner.extra-small. */
+  /**
+   * Item corners at rest, and the inner corners of the first and last items.
+   * Spec: corner.extra-small.
+   */
   item: 'extraSmall',
+  /**
+   * Outer corners of the first item (top) and the last item (bottom), which
+   * follow the container's curve. Spec: `menu-item.first-child.shape` and
+   * `menu-item.last-child.shape`, corner.medium.
+   */
+  itemOuter: 'medium',
   /** Selected item corners. Spec: corner.medium. */
   itemSelected: 'medium',
 } as const satisfies Record<string, ShapeToken>;

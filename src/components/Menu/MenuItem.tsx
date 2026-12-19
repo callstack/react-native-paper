@@ -320,7 +320,12 @@ const MenuItem = ({
             ? { paddingVertical: itemPaddingVerticalWithSupporting }
             : { height: dense ? denseItemHeight : itemHeight }),
         },
-        getMenuItemBorderRadius({ theme, selected }),
+        getMenuItemBorderRadius({
+          theme,
+          selected,
+          first: root?.firstItem === itemRef,
+          last: root?.lastItem === itemRef,
+        }),
         containerColor ? { backgroundColor: containerColor } : null,
         style,
       ]}
