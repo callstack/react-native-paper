@@ -607,26 +607,91 @@ it('inherits the vibrant color scheme for items rendered inside a wrapper', asyn
   });
 });
 
-it('rounds items at rest to corner.extra-small', async () => {
-  await render(
-    <Portal.Host>
-      <Menu
-        visible
-        onDismiss={jest.fn()}
-        anchor={<Button mode="outlined">Open menu</Button>}
-      >
-        <Menu.Item onPress={jest.fn()} title="First" testID="first-item" />
-        <Menu.Item onPress={jest.fn()} title="Last" testID="last-item" />
-      </Menu>
-    </Portal.Host>
-  );
+describe('item corners', () => {
+  const outer = LightTheme.shapes.corner.medium;
+  const inner = LightTheme.shapes.corner.extraSmall;
 
-  const radius = LightTheme.shapes.corner.extraSmall;
+  const renderMenu = (items: ComponentProps<typeof Menu.Item>[]) =>
+    render(
+      <Portal.Host>
+        <Menu
+          visible
+          onDismiss={jest.fn()}
+          anchor={<Button mode="outlined">Open menu</Button>}
+        >
+          {items.map((props) => (
+            <Menu.Item key={props.testID} onPress={jest.fn()} {...props} />
+          ))}
+        </Menu>
+      </Portal.Host>
+    );
 
-  expect(screen.getByTestId('first-item')).toHaveStyle({
-    borderRadius: radius,
+  it('rounds the outer corners of the first and last items to corner.medium', async () => {
+    await renderMenu([
+      { title: 'First', testID: 'first' },
+      { title: 'Middle', testID: 'middle' },
+      { title: 'Last', testID: 'last' },
+    ]);
+
+    expect(screen.getByTestId('first')).toHaveStyle({
+      borderRadius: inner,
+      borderTopLeftRadius: outer,
+      borderTopRightRadius: outer,
+    });
+    expect(screen.getByTestId('first')).not.toHaveStyle({
+      borderBottomLeftRadius: outer,
+    });
+    expect(screen.getByTestId('middle')).toHaveStyle({ borderRadius: inner });
+    expect(screen.getByTestId('middle')).not.toHaveStyle({
+      borderTopLeftRadius: outer,
+    });
+    expect(screen.getByTestId('middle')).not.toHaveStyle({
+      borderBottomLeftRadius: outer,
+    });
+    expect(screen.getByTestId('last')).toHaveStyle({
+      borderRadius: inner,
+      borderBottomLeftRadius: outer,
+      borderBottomRightRadius: outer,
+    });
+    expect(screen.getByTestId('last')).not.toHaveStyle({
+      borderTopLeftRadius: outer,
+    });
   });
-  expect(screen.getByTestId('last-item')).toHaveStyle({ borderRadius: radius });
+
+  it('rounds every corner of an only item to corner.medium', async () => {
+    await renderMenu([{ title: 'Only', testID: 'only' }]);
+
+    expect(screen.getByTestId('only')).toHaveStyle({ borderRadius: outer });
+  });
+
+  it('counts disabled items as first and last', async () => {
+    await renderMenu([
+      { title: 'First', testID: 'first', disabled: true },
+      { title: 'Middle', testID: 'middle' },
+      { title: 'Last', testID: 'last', disabled: true },
+    ]);
+
+    expect(screen.getByTestId('first')).toHaveStyle({
+      borderTopLeftRadius: outer,
+    });
+    expect(screen.getByTestId('middle')).toHaveStyle({ borderRadius: inner });
+    expect(screen.getByTestId('middle')).not.toHaveStyle({
+      borderTopLeftRadius: outer,
+    });
+    expect(screen.getByTestId('last')).toHaveStyle({
+      borderBottomLeftRadius: outer,
+    });
+  });
+
+  it('keeps corner.medium on every corner of a selected middle item', async () => {
+    await renderMenu([
+      { title: 'First', testID: 'first' },
+      { title: 'Middle', testID: 'middle', selected: true },
+      { title: 'Last', testID: 'last' },
+    ]);
+
+    expect(screen.getByTestId('middle')).toHaveStyle({ borderRadius: outer });
+  });
 });
 
 it('still renders Divider between items', async () => {

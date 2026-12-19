@@ -346,6 +346,22 @@ describe('Menu shape tokens', () => {
     expect(getMenuItemBorderRadius({ theme, selected: true })).toEqual({
       borderRadius: theme.shapes.corner.medium,
     });
+    expect(getMenuItemBorderRadius({ theme, first: true })).toEqual({
+      borderRadius: theme.shapes.corner.extraSmall,
+      borderTopLeftRadius: theme.shapes.corner.medium,
+      borderTopRightRadius: theme.shapes.corner.medium,
+    });
+    expect(getMenuItemBorderRadius({ theme, last: true })).toEqual({
+      borderRadius: theme.shapes.corner.extraSmall,
+      borderBottomLeftRadius: theme.shapes.corner.medium,
+      borderBottomRightRadius: theme.shapes.corner.medium,
+    });
+    expect(getMenuItemBorderRadius({ theme, first: true, last: true })).toEqual(
+      { borderRadius: theme.shapes.corner.medium }
+    );
+    expect(
+      getMenuItemBorderRadius({ theme, first: true, selected: true })
+    ).toEqual({ borderRadius: theme.shapes.corner.medium });
     expect(theme.shapes.corner.extraSmall).toBe(4);
     expect(theme.shapes.corner.medium).toBe(12);
   });

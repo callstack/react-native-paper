@@ -115,20 +115,47 @@ export const getContentMaxWidth = ({
 
 /**
  * Per-item corner radius. Spec: corner.extra-small at rest, corner.medium when
- * selected.
+ * selected. The first item's top corners and the last item's bottom corners
+ * are corner.medium too, so they follow the container's rounded ends.
  */
 export const getMenuItemBorderRadius = ({
   theme,
   selected,
+  first,
+  last,
 }: {
   theme: InternalTheme;
   selected?: boolean;
-}): ViewStyle => ({
-  borderRadius: resolveCornerRadius(
-    theme,
-    selected ? MenuTokens.shapes.itemSelected : MenuTokens.shapes.item
-  ),
-});
+  first?: boolean;
+  last?: boolean;
+}): ViewStyle => {
+  const outer = resolveCornerRadius(theme, MenuTokens.shapes.itemOuter);
+  const inner = resolveCornerRadius(theme, MenuTokens.shapes.item);
+
+  if (selected) {
+    return {
+      borderRadius: resolveCornerRadius(theme, MenuTokens.shapes.itemSelected),
+    };
+  }
+  if (first && last) {
+    return { borderRadius: outer };
+  }
+  if (first) {
+    return {
+      borderRadius: inner,
+      borderTopLeftRadius: outer,
+      borderTopRightRadius: outer,
+    };
+  }
+  if (last) {
+    return {
+      borderRadius: inner,
+      borderBottomLeftRadius: outer,
+      borderBottomRightRadius: outer,
+    };
+  }
+  return { borderRadius: inner };
+};
 
 export const getMenuContainerBorderRadius = (theme: InternalTheme): number =>
   resolveCornerRadius(theme, MenuTokens.shapes.container);

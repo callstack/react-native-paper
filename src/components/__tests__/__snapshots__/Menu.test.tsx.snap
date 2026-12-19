@@ -678,6 +678,8 @@ exports[`renders visible menu 1`] = `
                     },
                     {
                       "borderRadius": 4,
+                      "borderTopLeftRadius": 12,
+                      "borderTopRightRadius": 12,
                     },
                     null,
                     undefined,
@@ -807,6 +809,8 @@ exports[`renders visible menu 1`] = `
                       "paddingHorizontal": 12,
                     },
                     {
+                      "borderBottomLeftRadius": 12,
+                      "borderBottomRightRadius": 12,
                       "borderRadius": 4,
                     },
                     null,
@@ -1367,6 +1371,8 @@ exports[`respects anchorPosition bottom 1`] = `
                     },
                     {
                       "borderRadius": 4,
+                      "borderTopLeftRadius": 12,
+                      "borderTopRightRadius": 12,
                     },
                     null,
                     undefined,
@@ -1496,6 +1502,8 @@ exports[`respects anchorPosition bottom 1`] = `
                       "paddingHorizontal": 12,
                     },
                     {
+                      "borderBottomLeftRadius": 12,
+                      "borderBottomRightRadius": 12,
                       "borderRadius": 4,
                     },
                     null,
@@ -2056,6 +2064,8 @@ exports[`uses the default anchorPosition of top 1`] = `
                     },
                     {
                       "borderRadius": 4,
+                      "borderTopLeftRadius": 12,
+                      "borderTopRightRadius": 12,
                     },
                     null,
                     undefined,
@@ -2185,6 +2195,8 @@ exports[`uses the default anchorPosition of top 1`] = `
                       "paddingHorizontal": 12,
                     },
                     {
+                      "borderBottomLeftRadius": 12,
+                      "borderBottomRightRadius": 12,
                       "borderRadius": 4,
                     },
                     null,
