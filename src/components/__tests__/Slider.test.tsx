@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { Platform } from 'react-native';
 
 import {
@@ -8,9 +9,14 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { LocaleProvider } from '../../core/locale';
-import { fireEvent, render, screen } from '../../test-utils';
+import {
+  fireEvent,
+  render as renderWithProviders,
+  screen,
+} from '../../test-utils';
 import RangeSlider from '../Slider/RangeSlider';
 import Slider from '../Slider/Slider';
 import {
@@ -20,6 +26,10 @@ import {
   getValueFromRatio,
   snapToStep,
 } from '../Slider/utils';
+
+// Gesture Handler requires its root view above every GestureDetector.
+const render = (ui: React.ReactElement) =>
+  renderWithProviders(<GestureHandlerRootView>{ui}</GestureHandlerRootView>);
 
 describe('Slider utilities', () => {
   it('clamps values within min and max', () => {
@@ -185,14 +195,14 @@ describe('Slider interaction (web keyboard navigation)', () => {
 
     const slider = screen.getByRole('slider');
     await fireEvent(slider, 'keyDown', {
-      key: 'ArrowRight',
+      nativeEvent: { key: 'ArrowRight' },
       preventDefault: jest.fn(),
     });
     expect(onValueChange).toHaveBeenCalledWith(55);
     expect(onSlidingComplete).toHaveBeenCalledWith(55);
 
     await fireEvent(slider, 'keyDown', {
-      key: 'ArrowLeft',
+      nativeEvent: { key: 'ArrowLeft' },
       preventDefault: jest.fn(),
     });
     expect(onValueChange).toHaveBeenCalledWith(50);
@@ -213,13 +223,13 @@ describe('Slider interaction (web keyboard navigation)', () => {
 
     const slider = screen.getByRole('slider');
     await fireEvent(slider, 'keyDown', {
-      key: 'Home',
+      nativeEvent: { key: 'Home' },
       preventDefault: jest.fn(),
     });
     expect(onValueChange).toHaveBeenCalledWith(0);
 
     await fireEvent(slider, 'keyDown', {
-      key: 'End',
+      nativeEvent: { key: 'End' },
       preventDefault: jest.fn(),
     });
     expect(onValueChange).toHaveBeenCalledWith(100);
@@ -240,7 +250,7 @@ describe('Slider interaction (web keyboard navigation)', () => {
 
     const slider = screen.getByRole('slider');
     await fireEvent(slider, 'keyDown', {
-      key: 'ArrowRight',
+      nativeEvent: { key: 'ArrowRight' },
       preventDefault: jest.fn(),
     });
     expect(onValueChange).not.toHaveBeenCalled();
@@ -265,7 +275,7 @@ describe('Slider interaction (web keyboard navigation)', () => {
 
     const slider = screen.getByRole('slider');
     await fireEvent(slider, 'keyDown', {
-      key: 'ArrowRight',
+      nativeEvent: { key: 'ArrowRight' },
       preventDefault: jest.fn(),
     });
     // In RTL, ArrowRight points towards 0 (start at right), so value decreases
@@ -273,21 +283,21 @@ describe('Slider interaction (web keyboard navigation)', () => {
     expect(onSlidingComplete).toHaveBeenCalledWith(45);
 
     await fireEvent(slider, 'keyDown', {
-      key: 'ArrowLeft',
+      nativeEvent: { key: 'ArrowLeft' },
       preventDefault: jest.fn(),
     });
     // In RTL, ArrowLeft points towards 100 (end at left), so value increases
     expect(onValueChange).toHaveBeenCalledWith(50);
 
     await fireEvent(slider, 'keyDown', {
-      key: 'ArrowUp',
+      nativeEvent: { key: 'ArrowUp' },
       preventDefault: jest.fn(),
     });
     // ArrowUp always increments regardless of RTL
     expect(onValueChange).toHaveBeenCalledWith(55);
 
     await fireEvent(slider, 'keyDown', {
-      key: 'ArrowDown',
+      nativeEvent: { key: 'ArrowDown' },
       preventDefault: jest.fn(),
     });
     // ArrowDown always decrements regardless of RTL
@@ -360,7 +370,7 @@ describe('RangeSlider interaction (keyboard navigation & accessibility actions)'
 
     // Move start thumb right
     await fireEvent(startThumb, 'keyDown', {
-      key: 'ArrowRight',
+      nativeEvent: { key: 'ArrowRight' },
       preventDefault: jest.fn(),
     });
     expect(onValueChange).toHaveBeenCalledWith([35, 70]);
@@ -368,14 +378,14 @@ describe('RangeSlider interaction (keyboard navigation & accessibility actions)'
 
     // Move end thumb left
     await fireEvent(endThumb, 'keyDown', {
-      key: 'ArrowLeft',
+      nativeEvent: { key: 'ArrowLeft' },
       preventDefault: jest.fn(),
     });
     expect(onValueChange).toHaveBeenCalledWith([35, 65]);
 
     // Move start thumb to End (should clamp to endThumb - minSeparation = 65 - 10 = 55)
     await fireEvent(startThumb, 'keyDown', {
-      key: 'End',
+      nativeEvent: { key: 'End' },
       preventDefault: jest.fn(),
     });
     expect(onValueChange).toHaveBeenCalledWith([55, 65]);

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {
   type LayoutChangeEvent,
+  type NativeSyntheticEvent,
   Platform,
   StyleSheet,
   type StyleProp,
@@ -33,6 +34,9 @@ import { cornerFull } from '../../theme/tokens/sys/shape';
 import type { ThemeProp } from '../../theme/types';
 import Icon, { type IconSource } from '../Icon';
 import Text from '../Typography/Text';
+
+// Web only: React Native Web passes the DOM key in `nativeEvent.key`.
+type KeyDownEvent = NativeSyntheticEvent<{ key: string }>;
 
 export type Props = {
   /**
@@ -604,32 +608,33 @@ const RangeSlider = ({
   );
 
   const handleStartKeyDown = React.useCallback(
-    (e: React.KeyboardEvent) => {
+    (e: KeyDownEvent) => {
       if (disabled) return;
+      const { key } = e.nativeEvent;
       const stepVal = step ?? (max - min) / 100;
       let next = currentValues[0];
-      if (e.key === 'ArrowRight') {
+      if (key === 'ArrowRight') {
         next = isRTL ? next - stepVal : next + stepVal;
         e.preventDefault();
-      } else if (e.key === 'ArrowLeft') {
+      } else if (key === 'ArrowLeft') {
         next = isRTL ? next + stepVal : next - stepVal;
         e.preventDefault();
-      } else if (e.key === 'ArrowUp') {
+      } else if (key === 'ArrowUp') {
         next = next + stepVal;
         e.preventDefault();
-      } else if (e.key === 'ArrowDown') {
+      } else if (key === 'ArrowDown') {
         next = next - stepVal;
         e.preventDefault();
-      } else if (e.key === 'Home') {
+      } else if (key === 'Home') {
         next = min;
         e.preventDefault();
-      } else if (e.key === 'End') {
+      } else if (key === 'End') {
         next = currentValues[1] - minSeparation;
         e.preventDefault();
-      } else if (e.key === 'PageUp') {
+      } else if (key === 'PageUp') {
         next = next + stepVal * 10;
         e.preventDefault();
-      } else if (e.key === 'PageDown') {
+      } else if (key === 'PageDown') {
         next = next - stepVal * 10;
         e.preventDefault();
       }
@@ -662,32 +667,33 @@ const RangeSlider = ({
   );
 
   const handleEndKeyDown = React.useCallback(
-    (e: React.KeyboardEvent) => {
+    (e: KeyDownEvent) => {
       if (disabled) return;
+      const { key } = e.nativeEvent;
       const stepVal = step ?? (max - min) / 100;
       let next = currentValues[1];
-      if (e.key === 'ArrowRight') {
+      if (key === 'ArrowRight') {
         next = isRTL ? next - stepVal : next + stepVal;
         e.preventDefault();
-      } else if (e.key === 'ArrowLeft') {
+      } else if (key === 'ArrowLeft') {
         next = isRTL ? next + stepVal : next - stepVal;
         e.preventDefault();
-      } else if (e.key === 'ArrowUp') {
+      } else if (key === 'ArrowUp') {
         next = next + stepVal;
         e.preventDefault();
-      } else if (e.key === 'ArrowDown') {
+      } else if (key === 'ArrowDown') {
         next = next - stepVal;
         e.preventDefault();
-      } else if (e.key === 'Home') {
+      } else if (key === 'Home') {
         next = currentValues[0] + minSeparation;
         e.preventDefault();
-      } else if (e.key === 'End') {
+      } else if (key === 'End') {
         next = max;
         e.preventDefault();
-      } else if (e.key === 'PageUp') {
+      } else if (key === 'PageUp') {
         next = next + stepVal * 10;
         e.preventDefault();
-      } else if (e.key === 'PageDown') {
+      } else if (key === 'PageDown') {
         next = next - stepVal * 10;
         e.preventDefault();
       }

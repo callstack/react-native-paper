@@ -46,7 +46,7 @@ const SliderExample = () => {
   return (
     <ScreenWrapper contentContainerStyle={styles.container}>
       {/* Intro Header */}
-      <Surface style={styles.headerSurface} elevation={1}>
+      <Surface style={styles.headerSurface} elevation={1} borderRadius={12}>
         <Text variant="headlineSmall" style={styles.title}>
           Material Design 3 Sliders
         </Text>
@@ -66,225 +66,249 @@ const SliderExample = () => {
       <Divider style={styles.divider} />
 
       {/* 1. Continuous Slider */}
-      <Card style={styles.card} mode="outlined">
-        <Card.Title
-          title="Continuous (Standard)"
-          subtitle={`Current Value: ${Math.round(continuousVal)}`}
-        />
-        <Card.Content>
-          <Text variant="bodySmall" style={styles.description}>
-            Allows selection of a continuous value along a smooth range.
-          </Text>
-          <Slider
-            value={continuousVal}
-            onValueChange={setContinuousVal}
-            min={0}
-            max={100}
-            disabled={disableAll}
-            formatValueIndicator={(v) => `${Math.round(v)}%`}
-          />
-        </Card.Content>
-      </Card>
+      <Card
+        style={styles.card}
+        variant="outlined"
+        title="Continuous (Standard)"
+        subtitle={`Current Value: ${Math.round(continuousVal)}`}
+        content={
+          <Card.Content>
+            <Text variant="bodySmall" style={styles.description}>
+              Allows selection of a continuous value along a smooth range.
+            </Text>
+            <Slider
+              value={continuousVal}
+              onValueChange={setContinuousVal}
+              min={0}
+              max={100}
+              disabled={disableAll}
+              formatValueIndicator={(v) => `${Math.round(v)}%`}
+            />
+          </Card.Content>
+        }
+      />
 
       {/* 2. Value Indicator Formats & Behaviors */}
-      <Card style={styles.card} mode="outlined">
-        <Card.Title title="Value Indicator Formats & Behaviors" />
-        <Card.Content>
-          <Text variant="bodySmall" style={styles.description}>
-            Always visible label with temperature formatting (°C):
-          </Text>
-          <Slider
-            style={styles.visibleSlider}
-            value={alwaysVisibleVal}
-            onValueChange={setAlwaysVisibleVal}
-            min={15}
-            max={35}
-            step={1}
-            labelBehavior="visible"
-            formatValueIndicator={(v) => `${v}°C`}
-            disabled={disableAll}
-          />
+      <Card
+        style={styles.card}
+        variant="outlined"
+        title="Value Indicator Formats & Behaviors"
+        content={
+          <Card.Content>
+            <Text variant="bodySmall" style={styles.description}>
+              Always visible label with temperature formatting (°C):
+            </Text>
+            <Slider
+              style={styles.visibleSlider}
+              value={alwaysVisibleVal}
+              onValueChange={setAlwaysVisibleVal}
+              min={15}
+              max={35}
+              step={1}
+              labelBehavior="visible"
+              formatValueIndicator={(v) => `${v}°C`}
+              disabled={disableAll}
+            />
 
-          <View style={styles.spacing} />
+            <View style={styles.spacing} />
 
-          <Text variant="bodySmall" style={styles.description}>
-            {'Hidden value indicator (labelBehavior="gone"): '}
-          </Text>
-          <Slider
-            value={temperatureVal}
-            onValueChange={setTemperatureVal}
-            min={0}
-            max={50}
-            labelBehavior="gone"
-            disabled={disableAll}
-          />
-        </Card.Content>
-      </Card>
+            <Text variant="bodySmall" style={styles.description}>
+              {'Hidden value indicator (labelBehavior="gone"): '}
+            </Text>
+            <Slider
+              value={temperatureVal}
+              onValueChange={setTemperatureVal}
+              min={0}
+              max={50}
+              labelBehavior="gone"
+              disabled={disableAll}
+            />
+          </Card.Content>
+        }
+      />
 
       {/* 3. Discrete Slider with Steps & Tick Marks */}
-      <Card style={styles.card} mode="outlined">
-        <Card.Title
-          title="Discrete (Stops & Tick Marks)"
-          subtitle={`Current Value: ${discreteVal} (Step: 10)`}
-        />
-        <Card.Content>
-          <Text variant="bodySmall" style={styles.description}>
-            Restricts selection to predetermined steps with M3 stop indicators.
-          </Text>
-          <Slider
-            value={discreteVal}
-            onValueChange={setDiscreteVal}
-            min={0}
-            max={100}
-            step={10}
-            showTickMarks
-            disabled={disableAll}
-            formatValueIndicator={(v) => `${v}`}
-          />
-        </Card.Content>
-      </Card>
+      <Card
+        style={styles.card}
+        variant="outlined"
+        title="Discrete (Stops & Tick Marks)"
+        subtitle={`Current Value: ${discreteVal} (Step: 10)`}
+        content={
+          <Card.Content>
+            <Text variant="bodySmall" style={styles.description}>
+              Restricts selection to predetermined steps with M3 stop
+              indicators.
+            </Text>
+            <Slider
+              value={discreteVal}
+              onValueChange={setDiscreteVal}
+              min={0}
+              max={100}
+              step={10}
+              showTickMarks
+              disabled={disableAll}
+              formatValueIndicator={(v) => `${v}`}
+            />
+          </Card.Content>
+        }
+      />
 
       {/* 3. Centered Slider */}
-      <Card style={styles.card} mode="outlined">
-        <Card.Title
-          title="Centered Slider"
-          subtitle={`Balance: ${centeredVal > 0 ? `+${centeredVal}` : centeredVal}`}
-        />
-        <Card.Content>
-          <Text variant="bodySmall" style={styles.description}>
-            Active track originates from the center (origin: 0, range: -50 to
-            +50).
-          </Text>
-          <Slider
-            value={centeredVal}
-            onValueChange={setCenteredVal}
-            min={-50}
-            max={50}
-            step={5}
-            centered
-            origin={0}
-            showTickMarks
-            disabled={disableAll}
-            formatValueIndicator={(v) => (v > 0 ? `+${v} dB` : `${v} dB`)}
-          />
-        </Card.Content>
-      </Card>
+      <Card
+        style={styles.card}
+        variant="outlined"
+        title="Centered Slider"
+        subtitle={`Balance: ${centeredVal > 0 ? `+${centeredVal}` : centeredVal}`}
+        content={
+          <Card.Content>
+            <Text variant="bodySmall" style={styles.description}>
+              Active track originates from the center (origin: 0, range: -50 to
+              +50).
+            </Text>
+            <Slider
+              value={centeredVal}
+              onValueChange={setCenteredVal}
+              min={-50}
+              max={50}
+              step={5}
+              centered
+              origin={0}
+              showTickMarks
+              disabled={disableAll}
+              formatValueIndicator={(v) => (v > 0 ? `+${v} dB` : `${v} dB`)}
+            />
+          </Card.Content>
+        }
+      />
 
       {/* 4. Range Slider */}
-      <Card style={styles.card} mode="outlined">
-        <Card.Title
-          title="Range Slider (Dual Thumbs)"
-          subtitle={`Selected: $${rangeVals[0]} – $${rangeVals[1]}`}
-        />
-        <Card.Content>
-          <Text variant="bodySmall" style={styles.description}>
-            Selects a minimum and maximum range between two independent handles.
-          </Text>
-          <RangeSlider
-            values={rangeVals}
-            onValueChange={setRangeVals}
-            min={0}
-            max={100}
-            step={5}
-            minSeparation={10}
-            showTickMarks
-            disabled={disableAll}
-            formatValueIndicator={(v) => `$${v}`}
-          />
-        </Card.Content>
-      </Card>
+      <Card
+        style={styles.card}
+        variant="outlined"
+        title="Range Slider (Dual Thumbs)"
+        subtitle={`Selected: $${rangeVals[0]} – $${rangeVals[1]}`}
+        content={
+          <Card.Content>
+            <Text variant="bodySmall" style={styles.description}>
+              Selects a minimum and maximum range between two independent
+              handles.
+            </Text>
+            <RangeSlider
+              values={rangeVals}
+              onValueChange={setRangeVals}
+              min={0}
+              max={100}
+              step={5}
+              minSeparation={10}
+              showTickMarks
+              disabled={disableAll}
+              formatValueIndicator={(v) => `$${v}`}
+            />
+          </Card.Content>
+        }
+      />
 
       {/* 5. With Icons */}
-      <Card style={styles.card} mode="outlined">
-        <Card.Title title="With Leading & Trailing Icons" />
-        <Card.Content>
-          <Text variant="bodySmall" style={styles.description}>
-            Volume control:
-          </Text>
-          <Slider
-            value={volumeVal}
-            onValueChange={setVolumeVal}
-            min={0}
-            max={100}
-            startIcon="volume-low"
-            endIcon="volume-high"
-            disabled={disableAll}
-            formatValueIndicator={(v) => `${Math.round(v)}%`}
-          />
+      <Card
+        style={styles.card}
+        variant="outlined"
+        title="With Leading & Trailing Icons"
+        content={
+          <Card.Content>
+            <Text variant="bodySmall" style={styles.description}>
+              Volume control:
+            </Text>
+            <Slider
+              value={volumeVal}
+              onValueChange={setVolumeVal}
+              min={0}
+              max={100}
+              startIcon="volume-low"
+              endIcon="volume-high"
+              disabled={disableAll}
+              formatValueIndicator={(v) => `${Math.round(v)}%`}
+            />
 
-          <View style={styles.spacing} />
+            <View style={styles.spacing} />
 
-          <Text variant="bodySmall" style={styles.description}>
-            Display brightness:
-          </Text>
-          <Slider
-            value={brightnessVal}
-            onValueChange={setBrightnessVal}
-            min={10}
-            max={100}
-            startIcon="brightness-4"
-            endIcon="brightness-7"
-            disabled={disableAll}
-            formatValueIndicator={(v) => `${Math.round(v)}%`}
-          />
-        </Card.Content>
-      </Card>
+            <Text variant="bodySmall" style={styles.description}>
+              Display brightness:
+            </Text>
+            <Slider
+              value={brightnessVal}
+              onValueChange={setBrightnessVal}
+              min={10}
+              max={100}
+              startIcon="brightness-4"
+              endIcon="brightness-7"
+              disabled={disableAll}
+              formatValueIndicator={(v) => `${Math.round(v)}%`}
+            />
+          </Card.Content>
+        }
+      />
 
       {/* 7. Theming & Custom Colors */}
-      <Card style={styles.card} mode="outlined">
-        <Card.Title
-          title="Theming (Tertiary Scheme)"
-          subtitle={`Value: ${tertiaryVal}`}
-        />
-        <Card.Content>
-          <Text variant="bodySmall" style={styles.description}>
-            Custom theme with tertiary color roles and step ticks:
-          </Text>
-          <Slider
-            value={tertiaryVal}
-            onValueChange={setTertiaryVal}
-            min={0}
-            max={100}
-            step={10}
-            showTickMarks
-            theme={tertiaryTheme}
-            disabled={disableAll}
-            formatValueIndicator={(v) => `${v}`}
-          />
-        </Card.Content>
-      </Card>
+      <Card
+        style={styles.card}
+        variant="outlined"
+        title="Theming (Tertiary Scheme)"
+        subtitle={`Value: ${tertiaryVal}`}
+        content={
+          <Card.Content>
+            <Text variant="bodySmall" style={styles.description}>
+              Custom theme with tertiary color roles and step ticks:
+            </Text>
+            <Slider
+              value={tertiaryVal}
+              onValueChange={setTertiaryVal}
+              min={0}
+              max={100}
+              step={10}
+              showTickMarks
+              theme={tertiaryTheme}
+              disabled={disableAll}
+              formatValueIndicator={(v) => `${v}`}
+            />
+          </Card.Content>
+        }
+      />
 
       {/* 8. Disabled State Showcase */}
-      <Card style={styles.card} mode="outlined">
-        <Card.Title title="Disabled States" />
-        <Card.Content>
-          <Text variant="bodySmall" style={styles.description}>
-            Disabled Continuous:
-          </Text>
-          <Slider value={40} disabled />
+      <Card
+        style={styles.card}
+        variant="outlined"
+        title="Disabled States"
+        content={
+          <Card.Content>
+            <Text variant="bodySmall" style={styles.description}>
+              Disabled Continuous:
+            </Text>
+            <Slider value={40} disabled />
 
-          <View style={styles.spacing} />
+            <View style={styles.spacing} />
 
-          <Text variant="bodySmall" style={styles.description}>
-            Disabled Discrete with Ticks:
-          </Text>
-          <Slider
-            value={60}
-            min={0}
-            max={100}
-            step={20}
-            showTickMarks
-            disabled
-          />
+            <Text variant="bodySmall" style={styles.description}>
+              Disabled Discrete with Ticks:
+            </Text>
+            <Slider
+              value={60}
+              min={0}
+              max={100}
+              step={20}
+              showTickMarks
+              disabled
+            />
 
-          <View style={styles.spacing} />
+            <View style={styles.spacing} />
 
-          <Text variant="bodySmall" style={styles.description}>
-            Disabled Range:
-          </Text>
-          <RangeSlider values={[30, 70]} min={0} max={100} disabled />
-        </Card.Content>
-      </Card>
+            <Text variant="bodySmall" style={styles.description}>
+              Disabled Range:
+            </Text>
+            <RangeSlider values={[30, 70]} min={0} max={100} disabled />
+          </Card.Content>
+        }
+      />
     </ScreenWrapper>
   );
 };
@@ -298,7 +322,6 @@ const styles = StyleSheet.create({
   },
   headerSurface: {
     padding: 16,
-    borderRadius: 12,
     marginBottom: 16,
   },
   title: {
