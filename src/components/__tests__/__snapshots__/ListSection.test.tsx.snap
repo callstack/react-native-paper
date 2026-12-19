@@ -12,9 +12,6 @@ exports[`renders list section with custom title style 1`] = `
   }
   theme={
     {
-      "animation": {
-        "scale": 1,
-      },
       "colors": {
         "background": "rgba(254, 247, 255, 1)",
         "elevation": {
@@ -59,7 +56,6 @@ exports[`renders list section with custom title style 1`] = `
         "secondaryFixed": "rgba(232, 222, 248, 1)",
         "secondaryFixedDim": "rgba(204, 194, 220, 1)",
         "shadow": "rgba(0, 0, 0, 1)",
-        "stateLayerPressed": "rgba(29, 27, 32, 0.1)",
         "surface": "rgba(254, 247, 255, 1)",
         "surfaceBright": "rgba(254, 247, 255, 1)",
         "surfaceContainer": "rgba(243, 237, 247, 1)",
@@ -75,14 +71,6 @@ exports[`renders list section with custom title style 1`] = `
         "tertiaryFixedDim": "rgba(239, 184, 200, 1)",
       },
       "dark": false,
-      "elevation": {
-        "level0": 0,
-        "level1": 1,
-        "level2": 2,
-        "level3": 3,
-        "level4": 4,
-        "level5": 5,
-      },
       "fonts": {
         "bodyLarge": {
           "fontFamily": "System",
@@ -454,42 +442,25 @@ exports[`renders list section with custom title style 1`] = `
     Some title
   </Text>
   <View
-    accessibilityState={
-      {
-        "busy": undefined,
-        "checked": undefined,
-        "disabled": true,
-        "expanded": undefined,
-        "selected": undefined,
-      }
-    }
-    accessibilityValue={
-      {
-        "max": undefined,
-        "min": undefined,
-        "now": undefined,
-        "text": undefined,
-      }
-    }
     accessible={true}
-    collapsable={false}
-    focusable={true}
-    onBlur={[Function]}
-    onClick={[Function]}
-    onFocus={[Function]}
-    onResponderGrant={[Function]}
-    onResponderMove={[Function]}
-    onResponderRelease={[Function]}
-    onResponderTerminate={[Function]}
-    onResponderTerminationRequest={[Function]}
-    onStartShouldSetResponder={[Function]}
     style={
       [
         false,
         [
+          [
+            {
+              "justifyContent": "center",
+              "paddingEnd": 16,
+              "paddingVertical": 8,
+            },
+            {
+              "minHeight": 56,
+            },
+            false,
+          ],
+          false,
           {
-            "paddingRight": 24,
-            "paddingVertical": 8,
+            "backgroundColor": undefined,
           },
           undefined,
         ],
@@ -502,9 +473,9 @@ exports[`renders list section with custom title style 1`] = `
         [
           {
             "flexDirection": "row",
-            "marginVertical": 6,
             "width": "100%",
           },
+          null,
           undefined,
         ]
       }
@@ -519,8 +490,8 @@ exports[`renders list section with custom title style 1`] = `
             },
             {
               "alignSelf": "center",
-              "marginLeft": 16,
-              "marginRight": 0,
+              "marginEnd": 0,
+              "marginStart": 16,
               "marginVertical": 0,
             },
           ]
@@ -560,7 +531,7 @@ exports[`renders list section with custom title style 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -581,21 +552,22 @@ exports[`renders list section with custom title style 1`] = `
               },
               {
                 "color": "rgba(29, 27, 32, 1)",
-                "fontFamily": "System",
-                "fontWeight": "400",
-                "letterSpacing": 0,
-              },
-              {
                 "writingDirection": "ltr",
               },
               [
                 {
+                  "fontFamily": "System",
                   "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
               ],
             ]
           }
@@ -606,42 +578,25 @@ exports[`renders list section with custom title style 1`] = `
     </View>
   </View>
   <View
-    accessibilityState={
-      {
-        "busy": undefined,
-        "checked": undefined,
-        "disabled": true,
-        "expanded": undefined,
-        "selected": undefined,
-      }
-    }
-    accessibilityValue={
-      {
-        "max": undefined,
-        "min": undefined,
-        "now": undefined,
-        "text": undefined,
-      }
-    }
     accessible={true}
-    collapsable={false}
-    focusable={true}
-    onBlur={[Function]}
-    onClick={[Function]}
-    onFocus={[Function]}
-    onResponderGrant={[Function]}
-    onResponderMove={[Function]}
-    onResponderRelease={[Function]}
-    onResponderTerminate={[Function]}
-    onResponderTerminationRequest={[Function]}
-    onStartShouldSetResponder={[Function]}
     style={
       [
         false,
         [
+          [
+            {
+              "justifyContent": "center",
+              "paddingEnd": 16,
+              "paddingVertical": 8,
+            },
+            {
+              "minHeight": 56,
+            },
+            false,
+          ],
+          false,
           {
-            "paddingRight": 24,
-            "paddingVertical": 8,
+            "backgroundColor": undefined,
           },
           undefined,
         ],
@@ -654,9 +609,9 @@ exports[`renders list section with custom title style 1`] = `
         [
           {
             "flexDirection": "row",
-            "marginVertical": 6,
             "width": "100%",
           },
+          null,
           undefined,
         ]
       }
@@ -671,8 +626,8 @@ exports[`renders list section with custom title style 1`] = `
             },
             {
               "alignSelf": "center",
-              "marginLeft": 16,
-              "marginRight": 0,
+              "marginEnd": 0,
+              "marginStart": 16,
               "marginVertical": 0,
             },
           ]
@@ -712,7 +667,7 @@ exports[`renders list section with custom title style 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -733,21 +688,22 @@ exports[`renders list section with custom title style 1`] = `
               },
               {
                 "color": "rgba(29, 27, 32, 1)",
-                "fontFamily": "System",
-                "fontWeight": "400",
-                "letterSpacing": 0,
-              },
-              {
                 "writingDirection": "ltr",
               },
               [
                 {
+                  "fontFamily": "System",
                   "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
               ],
             ]
           }
@@ -772,9 +728,6 @@ exports[`renders list section with subheader 1`] = `
   }
   theme={
     {
-      "animation": {
-        "scale": 1,
-      },
       "colors": {
         "background": "rgba(254, 247, 255, 1)",
         "elevation": {
@@ -819,7 +772,6 @@ exports[`renders list section with subheader 1`] = `
         "secondaryFixed": "rgba(232, 222, 248, 1)",
         "secondaryFixedDim": "rgba(204, 194, 220, 1)",
         "shadow": "rgba(0, 0, 0, 1)",
-        "stateLayerPressed": "rgba(29, 27, 32, 0.1)",
         "surface": "rgba(254, 247, 255, 1)",
         "surfaceBright": "rgba(254, 247, 255, 1)",
         "surfaceContainer": "rgba(243, 237, 247, 1)",
@@ -835,14 +787,6 @@ exports[`renders list section with subheader 1`] = `
         "tertiaryFixedDim": "rgba(239, 184, 200, 1)",
       },
       "dark": false,
-      "elevation": {
-        "level0": 0,
-        "level1": 1,
-        "level2": 2,
-        "level3": 3,
-        "level4": 4,
-        "level5": 5,
-      },
       "fonts": {
         "bodyLarge": {
           "fontFamily": "System",
@@ -1212,42 +1156,25 @@ exports[`renders list section with subheader 1`] = `
     Some title
   </Text>
   <View
-    accessibilityState={
-      {
-        "busy": undefined,
-        "checked": undefined,
-        "disabled": true,
-        "expanded": undefined,
-        "selected": undefined,
-      }
-    }
-    accessibilityValue={
-      {
-        "max": undefined,
-        "min": undefined,
-        "now": undefined,
-        "text": undefined,
-      }
-    }
     accessible={true}
-    collapsable={false}
-    focusable={true}
-    onBlur={[Function]}
-    onClick={[Function]}
-    onFocus={[Function]}
-    onResponderGrant={[Function]}
-    onResponderMove={[Function]}
-    onResponderRelease={[Function]}
-    onResponderTerminate={[Function]}
-    onResponderTerminationRequest={[Function]}
-    onStartShouldSetResponder={[Function]}
     style={
       [
         false,
         [
+          [
+            {
+              "justifyContent": "center",
+              "paddingEnd": 16,
+              "paddingVertical": 8,
+            },
+            {
+              "minHeight": 56,
+            },
+            false,
+          ],
+          false,
           {
-            "paddingRight": 24,
-            "paddingVertical": 8,
+            "backgroundColor": undefined,
           },
           undefined,
         ],
@@ -1260,9 +1187,9 @@ exports[`renders list section with subheader 1`] = `
         [
           {
             "flexDirection": "row",
-            "marginVertical": 6,
             "width": "100%",
           },
+          null,
           undefined,
         ]
       }
@@ -1277,8 +1204,8 @@ exports[`renders list section with subheader 1`] = `
             },
             {
               "alignSelf": "center",
-              "marginLeft": 16,
-              "marginRight": 0,
+              "marginEnd": 0,
+              "marginStart": 16,
               "marginVertical": 0,
             },
           ]
@@ -1318,7 +1245,7 @@ exports[`renders list section with subheader 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -1339,21 +1266,22 @@ exports[`renders list section with subheader 1`] = `
               },
               {
                 "color": "rgba(29, 27, 32, 1)",
-                "fontFamily": "System",
-                "fontWeight": "400",
-                "letterSpacing": 0,
-              },
-              {
                 "writingDirection": "ltr",
               },
               [
                 {
+                  "fontFamily": "System",
                   "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
               ],
             ]
           }
@@ -1364,42 +1292,25 @@ exports[`renders list section with subheader 1`] = `
     </View>
   </View>
   <View
-    accessibilityState={
-      {
-        "busy": undefined,
-        "checked": undefined,
-        "disabled": true,
-        "expanded": undefined,
-        "selected": undefined,
-      }
-    }
-    accessibilityValue={
-      {
-        "max": undefined,
-        "min": undefined,
-        "now": undefined,
-        "text": undefined,
-      }
-    }
     accessible={true}
-    collapsable={false}
-    focusable={true}
-    onBlur={[Function]}
-    onClick={[Function]}
-    onFocus={[Function]}
-    onResponderGrant={[Function]}
-    onResponderMove={[Function]}
-    onResponderRelease={[Function]}
-    onResponderTerminate={[Function]}
-    onResponderTerminationRequest={[Function]}
-    onStartShouldSetResponder={[Function]}
     style={
       [
         false,
         [
+          [
+            {
+              "justifyContent": "center",
+              "paddingEnd": 16,
+              "paddingVertical": 8,
+            },
+            {
+              "minHeight": 56,
+            },
+            false,
+          ],
+          false,
           {
-            "paddingRight": 24,
-            "paddingVertical": 8,
+            "backgroundColor": undefined,
           },
           undefined,
         ],
@@ -1412,9 +1323,9 @@ exports[`renders list section with subheader 1`] = `
         [
           {
             "flexDirection": "row",
-            "marginVertical": 6,
             "width": "100%",
           },
+          null,
           undefined,
         ]
       }
@@ -1429,8 +1340,8 @@ exports[`renders list section with subheader 1`] = `
             },
             {
               "alignSelf": "center",
-              "marginLeft": 16,
-              "marginRight": 0,
+              "marginEnd": 0,
+              "marginStart": 16,
               "marginVertical": 0,
             },
           ]
@@ -1470,7 +1381,7 @@ exports[`renders list section with subheader 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -1491,21 +1402,22 @@ exports[`renders list section with subheader 1`] = `
               },
               {
                 "color": "rgba(29, 27, 32, 1)",
-                "fontFamily": "System",
-                "fontWeight": "400",
-                "letterSpacing": 0,
-              },
-              {
                 "writingDirection": "ltr",
               },
               [
                 {
+                  "fontFamily": "System",
                   "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
               ],
             ]
           }
@@ -1530,9 +1442,6 @@ exports[`renders list section without subheader 1`] = `
   }
   theme={
     {
-      "animation": {
-        "scale": 1,
-      },
       "colors": {
         "background": "rgba(254, 247, 255, 1)",
         "elevation": {
@@ -1577,7 +1486,6 @@ exports[`renders list section without subheader 1`] = `
         "secondaryFixed": "rgba(232, 222, 248, 1)",
         "secondaryFixedDim": "rgba(204, 194, 220, 1)",
         "shadow": "rgba(0, 0, 0, 1)",
-        "stateLayerPressed": "rgba(29, 27, 32, 0.1)",
         "surface": "rgba(254, 247, 255, 1)",
         "surfaceBright": "rgba(254, 247, 255, 1)",
         "surfaceContainer": "rgba(243, 237, 247, 1)",
@@ -1593,14 +1501,6 @@ exports[`renders list section without subheader 1`] = `
         "tertiaryFixedDim": "rgba(239, 184, 200, 1)",
       },
       "dark": false,
-      "elevation": {
-        "level0": 0,
-        "level1": 1,
-        "level2": 2,
-        "level3": 3,
-        "level4": 4,
-        "level5": 5,
-      },
       "fonts": {
         "bodyLarge": {
           "fontFamily": "System",
@@ -1930,42 +1830,25 @@ exports[`renders list section without subheader 1`] = `
   }
 >
   <View
-    accessibilityState={
-      {
-        "busy": undefined,
-        "checked": undefined,
-        "disabled": true,
-        "expanded": undefined,
-        "selected": undefined,
-      }
-    }
-    accessibilityValue={
-      {
-        "max": undefined,
-        "min": undefined,
-        "now": undefined,
-        "text": undefined,
-      }
-    }
     accessible={true}
-    collapsable={false}
-    focusable={true}
-    onBlur={[Function]}
-    onClick={[Function]}
-    onFocus={[Function]}
-    onResponderGrant={[Function]}
-    onResponderMove={[Function]}
-    onResponderRelease={[Function]}
-    onResponderTerminate={[Function]}
-    onResponderTerminationRequest={[Function]}
-    onStartShouldSetResponder={[Function]}
     style={
       [
         false,
         [
+          [
+            {
+              "justifyContent": "center",
+              "paddingEnd": 16,
+              "paddingVertical": 8,
+            },
+            {
+              "minHeight": 56,
+            },
+            false,
+          ],
+          false,
           {
-            "paddingRight": 24,
-            "paddingVertical": 8,
+            "backgroundColor": undefined,
           },
           undefined,
         ],
@@ -1978,9 +1861,9 @@ exports[`renders list section without subheader 1`] = `
         [
           {
             "flexDirection": "row",
-            "marginVertical": 6,
             "width": "100%",
           },
+          null,
           undefined,
         ]
       }
@@ -1995,8 +1878,8 @@ exports[`renders list section without subheader 1`] = `
             },
             {
               "alignSelf": "center",
-              "marginLeft": 16,
-              "marginRight": 0,
+              "marginEnd": 0,
+              "marginStart": 16,
               "marginVertical": 0,
             },
           ]
@@ -2036,7 +1919,7 @@ exports[`renders list section without subheader 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -2057,21 +1940,22 @@ exports[`renders list section without subheader 1`] = `
               },
               {
                 "color": "rgba(29, 27, 32, 1)",
-                "fontFamily": "System",
-                "fontWeight": "400",
-                "letterSpacing": 0,
-              },
-              {
                 "writingDirection": "ltr",
               },
               [
                 {
+                  "fontFamily": "System",
                   "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
               ],
             ]
           }
@@ -2082,42 +1966,25 @@ exports[`renders list section without subheader 1`] = `
     </View>
   </View>
   <View
-    accessibilityState={
-      {
-        "busy": undefined,
-        "checked": undefined,
-        "disabled": true,
-        "expanded": undefined,
-        "selected": undefined,
-      }
-    }
-    accessibilityValue={
-      {
-        "max": undefined,
-        "min": undefined,
-        "now": undefined,
-        "text": undefined,
-      }
-    }
     accessible={true}
-    collapsable={false}
-    focusable={true}
-    onBlur={[Function]}
-    onClick={[Function]}
-    onFocus={[Function]}
-    onResponderGrant={[Function]}
-    onResponderMove={[Function]}
-    onResponderRelease={[Function]}
-    onResponderTerminate={[Function]}
-    onResponderTerminationRequest={[Function]}
-    onStartShouldSetResponder={[Function]}
     style={
       [
         false,
         [
+          [
+            {
+              "justifyContent": "center",
+              "paddingEnd": 16,
+              "paddingVertical": 8,
+            },
+            {
+              "minHeight": 56,
+            },
+            false,
+          ],
+          false,
           {
-            "paddingRight": 24,
-            "paddingVertical": 8,
+            "backgroundColor": undefined,
           },
           undefined,
         ],
@@ -2130,9 +1997,9 @@ exports[`renders list section without subheader 1`] = `
         [
           {
             "flexDirection": "row",
-            "marginVertical": 6,
             "width": "100%",
           },
+          null,
           undefined,
         ]
       }
@@ -2147,8 +2014,8 @@ exports[`renders list section without subheader 1`] = `
             },
             {
               "alignSelf": "center",
-              "marginLeft": 16,
-              "marginRight": 0,
+              "marginEnd": 0,
+              "marginStart": 16,
               "marginVertical": 0,
             },
           ]
@@ -2188,7 +2055,7 @@ exports[`renders list section without subheader 1`] = `
         style={
           [
             {
-              "paddingLeft": 16,
+              "paddingStart": 16,
             },
             {
               "flexGrow": 1,
@@ -2209,21 +2076,22 @@ exports[`renders list section without subheader 1`] = `
               },
               {
                 "color": "rgba(29, 27, 32, 1)",
-                "fontFamily": "System",
-                "fontWeight": "400",
-                "letterSpacing": 0,
-              },
-              {
                 "writingDirection": "ltr",
               },
               [
                 {
+                  "fontFamily": "System",
                   "fontSize": 16,
+                  "fontWeight": "400",
+                  "letterSpacing": 0.5,
+                  "lineHeight": 24,
                 },
-                {
-                  "color": "rgba(29, 27, 32, 1)",
-                },
-                undefined,
+                [
+                  {
+                    "color": "rgba(29, 27, 32, 1)",
+                  },
+                  undefined,
+                ],
               ],
             ]
           }

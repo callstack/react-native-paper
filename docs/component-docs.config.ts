@@ -46,10 +46,6 @@ const pages = {
   },
   Badge: 'Badge',
   Banner: 'Banner',
-  BottomNavigation: {
-    BottomNavigation: 'BottomNavigation/BottomNavigation',
-    BottomNavigationBar: 'BottomNavigation/BottomNavigationBar',
-  },
   Button: {
     Button: 'Button/Button',
   },
@@ -77,11 +73,6 @@ const pages = {
   },
   Dialog: {
     Dialog: 'Dialog/Dialog',
-    DialogActions: 'Dialog/DialogActions',
-    DialogContent: 'Dialog/DialogContent',
-    DialogIcon: 'Dialog/DialogIcon',
-    DialogScrollArea: 'Dialog/DialogScrollArea',
-    DialogTitle: 'Dialog/DialogTitle',
   },
   Divider: 'Divider',
   Drawer: {
@@ -115,6 +106,9 @@ const pages = {
     MenuItem: 'Menu/MenuItem',
   },
   Modal: 'Modal',
+  NavigationBar: {
+    NavigationBar: 'NavigationBar/NavigationBar',
+  },
   Portal: {
     Portal: {
       source: 'Portal/Portal',
@@ -125,16 +119,19 @@ const pages = {
   ProgressBar: 'ProgressBar',
   RadioButton: {
     RadioButton: 'RadioButton/RadioButton',
-    RadioButtonAndroid: 'RadioButton/RadioButtonAndroid',
     RadioButtonGroup: 'RadioButton/RadioButtonGroup',
-    RadioButtonIOS: 'RadioButton/RadioButtonIOS',
     RadioButtonItem: 'RadioButton/RadioButtonItem',
   },
-  Searchbar: 'Searchbar',
+  Searchbar: {
+    Searchbar: 'Searchbar/Searchbar',
+    SearchbarResults: 'Searchbar/SearchbarResults',
+  },
   SegmentedButtons: {
     SegmentedButtons: 'SegmentedButtons/SegmentedButtons',
   },
-  Snackbar: 'Snackbar',
+  Snackbar: {
+    Snackbar: 'Snackbar/Snackbar',
+  },
   Surface: 'Surface',
   Switch: {
     Switch: 'Switch/Switch',
@@ -155,6 +152,10 @@ const pages = {
   },
   Tooltip: {
     Tooltip: 'Tooltip/Tooltip',
+    TooltipRich: {
+      source: 'Tooltip/RichTooltip',
+      title: 'Tooltip.Rich',
+    },
   },
   TouchableRipple: {
     TouchableRipple: 'TouchableRipple/TouchableRipple',
@@ -175,10 +176,6 @@ const componentDocsConfig: ComponentDocsConfig = {
       Portal: {
         'Comprehensive Portal example':
           'https://snack.expo.dev/@react-native-paper/more-examples---comprehensive-portal-example',
-      },
-      Snackbar: {
-        'Snackbar rendered regardless of the parent positioning':
-          'https://snack.expo.dev/@react-native-paper/more-examples---snackbar-rendered-regardless-of-the-parent-positioning',
       },
     },
     knownIssues: {},

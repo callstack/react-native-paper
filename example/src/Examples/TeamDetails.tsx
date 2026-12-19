@@ -1,6 +1,5 @@
 import * as React from 'react';
 import {
-  Easing,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -11,7 +10,7 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import {
   Appbar,
-  BottomNavigation,
+  NavigationBar,
   Card,
   Button,
   Text,
@@ -57,12 +56,7 @@ const News = () => {
           style={styles.chipsContainer}
           contentContainerStyle={styles.chipsContent}
         >
-          <Chip
-            selected
-            onPress={() => {}}
-            style={styles.chip}
-            showSelectedOverlay
-          >
+          <Chip selected onPress={() => {}} style={styles.chip}>
             Latest
           </Chip>
           <Chip onPress={() => {}} style={styles.chip}>
@@ -79,41 +73,69 @@ const News = () => {
           </Chip>
         </ScrollView>
         <View style={styles.cardContainer}>
-          <Card style={styles.card} mode="contained">
-            <Card.Cover source={require('../../assets/images/players.jpg')} />
-            <Card.Title
-              title="Winter transfer window"
-              titleVariant="headlineMedium"
-            />
-            <Card.Content>
-              <Text variant="bodyMedium">
-                Which soccer players are switching teams? From the Premier
-                League, La Liga and beyond, here is a list of players on the
-                move this summer.
-              </Text>
-            </Card.Content>
-            <Card.Actions>
-              <Button onPress={() => {}}>Share</Button>
-              <Button onPress={() => {}}>Read more</Button>
-            </Card.Actions>
-          </Card>
-          <Card style={styles.card} mode="contained">
-            <Card.Cover source={require('../../assets/images/players-2.jpg')} />
-            <Card.Title
-              title="John Doe's injury"
-              titleVariant="headlineMedium"
-            />
-            <Card.Content>
-              <Text variant="bodyMedium">
-                Medical tests show that Doe has injured the tendon in his left
-                hamstring, and in the next few days will...
-              </Text>
-            </Card.Content>
-            <Card.Actions>
-              <Button onPress={() => {}}>Share</Button>
-              <Button onPress={() => {}}>Read more</Button>
-            </Card.Actions>
-          </Card>
+          <Card
+            style={styles.card}
+            media={
+              <Card.Cover source={require('../../assets/images/players.jpg')} />
+            }
+            header={
+              <Card.Title
+                title="Winter transfer window"
+                titleVariant="headlineMedium"
+              />
+            }
+            content={
+              <Card.Content>
+                <Text variant="bodyMedium">
+                  Which soccer players are switching teams? From the Premier
+                  League, La Liga and beyond, here is a list of players on the
+                  move this summer.
+                </Text>
+              </Card.Content>
+            }
+            actions={
+              <Card.Actions>
+                <Button mode="outlined" onPress={() => {}}>
+                  Share
+                </Button>
+                <Button mode="filled" onPress={() => {}}>
+                  Read more
+                </Button>
+              </Card.Actions>
+            }
+          />
+          <Card
+            style={styles.card}
+            media={
+              <Card.Cover
+                source={require('../../assets/images/players-2.jpg')}
+              />
+            }
+            header={
+              <Card.Title
+                title="John Doe's injury"
+                titleVariant="headlineMedium"
+              />
+            }
+            content={
+              <Card.Content>
+                <Text variant="bodyMedium">
+                  Medical tests show that Doe has injured the tendon in his left
+                  hamstring, and in the next few days will...
+                </Text>
+              </Card.Content>
+            }
+            actions={
+              <Card.Actions>
+                <Button mode="outlined" onPress={() => {}}>
+                  Share
+                </Button>
+                <Button mode="filled" onPress={() => {}}>
+                  Read more
+                </Button>
+              </Card.Actions>
+            }
+          />
         </View>
       </ScreenWrapper>
       <FAB icon="magnify" onPress={() => {}} visible style={styles.fab} />
@@ -211,20 +233,21 @@ const ThemeBasedOnSourceColor = () => {
           <Appbar.BackAction onPress={() => navigation.goBack()} />
           <Appbar.Content title={headerTitle} />
         </Appbar.Header>
-        <BottomNavigation
+        <View style={styles.scene}>
+          {routes[index].key === 'news' && <News />}
+          {routes[index].key === 'results' && <Results />}
+          {routes[index].key === 'roster' && <Roster />}
+        </View>
+        <NavigationBar
           safeAreaInsets={{ bottom: insets.bottom }}
           navigationState={{ index, routes }}
-          onIndexChange={setIndex}
+          onTabPress={({ route }) => {
+            const nextIndex = routes.findIndex(
+              (tabRoute) => tabRoute.key === route.key
+            );
+            if (nextIndex !== -1 && nextIndex !== index) setIndex(nextIndex);
+          }}
           labelMaxFontSizeMultiplier={2}
-          renderScene={BottomNavigation.SceneMap({
-            news: News,
-            results: Results,
-            roster: Roster,
-          })}
-          sceneAnimationEnabled
-          sceneAnimationType={'opacity'}
-          sceneAnimationEasing={Easing.ease}
-          getLazy={({ route }) => route.key !== 'album'}
         />
       </View>
     </PaperProvider>
@@ -237,6 +260,9 @@ export default ThemeBasedOnSourceColor;
 
 const styles = StyleSheet.create({
   screen: {
+    flex: 1,
+  },
+  scene: {
     flex: 1,
   },
   winner: {

@@ -2,12 +2,16 @@ import * as React from 'react';
 
 import PortalConsumer from './PortalConsumer';
 import PortalHost, { PortalContext } from './PortalHost';
-import { LocaleProvider, useLocale } from '../../core/locale';
+import {
+  DirectionProvider,
+  SubtreeDirectionContext,
+  useLocale,
+} from '../../core/locale';
 import {
   SettingsContext,
   Provider as SettingsProvider,
 } from '../../core/settings';
-import { ThemeProvider, useInternalTheme } from '../../core/theming';
+import { InternalThemeProvider, useInternalTheme } from '../../core/theming';
 import { ReduceMotionContext } from '../../theme/accessibility/ReduceMotionContext';
 import type { ThemeProp } from '../../theme/types';
 
@@ -16,6 +20,12 @@ export type Props = {
    * Content of the `Portal`.
    */
   children: React.ReactNode;
+  /**
+   * Whether the portal hides items below it from screen readers and focus order.
+   *
+   * Ensure it's set to true only when the modal is open.
+   */
+  modal?: boolean;
   /**
    * @optional
    */
@@ -42,20 +52,23 @@ export type Props = {
  * export default MyComponent;
  * ```
  */
-const Portal = ({ children, theme: themeOverrides }: Props) => {
+const Portal = ({ children, modal, theme: themeOverrides }: Props) => {
   const theme = useInternalTheme(themeOverrides);
   const { direction } = useLocale();
+  const setsLayout = React.useContext(SubtreeDirectionContext);
   const settings = React.useContext(SettingsContext);
   const manager = React.useContext(PortalContext);
   const reduceMotion = React.useContext(ReduceMotionContext);
 
   return (
-    <PortalConsumer manager={manager}>
+    <PortalConsumer manager={manager} modal={modal}>
       <SettingsProvider value={settings}>
         <ReduceMotionContext.Provider value={reduceMotion}>
-          <LocaleProvider direction={direction}>
-            <ThemeProvider theme={theme}>{children}</ThemeProvider>
-          </LocaleProvider>
+          <DirectionProvider direction={direction} setsLayout={setsLayout}>
+            <InternalThemeProvider theme={theme}>
+              {children}
+            </InternalThemeProvider>
+          </DirectionProvider>
         </ReduceMotionContext.Provider>
       </SettingsProvider>
     </PortalConsumer>
