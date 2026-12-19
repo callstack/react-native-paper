@@ -464,6 +464,10 @@ const Menu = ({
   }, []);
 
   const attachListeners = React.useCallback(() => {
+    // `show` can run again before the menu has finished opening, for example
+    // when the parent re-renders with a new `anchor`. Drop the earlier
+    // subscription, or it is never removed.
+    dimensionsSubscriptionRef.current?.remove();
     dimensionsSubscriptionRef.current = addEventListener(
       Dimensions,
       'change',
