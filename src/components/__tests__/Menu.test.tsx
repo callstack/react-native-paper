@@ -17,7 +17,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { act, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Reanimated from 'react-native-reanimated';
 
 import PaperProvider from '../../core/PaperProvider';
@@ -1088,3 +1088,84 @@ it.each([
     }
   }
 );
+
+describe('Android menu window', () => {
+  const originalPlatform = Platform.OS;
+
+  beforeEach(() => {
+    Platform.OS = 'android';
+  });
+
+  afterEach(() => {
+    Platform.OS = originalPlatform;
+  });
+
+  const makeMenu = (onDismiss: () => void) => (
+    <Portal.Host>
+      <Menu
+        visible
+        onDismiss={onDismiss}
+        overlayTestID="menu-overlay"
+        anchor={<Button>Open menu</Button>}
+      >
+        <Menu.Item title="Undo" testID="undo" />
+      </Menu>
+    </Portal.Host>
+  );
+
+  // The aria-modal menu hides its sibling backdrop from the default queries.
+  const getOverlay = () =>
+    screen.getByTestId('menu-overlay', { includeHiddenElements: true });
+
+  // RN's `Modal` is the separate window that holds the menu.
+  const getMenuWindow = () => {
+    let node = screen.getByTestId('undo').parent;
+    while (node && node.type !== 'Modal') {
+      node = node.parent;
+    }
+    if (!node) {
+      throw new Error('The menu is not inside a Modal');
+    }
+    return node;
+  };
+
+  it('opens in a window of its own, so keys never reach the screen behind', async () => {
+    await render(makeMenu(jest.fn()));
+
+    expect(getMenuWindow()).toHaveProp('transparent', true);
+  });
+
+  it('closes on Escape and Back, which the window reports as a close request', async () => {
+    const onDismiss = jest.fn();
+    await render(makeMenu(onDismiss));
+
+    await fireEvent(getMenuWindow(), 'requestClose');
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the backdrop out of keyboard focus', async () => {
+    await render(makeMenu(jest.fn()));
+
+    expect(getOverlay()).toHaveProp('accessible', false);
+  });
+
+  it('still closes when TalkBack activates the backdrop', async () => {
+    const onDismiss = jest.fn();
+    await render(makeMenu(onDismiss));
+
+    await fireEvent(getOverlay(), 'accessibilityAction', {
+      nativeEvent: { actionName: 'activate' },
+    });
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the menu in the Portal on iOS', async () => {
+    Platform.OS = 'ios';
+    await render(makeMenu(jest.fn()));
+
+    expect(() => getMenuWindow()).toThrow();
+    expect(getOverlay()).not.toHaveProp('accessible', false);
+  });
+});

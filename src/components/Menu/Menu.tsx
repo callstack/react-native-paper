@@ -4,6 +4,7 @@ import {
   Dimensions,
   findNodeHandle,
   Keyboard,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -12,6 +13,7 @@ import {
 } from 'react-native';
 import type { KeyboardEvent as RNKeyboardEvent } from 'react-native';
 import type {
+  AccessibilityActionEvent,
   ColorValue,
   EmitterSubscription,
   LayoutRectangle,
@@ -142,6 +144,7 @@ const getKeyboardHeight = (fallback: number) =>
   Keyboard.metrics?.()?.height ?? fallback;
 const DEFAULT_ELEVATION: Elevation = MenuTokens.elevation.default;
 const DEFAULT_MODE = 'elevated';
+const OVERLAY_ACTIONS = [{ name: 'activate' }];
 
 const focusFirstDOMNode = (
   el: React.ComponentRef<typeof View> | null | undefined
@@ -208,6 +211,34 @@ const sortInTreeOrder = (refs: MenuItemRef[]) =>
     return position & DOCUMENT_POSITION_PRECEDING ? 1 : 0;
   });
 
+type MenuLayerProps = {
+  onRequestClose: () => void;
+  children: React.ReactNode;
+};
+
+/**
+ * Where the open menu is drawn. On Android it gets its own window, a
+ * transparent `Modal`: a `Portal` shares the screen's window, and React Native
+ * can't keep a hardware keyboard's focus inside part of a window, so Tab and
+ * the arrow keys would move on to the controls behind the menu, and Enter
+ * would press them. The window takes Escape and Back too, through
+ * `onRequestClose`.
+ */
+const MenuLayer = ({ onRequestClose, children }: MenuLayerProps) =>
+  Platform.OS === 'android' ? (
+    <Modal
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onRequestClose}
+    >
+      {children}
+    </Modal>
+  ) : (
+    <Portal>{children}</Portal>
+  );
+
 type AnchorElementProps = { ref?: React.Ref<React.ComponentRef<typeof View>> };
 
 const withAnchorRef = (
@@ -239,12 +270,13 @@ const isCoordinate = (anchor: any): anchor is { x: number; y: number } =>
  * `onPress`, focus returns to that button instead. With an `{ x, y }` anchor there is nothing
  * to return focus to, so move it yourself in `onDismiss` if you need to.
  *
- * On Android, a hardware keyboard can't reach an open menu unless the app enables React
- * Native's `enableImperativeFocus` feature flag, which is off by default: Tab and the arrow
- * keys keep moving through the controls behind the menu. With the flag, keyboard focus moves
- * to the first enabled item when the menu opens, and the Up and Down arrow keys move between
- * the enabled items and skip disabled ones. Up on the first item and Down on the last item
- * can move focus out of the menu, and the menu doesn't trap Tab.
+ * On Android, the open menu is a window of its own, so a hardware keyboard stays in it and
+ * the screen behind takes no key presses. The first Tab or arrow key goes to the first
+ * enabled item, the Up and Down arrow keys move between the enabled items and stop at the
+ * ends, Tab wraps around them, and Escape closes the menu, like Back. Keyboard focus returns
+ * to the anchor when the menu closes. If the app enables React Native's
+ * `enableImperativeFocus` feature flag, focus moves to the first item as soon as the menu
+ * opens.
  *
  * ## Usage
  * ```js
@@ -449,6 +481,15 @@ const Menu = ({
       onDismiss?.();
     }
   }, [onDismiss, visible]);
+
+  const handleOverlayAction = React.useCallback(
+    (e: AccessibilityActionEvent) => {
+      if (e.nativeEvent.actionName === 'activate') {
+        onDismiss?.();
+      }
+    },
+    [onDismiss]
+  );
 
   // Back and Escape go through the overlay stack, so that a menu opened from a
   // modal closes first and the modal stays. Without `onDismiss` there is
@@ -877,7 +918,7 @@ const Menu = ({
         {isCoordinate(anchor) ? null : withAnchorRef(anchor, mergedAnchorRef)}
       </AnchorFocusTargetContext.Provider>
       {rendered ? (
-        <Portal>
+        <MenuLayer onRequestClose={handleDismiss}>
           <Pressable
             aria-label={dismissAccessibilityLabel}
             role="button"
@@ -885,6 +926,16 @@ const Menu = ({
             pointerEvents={visible ? 'auto' : 'none'}
             style={styles.pressableOverlay}
             testID={overlayTestID}
+            {...(Platform.OS === 'android' && {
+              // The backdrop covers the whole window, so Android's focus
+              // search would put it before the items: keep it out of
+              // keyboard focus. TalkBack still reaches it as a button, and
+              // its double tap arrives as `activate`.
+              accessible: false,
+              focusable: false,
+              accessibilityActions: OVERLAY_ACTIONS,
+              onAccessibilityAction: handleOverlayAction,
+            })}
           />
           <View
             ref={(ref) => {
@@ -934,7 +985,7 @@ const Menu = ({
               </Surface>
             </Animated.View>
           </View>
-        </Portal>
+        </MenuLayer>
       ) : null}
     </View>
   );
