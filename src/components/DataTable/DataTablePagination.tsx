@@ -271,6 +271,12 @@ const PaginationDropdown = ({
   );
 };
 
+const nonEmpty = (value?: string) => {
+  const trimmed = value?.trim();
+
+  return trimmed ? trimmed : undefined;
+};
+
 /**
  * A component to show pagination for data table.
  *
@@ -326,12 +332,6 @@ const PaginationDropdown = ({
  * export default MyComponent;
  * ```
  */
-const nonEmpty = (value?: string) => {
-  const trimmed = value?.trim();
-
-  return trimmed ? trimmed : undefined;
-};
-
 const DataTablePagination = ({
   label,
   'aria-label': accessibilityLabel,
