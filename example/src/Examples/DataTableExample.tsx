@@ -50,68 +50,73 @@ const OrdersTable = () => {
   const sum = orders.reduce((total, order) => total + order.total, 0);
 
   return (
-    <Card style={styles.card}>
-      <Card.Content>
-        <Text variant="bodyMedium" aria-live="polite">
-          {opened == null
-            ? 'Press an order to open it.'
-            : `Opened order #${opened}.`}
-        </Text>
-      </Card.Content>
-      <DataTable
-        aria-label="Orders"
-        columns={orderColumns}
-        rowCount={orders.length + 1}
-      >
-        <DataTable.Header>
-          <DataTable.Title column="order">Order</DataTable.Title>
-          <DataTable.Title column="items">Items</DataTable.Title>
-          <DataTable.Title column="total">Total</DataTable.Title>
-        </DataTable.Header>
-
-        {orders.slice(from, to).map((order, i) => (
-          // The row is no button on the web, so the order number is one that
-          // keyboard and screen reader users can reach.
-          <DataTable.Row
-            key={order.key}
-            index={from + i}
-            onPress={() => setOpened(order.key)}
+    <Card
+      style={styles.card}
+      content={
+        <>
+          <Card.Content>
+            <Text variant="bodyMedium" aria-live="polite">
+              {opened == null
+                ? 'Press an order to open it.'
+                : `Opened order #${opened}.`}
+            </Text>
+          </Card.Content>
+          <DataTable
+            aria-label="Orders"
+            columns={orderColumns}
+            rowCount={orders.length + 1}
           >
-            <DataTable.Cell column="order">
-              <Button
-                mode="text"
-                size="small"
+            <DataTable.Header>
+              <DataTable.Title column="order">Order</DataTable.Title>
+              <DataTable.Title column="items">Items</DataTable.Title>
+              <DataTable.Title column="total">Total</DataTable.Title>
+            </DataTable.Header>
+
+            {orders.slice(from, to).map((order, i) => (
+              // The row is no button on the web, so the order number is one that
+              // keyboard and screen reader users can reach.
+              <DataTable.Row
+                key={order.key}
+                index={from + i}
                 onPress={() => setOpened(order.key)}
-                aria-label={`Open order #${order.key}`}
-                contentStyle={styles.orderButton}
               >
-                {`#${order.key}`}
-              </Button>
-            </DataTable.Cell>
-            <DataTable.Cell column="items">{order.items}</DataTable.Cell>
-            <DataTable.Cell column="total">
-              {formatPrice(order.total)}
-            </DataTable.Cell>
-          </DataTable.Row>
-        ))}
+                <DataTable.Cell column="order">
+                  <Button
+                    mode="text"
+                    size="small"
+                    onPress={() => setOpened(order.key)}
+                    aria-label={`Open order #${order.key}`}
+                    contentStyle={styles.orderButton}
+                  >
+                    {`#${order.key}`}
+                  </Button>
+                </DataTable.Cell>
+                <DataTable.Cell column="items">{order.items}</DataTable.Cell>
+                <DataTable.Cell column="total">
+                  {formatPrice(order.total)}
+                </DataTable.Cell>
+              </DataTable.Row>
+            ))}
 
-        {/* A static row: no ripple, no focus, read by screen readers only. */}
-        <DataTable.Row index={orders.length}>
-          <DataTable.Cell column="order">All orders</DataTable.Cell>
-          <DataTable.Cell column="items">
-            {orders.reduce((count, order) => count + order.items, 0)}
-          </DataTable.Cell>
-          <DataTable.Cell column="total">{formatPrice(sum)}</DataTable.Cell>
-        </DataTable.Row>
+            {/* A static row: no ripple, no focus, read by screen readers only. */}
+            <DataTable.Row index={orders.length}>
+              <DataTable.Cell column="order">All orders</DataTable.Cell>
+              <DataTable.Cell column="items">
+                {orders.reduce((count, order) => count + order.items, 0)}
+              </DataTable.Cell>
+              <DataTable.Cell column="total">{formatPrice(sum)}</DataTable.Cell>
+            </DataTable.Row>
 
-        {/* No `label`: screen readers read "Page 1 of 3" instead. */}
-        <DataTable.Pagination
-          page={page}
-          numberOfPages={Math.ceil(orders.length / ordersPerPage)}
-          onPageChange={setPage}
-        />
-      </DataTable>
-    </Card>
+            {/* No `label`: screen readers read "Page 1 of 3" instead. */}
+            <DataTable.Pagination
+              page={page}
+              numberOfPages={Math.ceil(orders.length / ordersPerPage)}
+              onPageChange={setPage}
+            />
+          </DataTable>
+        </>
+      }
+    />
   );
 };
 
@@ -197,71 +202,75 @@ const DataTableExample = () => {
 
   return (
     <ScreenWrapper contentContainerStyle={styles.content}>
-      <Card>
-        <DataTable
-          aria-label="Nutrition"
-          columns={columns}
-          rowCount={sortedItems.length}
-        >
-          <DataTable.Header>
-            <DataTable.Title column="selected" aria-label="Selected">
-              <Checkbox
-                status={
-                  allSelected
-                    ? 'checked'
-                    : selected.size > 0
-                      ? 'indeterminate'
-                      : 'unchecked'
-                }
-                onPress={toggleAll}
-                aria-label="Select all"
-              />
-            </DataTable.Title>
-            <DataTable.Title
-              column="name"
-              sortDirection={sortAscending ? 'ascending' : 'descending'}
-              onPress={() => setSortAscending(!sortAscending)}
-            >
-              Dessert
-            </DataTable.Title>
-            <DataTable.Title column="calories">Calories</DataTable.Title>
-            <DataTable.Title column="fat">Fat (g)</DataTable.Title>
-          </DataTable.Header>
-
-          {sortedItems.slice(from, to).map((item, i) => (
-            // The row is a pointer shortcut. On the web it is no Tab stop, so
-            // the checkbox is how keyboard and screen reader users select it.
-            <DataTable.Row
-              key={item.key}
-              index={from + i}
-              onPress={() => toggle(item.key)}
-            >
-              <DataTable.Cell column="selected">
+      <Card
+        content={
+          <DataTable
+            aria-label="Nutrition"
+            columns={columns}
+            rowCount={sortedItems.length}
+          >
+            <DataTable.Header>
+              <DataTable.Title column="selected" aria-label="Selected">
                 <Checkbox
-                  status={selected.has(item.key) ? 'checked' : 'unchecked'}
-                  onPress={() => toggle(item.key)}
-                  aria-label={`Select ${item.name}`}
+                  status={
+                    allSelected
+                      ? 'checked'
+                      : selected.size > 0
+                        ? 'indeterminate'
+                        : 'unchecked'
+                  }
+                  onPress={toggleAll}
+                  aria-label="Select all"
                 />
-              </DataTable.Cell>
-              <DataTable.Cell column="name">{item.name}</DataTable.Cell>
-              <DataTable.Cell column="calories">{item.calories}</DataTable.Cell>
-              <DataTable.Cell column="fat">{item.fat}</DataTable.Cell>
-            </DataTable.Row>
-          ))}
+              </DataTable.Title>
+              <DataTable.Title
+                column="name"
+                sortDirection={sortAscending ? 'ascending' : 'descending'}
+                onPress={() => setSortAscending(!sortAscending)}
+              >
+                Dessert
+              </DataTable.Title>
+              <DataTable.Title column="calories">Calories</DataTable.Title>
+              <DataTable.Title column="fat">Fat (g)</DataTable.Title>
+            </DataTable.Header>
 
-          <DataTable.Pagination
-            page={page}
-            numberOfPages={Math.ceil(sortedItems.length / itemsPerPage)}
-            onPageChange={(page) => setPage(page)}
-            label={`${from + 1}-${to} of ${sortedItems.length}`}
-            numberOfItemsPerPageList={numberOfItemsPerPageList}
-            numberOfItemsPerPage={itemsPerPage}
-            onItemsPerPageChange={onItemsPerPageChange}
-            showFastPaginationControls
-            selectPageDropdownLabel={'Rows per page'}
-          />
-        </DataTable>
-      </Card>
+            {sortedItems.slice(from, to).map((item, i) => (
+              // The row is a pointer shortcut. On the web it is no Tab stop, so
+              // the checkbox is how keyboard and screen reader users select it.
+              <DataTable.Row
+                key={item.key}
+                index={from + i}
+                onPress={() => toggle(item.key)}
+              >
+                <DataTable.Cell column="selected">
+                  <Checkbox
+                    status={selected.has(item.key) ? 'checked' : 'unchecked'}
+                    onPress={() => toggle(item.key)}
+                    aria-label={`Select ${item.name}`}
+                  />
+                </DataTable.Cell>
+                <DataTable.Cell column="name">{item.name}</DataTable.Cell>
+                <DataTable.Cell column="calories">
+                  {item.calories}
+                </DataTable.Cell>
+                <DataTable.Cell column="fat">{item.fat}</DataTable.Cell>
+              </DataTable.Row>
+            ))}
+
+            <DataTable.Pagination
+              page={page}
+              numberOfPages={Math.ceil(sortedItems.length / itemsPerPage)}
+              onPageChange={(page) => setPage(page)}
+              label={`${from + 1}-${to} of ${sortedItems.length}`}
+              numberOfItemsPerPageList={numberOfItemsPerPageList}
+              numberOfItemsPerPage={itemsPerPage}
+              onItemsPerPageChange={onItemsPerPageChange}
+              showFastPaginationControls
+              selectPageDropdownLabel={'Rows per page'}
+            />
+          </DataTable>
+        }
+      />
       <OrdersTable />
     </ScreenWrapper>
   );

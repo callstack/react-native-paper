@@ -23,6 +23,7 @@ import { SettingsContext } from '../../core/settings';
 import type { Settings } from '../../core/settings';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
+import { useAnchorFocusTarget } from '../../utils/anchorFocusTarget';
 import hasTouchHandler, {
   getNonControlA11yProps,
 } from '../../utils/hasTouchHandler';
@@ -44,6 +45,7 @@ export type Props = PressableProps & {
   onPressOut?: (e: GestureResponderEvent) => void;
   rippleColor?: ColorValue;
   underlayColor?: string;
+  hoverColor?: ColorValue;
   ref?: React.Ref<React.ComponentRef<typeof View>>;
   theme?: ThemeProp;
 };
@@ -55,6 +57,7 @@ const TouchableRipple = ({
   disabled: disabledProp,
   rippleColor,
   underlayColor,
+  hoverColor: _hoverColor,
   children,
   theme: themeOverrides,
   focusRing = 'outward',
@@ -66,6 +69,7 @@ const TouchableRipple = ({
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
   const { rippleEffectEnabled } = React.useContext<Settings>(SettingsContext);
+  const { ref: controlRef, scope } = useAnchorFocusTarget(ref);
 
   const { onPress, onLongPress, onPressIn, onPressOut } = rest;
 
@@ -150,10 +154,10 @@ const TouchableRipple = ({
         })
       : undefined;
 
-    return (
+    return scope(
       <Pressable
         {...rest}
-        ref={ref}
+        ref={controlRef}
         disabled={Boolean(disabledProp)}
         hitSlop={effectiveHitSlop}
         onFocus={handleFocus}
@@ -168,10 +172,10 @@ const TouchableRipple = ({
     );
   }
 
-  return (
+  return scope(
     <Pressable
       {...rest}
-      ref={ref}
+      ref={controlRef}
       disabled={Boolean(disabledProp)}
       hitSlop={effectiveHitSlop}
       onFocus={handleFocus}

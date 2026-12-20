@@ -4,6 +4,7 @@ import {
   PlatformColor,
   StyleSheet,
   View,
+  processColor,
 } from 'react-native';
 
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
@@ -30,6 +31,7 @@ import {
   getButtonTransitionDuration,
 } from '../Button/utils';
 import type { ButtonLabelVariant, ButtonSize } from '../Button/utils';
+import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
 
 const stateOpacity = tokens.md.sys.state.opacity;
 
@@ -635,6 +637,35 @@ describe('getButtonColors - border width', () => {
   );
 });
 
+it('keeps the label color ripple on Android when a `background` is passed', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.replaceProperty(TouchableRipple, 'supported', true);
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(34);
+
+  await render(
+    <Button
+      onPress={() => {}}
+      testID="button"
+      // @ts-expect-error: `background` was removed from the props, but a
+      // JavaScript app can still pass it.
+      background={{ color: 'red' }}
+    >
+      Save
+    </Button>
+  );
+
+  const touchable = screen.getByTestId('button');
+  expect(touchable).toHaveProp(
+    'nativeForegroundAndroid',
+    expect.objectContaining({
+      type: 'RippleAndroid',
+      color: processColor(LightTheme.colors.onPrimary),
+      alpha: stateOpacity.pressed,
+    })
+  );
+  expect(touchable).not.toHaveProp('nativeBackgroundAndroid');
+});
+
 it('renders with a label color the ripple cannot parse', async () => {
   await render(
     <Button textColor="var(--label)" onPress={() => {}}>
@@ -1126,6 +1157,27 @@ it('gives an elevated button a resting shadow, and other modes none', async () =
     shadowOpacity: 0,
   });
 });
+
+it.each([true, false])(
+  'keeps an elevated button at level 1 while pressed (animateShape: %s)',
+  async (animateShape) => {
+    const [spotShadow] = shadow(1, LightTheme.colors.shadow);
+
+    await render(
+      <Button
+        mode="elevated"
+        animateShape={animateShape}
+        onPress={() => {}}
+        testID="button"
+      >
+        Elevated
+      </Button>
+    );
+    await fireEvent(screen.getByTestId('button'), 'onPressIn');
+
+    expect(screen.root).toHaveStyle(spotShadow);
+  }
+);
 
 it('drops the shadow when an elevated button is disabled', async () => {
   await render(

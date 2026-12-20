@@ -38,6 +38,7 @@ So you can use Reanimated's `useSharedValue` and `useAnimatedStyle` to animate t
 
 ```tsx
 import { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { Card, Text } from 'react-native-paper';
 
 const MyComponent = () => {
   const opacity = useSharedValue(1);
@@ -45,7 +46,7 @@ const MyComponent = () => {
     opacity: opacity.value,
   }));
 
-  return <Card style={animatedStyle}>Button</Card>;
+  return <Card content={<Text>Animated Card</Text>} style={animatedStyle} />;
 };
 ```
 
@@ -105,7 +106,7 @@ To follow the same preference in your own components, use the `useReduceMotion()
 The `elevation` prop no longer accepts a React Native `Animated.Value` in the following components:
 
 - `Banner`
-- `Card`
+- `Card` (`variant="elevated"` only)
 - `Searchbar`
 - `Snackbar`
 - `Surface`
@@ -146,7 +147,9 @@ Components no longer read values from the `style` prop to derive other styles, s
 
 #### Logical spacing
 
-`Appbar.Content`, `List.Item`, `List.Accordion`, `List.Image` and `Menu.Item` now use logical spacing (`marginStart`, `marginEnd`, `paddingStart`, `paddingEnd`) instead of `marginLeft`, `marginRight`, `paddingLeft` and `paddingRight`. On Android and iOS, logical properties take precedence over physical ones, so a physical override such as `contentStyle={{ paddingLeft: 80 }}` on `List.Item` or `style={{ marginLeft: 80 }}` on `Appbar.Content` no longer takes effect. Use the logical property (`paddingStart`, `paddingEnd`, `marginStart`, `marginEnd`) instead.
+`Appbar.Content`, `DataTable.Pagination`, `List.Item`, `List.Accordion`, `List.Image` and `Menu.Item` now use logical spacing (`marginStart`, `marginEnd`, `paddingStart`, `paddingEnd`) instead of `marginLeft`, `marginRight`, `paddingLeft` and `paddingRight`. On Android and iOS, logical properties take precedence over physical ones, so a physical override such as `contentStyle={{ paddingLeft: 80 }}` on `List.Item` or `style={{ marginLeft: 80 }}` on `Appbar.Content` no longer takes effect. Use the logical property (`paddingStart`, `paddingEnd`, `marginStart`, `marginEnd`) instead.
+
+The `style` that `List.Item` passes to its `left` and `right` render functions, and `List.Accordion` to its `left` one, now holds `marginStart` and `marginEnd` instead of `marginLeft` and `marginRight`. A renderer that reads `style.marginLeft` or `style.marginRight`, or overrides them after spreading `style`, such as `style={[props.style, { marginLeft: 0 }]}`, uses `marginStart` and `marginEnd` instead.
 
 ### Ripple color
 
@@ -352,7 +355,7 @@ In 5.x, each of these components multiplied `roundness` by a fixed number, and t
 
 | Role             | Default | 5.x multiplier | Components                                     |
 | ---------------- | ------- | -------------- | ---------------------------------------------- |
-| `extraSmall`     | 4       | 1              | `Menu`, `Snackbar`, `Tooltip`                  |
+| `extraSmall`     | 4       | 1              | `Snackbar`, `Tooltip`                          |
 | `small`          | 8       | 2              | `Chip`                                         |
 | `medium`         | 12      | 3              | `Card`                                         |
 | `large`          | 16      | 4              | `FAB` and `FAB.Extended` at the default `size` |
@@ -595,11 +598,16 @@ The **`avatar`** prop still exists, but it is rendered as is inside a clipped 24
 - Disabled flat and selected chips use `onSurface` at 12% for the container (a flat chip used `surfaceContainerLow`). A disabled unselected outlined chip keeps a transparent container and uses `onSurface` at 12% for the outline (it used `surfaceContainer`).
 - The ripple and the focus fill follow the content color: `onSecondaryContainer` for a selected chip and `onSurfaceVariant` for an unselected one, or `selectedColor` when it is set. They used to be `onSurface`.
 - A chip body that gets keyboard focus on web and Android gets the focus state layer fill, together with the [focus indicator](#focus-indicator). iOS shows no fill.
+- On web, an `elevated` chip with a press handler rises from level 1 to level 2 on hover. Pressing no longer raises it: in 5.x it rose to level 2 while pressed, so on iOS and Android it now stays at level 1. A disabled chip has no elevation (a disabled `elevated` chip kept level 1).
 
 #### Close button and touch targets
 
 - The close button (`onClose`) is now a 32dp circle flush with the trailing edge of the chip, instead of a column. In a taller chip it stays a 32dp circle, centered vertically. Its touch target is 48dp tall and extends 8dp past the trailing edge (not over the label), and taps in that area that used to activate the chip's `onPress` now activate `onClose`.
 - The chip's own touch target is 48dp tall by default. A custom **`hitSlop`** replaces that default entirely.
+
+#### Direction on web
+
+On web, a chip sets its own `dir` from Paper's direction (the `direction` of `PaperProvider` or of the nearest `LocaleProvider`), so it mirrors with that direction, not with the page's `dir`: keep the two in step, as the web setup in [RTL support](./rtl#how-it-works) shows.
 
 ### Appbar
 
@@ -838,6 +846,8 @@ The trigger is now a render function. Spread the props it receives onto the trig
 + </Tooltip>
 ```
 
+On iOS and Android, the 5.x tooltip pressed its child itself: its wrapper called the child's `onPress` without an event, so a tap beside the child, where the wrapper stretched past it in a column, pressed it too. Now the trigger's own `onPress` runs, with its event, and a tap beside the trigger presses nothing.
+
 `Tooltip` no longer reads positioning styles such as `position: 'absolute'` from the `style` of the wrapped element. Apply them to a parent `View` wrapping the `Tooltip` instead.
 
 e.g.:
@@ -860,7 +870,9 @@ The tooltip now follows the Material Design 3 plain tooltip:
 - It fades in and out, and appears 4dp away from the trigger, below it or above it when there's no room. It keeps at least 8dp from the left and right screen edges, and from the top one when it's too tall for either side.
 - In right-to-left layouts it is placed from the trailing edge.
 
-On web, the tooltip also opens when the trigger gets keyboard focus, and the trigger is described by the tooltip through `aria-describedby`. On iOS and Android, the trigger gets the title as its `accessibilityHint`. For a trigger without a visible label, such as an icon button, set `titleAsAriaLabel` so the title becomes its `aria-label` on every platform instead.
+Only one tooltip is open at a time. Opening a tooltip, plain or rich (`Tooltip.Rich`, below), closes any other open one. In 5.x each `Tooltip` opened and closed on its own.
+
+On web, the tooltip also opens when the trigger gets keyboard focus, at once rather than after the `enterTouchDelay` that hover waits for, and Escape closes it while focus stays on the trigger. The trigger is described by the tooltip through `aria-describedby`. On iOS and Android, the trigger gets the title as its `accessibilityHint`. For a trigger without a visible label, such as an icon button, set `titleAsAriaLabel` so the title becomes its `aria-label` on every platform instead.
 
 `Tooltip.Rich` is new. It shows an optional title, supporting text and action buttons, and uses the same render function for its trigger. Pressing the trigger toggles the tooltip, so the trigger's own `onPress` replaces it. Use a trigger without an `onPress`, or call both:
 
@@ -972,6 +984,209 @@ The `style` prop does not accept `Animated.Value` or `Animated.AnimatedInterpola
 `NavigationBar` also does not set a default `testID`. If your tests looked up `bottom-navigation-bar` (or its `-container` / `-content` / `-content-wrapper` children), pass a `testID` explicitly.
 
 The `react-native-paper/react-navigation` entry point is removed, with `createMaterialBottomTabNavigator` and its `MaterialBottomTab*` types (deprecated since 5.14.0). Use `@react-navigation/bottom-tabs` with `NavigationBar` as its `tabBar`, as [Using NavigationBar with React Navigation](./navigation-bar#quick-example) shows.
+
+### Card
+
+Paper 6 replaces the Card's `mode` and arbitrary-children interfaces with Material 3 variants and explicit slots. These interfaces were removed; they are not deprecated APIs. Migrate each Card directly to the new contract.
+
+#### Variants and default
+
+Replace `mode` with `variant`:
+
+| Paper 5            | Paper 6              |
+| ------------------ | -------------------- |
+| `mode="contained"` | `variant="filled"`   |
+| `mode="elevated"`  | `variant="elevated"` |
+| `mode="outlined"`  | `variant="outlined"` |
+
+The default variant is `filled`, which has no resting shadow. Pass `variant="elevated"` for a Card with a shadow. The `elevation` prop is accepted only with `variant="elevated"`, and it sets the resting elevation only: a hovered, focused, pressed, dragged or disabled Card takes the Material 3 elevation of that state.
+
+#### Colors and shape
+
+Each variant paints a theme color: `filled` uses `surfaceContainerHighest`, `elevated` uses `surfaceContainerLow`, and `outlined` uses `surface` with an `outlineVariant` outline (5.x used `outline`). Card has no background color prop, and its `style` no longer sets the background color or the corner radius. To change a color, override the theme color, for example for one Card:
+
+```tsx
+<Card
+  theme={{ colors: { surfaceContainerHighest: '#e8def8' } }}
+  title="Card title"
+/>
+```
+
+Set the corners with the Card's own props: `borderRadius`, the per-corner props such as `borderTopStartRadius`, and `borderCurve`. They shape the shadow, the outline, the state layers, the focus indicator and the clipped media together. `Card.Cover` keeps its own rounding, so pass it a matching `style.borderRadius`:
+
+```diff
+<Card
+- style={{ borderRadius: 24 }}
++ borderRadius={24}
+  title="Card title"
+/>
+```
+
+#### Replace nested composition with slots
+
+Arbitrary Card children were removed. Paper 6 renders the explicit regions in the deterministic order `media`, header, `content`, and `actions`, regardless of the order in which props are written. Arrays, fragments, conditional values, and custom wrappers can be passed inside a slot without changing region placement.
+
+For the common header form, move `Card.Title` values to `title`, `subtitle`, `leading`, and `trailing`. Move the remaining regions to their corresponding slots:
+
+```tsx
+// Before (v5)
+<Card mode="contained" onPress={openDetails}>
+  <Card.Cover source={{ uri: coverUri }} />
+  <Card.Title title="Weekend trip" subtitle="2 days" />
+  <Card.Content>
+    <Text variant="bodyMedium">View the itinerary.</Text>
+  </Card.Content>
+</Card>
+
+// After (v6)
+<Card
+  accessibilityLabel="Open weekend trip details"
+  onPress={openDetails}
+  media={<Card.Cover source={{ uri: coverUri }} />}
+  title="Weekend trip"
+  subtitle="2 days"
+  content={
+    <Card.Content>
+      <Text variant="bodyMedium">View the itinerary.</Text>
+    </Card.Content>
+  }
+/>
+```
+
+Use `header` when the complete header is custom. It is mutually exclusive with `title`, `subtitle`, `leading`, and `trailing`:
+
+```tsx
+<Card
+  variant="outlined"
+  header={<TripHeader trip={trip} />}
+  content={
+    <Card.Content>
+      <Text>{trip.summary}</Text>
+    </Card.Content>
+  }
+/>
+```
+
+`Card.Content`, `Card.Cover`, `Card.Title`, and `Card.Actions` remain available as layout helpers inside the new slots. They are not arbitrary Card children.
+
+#### `Card.Content` padding
+
+`Card.Content` pads the same way wherever it sits. `Card.Title`, `Card.Content` and `Card.Actions` pad their own top and sides with `16dp`, media stays flush with the Card's edges, and the Card adds `16dp` below a header or content region that comes last. An action row instead ends `8dp` below its buttons. `Card.Title` no longer has a minimum height: it sizes from its content.
+
+Used outside a Card, `Card.Content` has no bottom padding. Add it with the `style` prop:
+
+```tsx
+<Card.Content style={{ paddingBottom: 16 }}>
+  <Text>Shown outside a Card</Text>
+</Card.Content>
+```
+
+#### Horizontal layout
+
+To place the regions in a row, set `flexDirection` in `contentStyle`, which styles the wrapper around the slots. Also set `paddingBottom: 0`, so the media in the row reaches the Card's bottom edge instead of sitting above the `16dp` the Card adds below its last region:
+
+```tsx
+<Card
+  contentStyle={{ flexDirection: 'row', paddingBottom: 0 }}
+  media={<Card.Cover source={cover} style={{ width: 72, height: 72 }} />}
+  title="Card title"
+/>
+```
+
+#### Outline color
+
+The `borderColor` in `style` no longer changes the outline color of an outlined Card. Use the `borderColor` prop instead. It is accepted only with `variant="outlined"`:
+
+```diff
+<Card
+- mode="outlined"
+- style={{ borderColor: 'red' }}
++ variant="outlined"
++ borderColor="red"
+  title="Card title"
+/>
+```
+
+#### `Card.Cover`
+
+Use the `aspectRatio` prop to size a cover responsively. It replaces the default height of `194`:
+
+```tsx
+<Card media={<Card.Cover source={cover} aspectRatio={16 / 9} />} />
+```
+
+`Card.Cover` rounds all four corners with the theme's `corner.medium`, and the Card also clips its media to the Card's shape. Pass `borderRadius` in the cover's `style` to change the rounding.
+
+`Card.Cover` no longer wraps its image in a `View`. Its `style` is now typed as `ImageStyle` and applies to the `Image` itself instead of a wrapper `View`. To style the area around the cover, wrap the cover in your own `View`:
+
+```diff
+- <Card.Cover source={cover} style={{ padding: 8 }} />
++ <View style={{ padding: 8 }}>
++   <Card.Cover source={cover} />
++ </View>
+```
+
+#### `Card.Actions` no longer styles its buttons
+
+`Card.Actions` no longer assigns `mode="outlined"` to its first button and `mode="contained"` (now `mode="filled"`) to the rest, or `compact` to every button under an MD2 theme. It only lays its children out in a row; set each `Button`'s `mode` explicitly to keep the old look. `compact` was removed from `Button`; see [`Button`](#button) for its `size` replacement:
+
+```tsx
+// Before (v5): Card.Actions styled the buttons automatically
+<Card.Actions>
+  <Button onPress={discard}>Discard</Button>
+  <Button onPress={save}>Save</Button>
+</Card.Actions>
+
+// After (v6): set mode explicitly
+<Card.Actions>
+  <Button mode="outlined" onPress={discard}>Discard</Button>
+  <Button mode="filled" onPress={save}>Save</Button>
+</Card.Actions>
+```
+
+`Card.Actions` no longer accepts `theme`. Set the theme on the buttons instead:
+
+```diff
+-<Card.Actions theme={theme}>
+-  <Button mode="filled" onPress={save}>Save</Button>
++<Card.Actions>
++  <Button mode="filled" theme={theme} onPress={save}>Save</Button>
+ </Card.Actions>
+```
+
+`Card.Actions` is also padded **16dp** at the start and end, the Material Design 3 Card padding, 16dp above and 8dp below, instead of 8dp on every side. To keep the 5.x spacing, pass `style={{ paddingHorizontal: 8, paddingTop: 8 }}`.
+
+#### Choose one interaction model
+
+Give the Card an interaction handler when the whole Card represents one action. It becomes one accessibility target with button semantics by default, so do not place independent controls in its `actions` slot.
+
+When buttons or other controls perform independent actions, keep the Card itself neutral and put those controls in `actions`:
+
+```tsx
+<Card
+  variant="elevated"
+  title="Draft itinerary"
+  content={
+    <Card.Content>
+      <Text>Review before saving.</Text>
+    </Card.Content>
+  }
+  actions={
+    <Card.Actions>
+      <Button mode="outlined" onPress={discard}>
+        Discard
+      </Button>
+      <Button mode="filled" onPress={save}>
+        Save
+      </Button>
+    </Card.Actions>
+  }
+/>
+```
+
+Paper 6 warns in development if whole-Card interaction handlers and a populated `actions` slot are combined. A neutral Card remains a grouping container unless you provide accessibility semantics explicitly. `aria-disabled` and `accessibilityState={{ disabled: true }}` now disable a Card as `disabled` does: it ignores presses and leaves the focus order. The `dragged` prop controls the Material dragged presentation only; drag gestures and lifecycle remain application responsibilities.
+
+Card refs and test IDs now target documented nodes: `ref` targets the outer shell, `touchableRef` targets the actionable interaction node, and `testID` targets the interaction node for actionable Cards or the slot-content node for neutral Cards.
 
 ### Surface
 
@@ -1312,7 +1527,7 @@ If your 5.x style set its own `gap`, drop `columnGap` from the copied style or s
 
 ### Menu
 
-The menu background is now `theme.colors.surfaceContainer` by default, following the Material Design 3 spec, and no longer depends on the `elevation` prop, which only controls the shadow. If you customized `theme.colors.elevation.level2` to change the menu background, customize `theme.colors.surfaceContainer` instead. With `LightTheme` and `DarkTheme`, the rendered color at the default `elevation` of `2` is unchanged. A menu with `elevation={0}` is no longer transparent. With `DynamicLightTheme` and `DynamicDarkTheme` on Android 14 and newer, the menu now uses the system surface color. To change the background of a single menu, use the new `backgroundColor` prop.
+`Menu` and `Menu.Item` now follow the Material Design 3 menu specs. The menu background is now `theme.colors.surfaceContainerLow` by default and no longer depends on the `elevation` prop, which only controls the shadow. If you customized `theme.colors.elevation.level2` to change the menu background, customize `theme.colors.surfaceContainerLow` instead. A menu with `elevation={0}` is no longer transparent. With `DynamicLightTheme` and `DynamicDarkTheme` on Android 14 and newer, the menu now uses the system surface color. To change the background of a single menu, use the new `backgroundColor` prop, which also overrides the `vibrant` color scheme's container.
 
 ```diff
 const theme = {
@@ -1323,10 +1538,14 @@ const theme = {
 -     ...LightTheme.colors.elevation,
 -     level2: '#ffd8e4',
 -   },
-+   surfaceContainer: '#ffd8e4',
++   surfaceContainerLow: '#ffd8e4',
   },
 };
 ```
+
+The menu corners are 16dp instead of 4dp. Item titles use `labelLarge` instead of `bodyLarge`, and items have 4dp corners, or 12dp when `selected`. The leading and trailing icons of `Menu.Item` are 20dp instead of 24dp.
+
+New: `Menu` takes `colorScheme` (`standard` or `vibrant`), and `Menu.Item` takes `selected`, `supportingText` and `trailingSupportingText`.
 
 The `overlayAccessibilityLabel` prop was renamed to `dismissAccessibilityLabel`:
 
@@ -1344,11 +1563,15 @@ The `overlayAccessibilityLabel` prop was renamed to `dismissAccessibilityLabel`:
 
 On web, a menu now closes on the Escape key when it is pressed down, instead of when it is released. Back and Escape dismiss only the topmost overlay, so a menu opened from a `Modal` or `Dialog` closes first and leaves the modal open.
 
+When the menu opens, screen reader focus moves to its first enabled item, and when it closes, focus returns to the anchor. This works for Paper's own buttons, such as `Button`, `IconButton` and `Appbar.Action`. For another anchor, forward its `ref` to the node that takes the press, as `Pressable` does; if that anchor contains a Paper button with its own `onPress`, focus returns to that button instead. With an `{ x, y }` anchor there is nothing to return focus to, so move it yourself in `onDismiss` if you need to.
+
+On Android, a hardware keyboard can't reach an open menu unless the app enables React Native's `enableImperativeFocus` feature flag, which is off by default: Tab and the arrow keys keep moving through the controls behind the menu. With the flag, keyboard focus moves to the first enabled item when the menu opens, and the Up and Down arrow keys move between the enabled items and skip disabled ones. Up on the first item and Down on the last item can move focus out of the menu, and the menu doesn't trap Tab.
+
 On Android, an open menu now also keeps the back press: it calls `onDismiss`, and the screen behind no longer goes back. Previously the press reached that screen as well. Without an `onDismiss`, the menu leaves the press to whatever is underneath, so pass one to close the menu on back.
 
 ### RadioButton
 
-`RadioButton` renders one Material 3 circular radio control on every platform. The platform-specific components and their prop types are gone. On iOS checked controls no longer render a checkmark; they use the same ring-and-dot indicator as other platforms. `RadioButton` now also forwards `TouchableRipple` props (`accessible`, `onFocus`, `onBlur`, `rippleColor`, ...). Its ripple is always borderless, so `borderless` has no effect.
+`RadioButton` renders one Material 3 circular radio control on every platform. The platform-specific components and their prop types are gone. On iOS checked controls no longer render a checkmark; they use the same ring-and-dot indicator as other platforms. `RadioButton` now also forwards `TouchableRipple` props (`accessible`, `onFocus`, `onBlur`, ...). `borderless` has no effect.
 
 The control now occupies a 48×48dp layout box instead of 36×36dp, so rows containing it may become 12dp taller. The 20dp radio indicator is unchanged. `RadioButton.Item` rows grow from 52dp to 64dp.
 
@@ -1356,7 +1579,7 @@ The control now occupies a 48×48dp layout box instead of 36×36dp, so rows cont
 
 #### Interaction state colors
 
-Interaction states are now painted as a Material Design 3 state layer on every platform, so the tint follows the spec: hover & focus fill a flat 40dp layer behind the indicator with `primary` when checked and `onSurface` when not, and press inverts the two. An `error` radio stays on `error` throughout and `color`/`uncheckedColor` replace the role they already override on the ring, so custom radio no longer picks up `primary` halo. The platform ripple is turned off to make room for it; passing `rippleColor` on any platform, `background` on Android or `underlayColor` on iOS turns it back on and disables the built-in press. Setting `rippleEffectEnabled: false` on the `settings` prop of `PaperProvider` still suppresses both.
+Interaction states are now painted as a Material Design 3 state layer on every platform, so the tint follows the spec: hover & focus fill a flat 40dp layer behind the indicator with `primary` when checked and `onSurface` when not, and press inverts the two. An `error` radio stays on `error` throughout and `color`/`uncheckedColor` replace the role they already override on the ring, so custom radio no longer picks up `primary` halo. The platform ripple is turned off to make room for it: like `Checkbox`, `RadioButton` always paints its own press and ignores `rippleColor`, `background` and `underlayColor`. Setting `rippleEffectEnabled: false` on the `settings` prop of `PaperProvider` still turns off the pressed state layer.
 
 | v5                                               | v6                                                                       |
 | ------------------------------------------------ | ------------------------------------------------------------------------ |
@@ -2026,6 +2249,9 @@ a plain button. It is ignored on `mode="text"`, which MD3 gives no toggle.
 - **`contentStyle={{ flexDirection: 'row-reverse' }}`** → `iconPosition="trailing"`.
 - **`rippleColor`** is removed, with no replacement. The ripple uses the label
   color at the pressed-state opacity.
+- **`background`** is removed, with no replacement. It configured the Android
+  ripple, which now uses the label color at the pressed-state opacity, as on
+  iOS and the web.
 
 ```tsx
 // Before (v5)
@@ -2041,6 +2267,19 @@ a plain button. It is ignored on `mode="text"`, which MD3 gives no toggle.
   labelStyle={{ textTransform: 'uppercase' }}
 >
   Next
+</Button>
+```
+
+#### Deprecated props
+
+The `dark` prop of `Button` is deprecated and will be removed in 7.0. It sets
+the label to black or white, not to a Material Design 3 color role. Pass the
+label color as `textColor` instead.
+
+```diff
+-<Button buttonColor="#1B1B1F" dark>
++<Button buttonColor="#1B1B1F" textColor="white">
+  Save
 </Button>
 ```
 
@@ -2123,6 +2362,8 @@ These need no code change, but the rendering differs:
   mode. In 5.x, the label margins were **24dp** for `filled`, `tonal`,
   `elevated` and `outlined`, and **12dp** for `text` (**16dp** with an icon).
   Existing buttons change width.
+- An `elevated` button stays at elevation level **1** while pressed. In 5.x it
+  rose to level **2**.
 
 ### DataTable
 
@@ -2178,6 +2419,7 @@ Don't make the row itself a Tab stop with `tabIndex={0}`: Enter presses it but S
 - new `rowCount` on the table and `index` on each row give the row positions. On a page of a larger set, `index` counts from the start of the whole set
 - new `hasHeader` defaults to `true`. Pass `hasHeader={false}` for a table without a `DataTable.Header`, or every row position on the web is one too high
 - on iOS and Android, a cell is announced with the title of its column, matched by `column`
+- on iOS and Android, a row with `onPress` whose cells hold only text is one element with the `button` role, so screen readers announce it as one button. Its name is each cell's column title and text, then its position, such as `Dessert, Frozen yogurt, Calories, 159, row 3 of 6`. In 5.x it had no role. Tests that find elements with `getByRole('button')` now match these rows too
 - `nativeFocusMode="cell"` gives one stop per cell instead of one per row
 - a row with content outside any `DataTable.Cell`, including next to a cell in a fragment, gives one stop per cell, so that content stays reachable. A cell rendered by a component of your own still counts as a cell, so such a component should render nothing but cells
 - a cell or title holding elements, including an array from `map`, renders them as written and is never folded into a row's label
@@ -2331,127 +2573,9 @@ const columns = [
 - `DataTable.Pagination` labels use the `bodySmall` type style: a line height of 16 and a letter spacing of 0.4.
 - `DataTable.Cell` text uses the `bodyMedium` type style: a line height of 20 and a letter spacing of 0.25.
 - `DataTable.Header` and `DataTable.Row` draw their bottom border with `theme.colors.outlineVariant` instead of `theme.colors.surfaceVariant`.
+- `DataTable.Pagination` uses `paddingStart` and `marginEnd` instead of `paddingLeft` and `marginRight`, so it mirrors in right-to-left layouts. Override its padding through `style` with `paddingStart`, as [Logical spacing](#logical-spacing) explains.
 
 `Avatar.Text`, `DataTable.Title`, `DataTable.Cell` and `DataTable.Pagination` now read `theme.fonts.titleMedium`, `theme.fonts.labelMedium`, `theme.fonts.bodyMedium` and `theme.fonts.bodySmall`, respectively, instead of `theme.fonts.default`. These variants use the plain font family by default. Customizing only `theme.fonts.default` no longer affects these texts; customize the corresponding variants instead. A font family applied to all variants with `configureFonts({ config: { fontFamily: 'YourFont' } })` still applies to these components.
-
-### Card
-
-#### `Card` layout
-
-`Card` and its related components have been reworked. Instead of injecting padding to its children, the `Card` component now adds a padding (`16dp`) around its content as well as a gap (`16dp`) between its children.
-
-For the related components:
-
-- `Card.Cover` and `Card.Actions` now apply negative margins to extend into the Card's edges:
-  - `Card.Cover` applies top, left and right margins for vertical cards and left, top, and bottom margins for horizontal cards.
-  - `Card.Actions` applies bottom, left, and right margins for vertical cards and left, bottom, and right margins for horizontal cards.
-- `Card.Title` and `Card.Content` no longer apply padding around them.
-
-This means, in a typical card layout, the Card will automatically apply the necessary spacing between these sections:
-
-```tsx
-<Card>
-  <Card.Cover source={cover} />
-  <Card.Title title="Card title" />
-  <Card.Content>
-    <Text>Card content</Text>
-  </Card.Content>
-  <Card.Actions>
-    <Button mode="filled">Action</Button>
-    <Button mode="outlined">Another Action</Button>
-  </Card.Actions>
-</Card>
-```
-
-So your existing layouts with the following structure will continue to work as before:
-
-- `Card` without `Card.Cover` or `Card.Actions`.
-- `Card` with `Card.Cover` at the top and/or `Card.Actions` at the bottom.
-
-If you have `Card.Cover` or `Card.Actions` in positions other than the top and bottom respectively, you will need to adjust their margins. For example, for a `Card.Cover` in the middle of the Card, you would need to set its top and bottom margins to zero:
-
-```tsx
-<Card>
-  <Card.Title title="Card title" />
-  <Card.Cover source={cover} style={{ marginTop: 0, marginBottom: 0 }} />
-  <Card.Content>
-    <Text>Card content</Text>
-  </Card.Content>
-</Card>
-```
-
-We have also added a `direction` prop to the `Card` component, which lets you arrange its items horizontally instead of the default vertical layout. So if you have custom `flexDirection` styles on the Card, you should replace them with the `direction` prop.
-
-```tsx
-// Before (v5)
-<Card style={{ flexDirection: 'row' }}>
-  <Card.Cover source={cover} style={{ width: 72, height: 72 }} />
-  <Card.Title title="Card title" />
-  <Card.Content>
-    <Text>Card content</Text>
-  </Card.Content>
-  <Card.Actions>
-    <Button mode="contained">Action</Button>
-    <Button mode="outlined">Another Action</Button>
-  </Card.Actions>
-</Card>
-
-// After (v6)
-<Card direction="horizontal">
-  <Card.Cover source={cover} style={{ width: 72, height: 72 }} />
-  <Card.Title title="Card title" />
-  <Card.Content>
-    <Text>Card content</Text>
-  </Card.Content>
-  <Card.Actions>
-    <Button mode="filled">Action</Button>
-    <Button mode="outlined">Another Action</Button>
-  </Card.Actions>
-</Card>
-```
-
-#### Outline color
-
-The `borderColor` in `style` no longer changes the outline color in `outlined` mode. Use the `borderColor` prop instead:
-
-```diff
-<Card
-  mode="outlined"
-- style={{ borderColor: 'red' }}
-+ borderColor="red"
->
-  <Card.Content>...</Card.Content>
-</Card>
-```
-
-#### `Card.Cover`
-
-The `style` prop of `Card.Cover` is now typed as a `View` style. Image style properties such as `resizeMode` or `tintColor` were never applied, so pass them as `Image` props instead:
-
-```diff
-- <Card.Cover source={cover} style={{ resizeMode: 'contain' }} />
-+ <Card.Cover source={cover} resizeMode="contain" />
-```
-
-`Card.Cover` no longer applies the border radius from `style` to the image directly. The image is clipped by the container, so any border radius passed in `style` still applies.
-
-#### `Card.Actions`
-
-`Card.Actions` no longer injects `mode` on the buttons. To keep the previous behavior, you need to set `mode="outlined"` on the first button and `mode="filled"` (formerly `contained`) on the rest:
-
-```tsx
-// Before (v5)
-<Card.Actions>
-  <Button>Cancel</Button>
-  <Button>Ok</Button>
-</Card.Actions>
-
-// After (v6)
-<Card.Actions>
-  <Button mode="outlined">Cancel</Button>
-  <Button mode="filled">Ok</Button>
-</Card.Actions>
-```
 
 ### List
 
@@ -2527,7 +2651,7 @@ An accordion with a `left` element now indents only its `List.Item` children. An
 
 // After (v6)
 <List.Accordion title="Group" left={props => <List.Icon {...props} icon="folder" />}>
-  <View style={{ paddingLeft: 40 }}>
+  <View style={{ paddingStart: 40 }}>
     <Text>Custom row</Text>
   </View>
 </List.Accordion>

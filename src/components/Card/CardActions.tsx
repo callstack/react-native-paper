@@ -2,9 +2,7 @@ import * as React from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import { CardContext } from './CardContext';
-import { useInternalTheme } from '../../core/theming';
-import type { ThemeProp } from '../../theme/types';
+import { CardSpacing } from './tokens';
 
 export type Props = ViewProps & {
   /**
@@ -12,7 +10,6 @@ export type Props = ViewProps & {
    */
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
-  theme?: ThemeProp;
 };
 
 /**
@@ -24,44 +21,26 @@ export type Props = ViewProps & {
  * import { Card, Button } from 'react-native-paper';
  *
  * const MyComponent = () => (
- *   <Card>
- *     <Card.Actions>
+ *   <Card
+ *     actions={<Card.Actions>
  *       <Button mode="outlined">Cancel</Button>
  *       <Button mode="filled">Ok</Button>
- *     </Card.Actions>
- *   </Card>
+ *     </Card.Actions>}
+ *   />
  * );
  *
  * export default MyComponent;
  * ```
  */
-const CardActions = ({ theme, style, children, ...rest }: Props) => {
-  useInternalTheme(theme);
-  const cardContext = React.useContext(CardContext);
-
-  const cardMarginStyle = cardContext
-    ? cardContext.direction === 'horizontal'
-      ? {
-          marginTop: -cardContext.padding,
-          marginRight: -cardContext.padding,
-          marginBottom: -cardContext.padding,
-        }
-      : {
-          marginLeft: -cardContext.padding,
-          marginRight: -cardContext.padding,
-          marginBottom: -cardContext.padding,
-        }
-    : null;
-
-  const containerStyle = [
-    styles.container,
-    cardMarginStyle,
-    { justifyContent: 'flex-end' } satisfies ViewStyle,
-    style,
-  ];
+const CardActions = ({ style, children, ...rest }: Props) => {
+  // `theme` was removed from the props in 6.0. Drop one still passed from
+  // JavaScript so that it doesn't reach the View.
+  const { theme: _theme, ...viewProps } = rest as typeof rest & {
+    theme?: unknown;
+  };
 
   return (
-    <View {...rest} style={containerStyle}>
+    <View {...viewProps} style={[styles.container, style]}>
       {children}
     </View>
   );
@@ -73,9 +52,11 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    columnGap: 8,
-    paddingHorizontal: 8,
-    paddingBottom: 8,
+    justifyContent: 'flex-end',
+    paddingHorizontal: CardSpacing.horizontalPadding,
+    paddingTop: CardSpacing.regionGap,
+    paddingBottom: CardSpacing.actionsBottomPadding,
+    gap: CardSpacing.actionsGap,
   },
 });
 

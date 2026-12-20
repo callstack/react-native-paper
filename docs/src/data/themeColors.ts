@@ -127,15 +127,15 @@ export const themeColors = {
     },
   },
   Card: {
-    contained: {
-      backgroundColor: 'theme.colors.surfaceVariant',
+    filled: {
+      backgroundColor: 'theme.colors.surfaceContainerHighest',
     },
     elevated: {
-      backgroundColor: 'theme.colors.elevation.level1',
+      backgroundColor: 'theme.colors.surfaceContainerLow',
     },
     outlined: {
       backgroundColor: 'theme.colors.surface',
-      borderColor: 'theme.colors.outline',
+      borderColor: 'theme.colors.outlineVariant',
     },
   },
   Dialog: {
@@ -295,18 +295,41 @@ export const themeColors = {
     },
   },
   Menu: {
-    '-': {
-      backgroundColor: 'theme.colors.surfaceContainer',
+    standard: {
+      backgroundColor: 'theme.colors.surfaceContainerLow',
+    },
+    vibrant: {
+      backgroundColor: 'theme.colors.tertiaryContainer',
+    },
+    'selected item': {
+      backgroundColor: 'theme.colors.tertiaryContainer',
+      textColor: 'theme.colors.onTertiaryContainer',
     },
   },
   'Menu.Item': {
     default: {
       textColor: 'theme.colors.onSurface',
       iconColor: 'theme.colors.onSurfaceVariant',
+      supportingColor: 'theme.colors.onSurfaceVariant',
+    },
+    selected: {
+      backgroundColor: 'theme.colors.tertiaryContainer',
+      textColor: 'theme.colors.onTertiaryContainer',
+      iconColor: 'theme.colors.onTertiaryContainer',
     },
     disabled: {
-      textColor: 'theme.colors.onSurfaceDisabled',
-      iconColor: 'theme.colors.onSurfaceDisabled',
+      textColor: 'theme.colors.onSurface',
+      iconColor: 'theme.colors.onSurfaceVariant',
+      contentOpacity: 'theme.state.opacity.disabled (0.38)',
+    },
+    vibrant: {
+      textColor: 'theme.colors.onTertiaryContainer',
+      iconColor: 'theme.colors.onTertiaryContainer',
+    },
+    'vibrant selected': {
+      backgroundColor: 'theme.colors.tertiary',
+      textColor: 'theme.colors.onTertiary',
+      iconColor: 'theme.colors.onTertiary',
     },
   },
   Modal: {

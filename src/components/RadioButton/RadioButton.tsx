@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type {
   GestureResponderEvent,
   MouseEvent,
@@ -88,6 +88,9 @@ const {
 /**
  * Radio buttons allow the selection a single option from a set.
  *
+ * `rippleColor`, `background` and `underlayColor` have no effect: the radio
+ * always draws its own pressed state layer.
+ *
  * ## Usage
  * ```js
  * import * as React from 'react';
@@ -135,9 +138,6 @@ const RadioButton = ({
   onLongPress,
   onPressIn,
   onPressOut,
-  rippleColor,
-  background,
-  underlayColor,
   ...rest
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
@@ -175,11 +175,6 @@ const RadioButton = ({
     transitionTimingFunction: cubicBezier(...theme.motion.easing.standard),
   };
 
-  const platformOwnsPress =
-    rippleColor != null ||
-    (Platform.OS === 'android' && background != null) ||
-    (Platform.OS === 'ios' && underlayColor != null);
-
   // Without `onPress` and a `RadioButton.Group` there is nothing to select.
   const isPressable = Boolean(onPress || context?.onValueChange);
   // A handler-less radio would claim the touch and do nothing with it, so the
@@ -198,14 +193,7 @@ const RadioButton = ({
     'descendant'
   );
 
-  const ownsPress =
-    isInteractive && !platformOwnsPress && Boolean(rippleEffectEnabled);
-
-  const platformPressProps = {
-    background,
-    underlayColor,
-    rippleColor: platformOwnsPress ? rippleColor : 'transparent',
-  };
+  const ownsPress = isInteractive && Boolean(rippleEffectEnabled);
 
   // A read-only or disabled radio can't be pressed, so it shows no state.
   const interaction = isInteractive
@@ -358,7 +346,14 @@ const RadioButton = ({
       onPressIn={hasHandler ? handlePressIn : undefined}
       onPressOut={hasHandler ? handlePressOut : undefined}
       onLongPress={onLongPress}
-      {...platformPressProps}
+      // The platform press paints the wrong thing, as on Checkbox: it covers
+      // the 48dp target instead of the 40dp state layer and tints with a
+      // neutral role. So the radio always paints its own press, and the
+      // platform ripple and highlight stay transparent whatever the caller
+      // passes.
+      rippleColor="transparent"
+      underlayColor="transparent"
+      background={undefined}
       // A radio with nothing to call (no `onPress` and no `RadioButton.Group`)
       // is read only and gets no handler, so it never takes a press meant for
       // its parent. A live radio is turned off with `disabled`, which keeps the

@@ -27,9 +27,9 @@ export const screenshots = {
     text: 'screenshots/button-1.png',
   },
   Card: {
+    filled: 'screenshots/card-3.png',
     elevated: 'screenshots/card-1.png',
     outlined: 'screenshots/card-2.png',
-    contained: 'screenshots/card-3.png',
   },
   'Card.Actions': 'screenshots/card-actions.png',
   'Card.Content': 'screenshots/card-content-example.png',
@@ -103,7 +103,9 @@ export const screenshots = {
   'List.Section': 'screenshots/list-section.png',
   Menu: {
     'with icons': 'screenshots/menu-1.png',
-    'without icons': 'screenshots/menu-2.png',
+    'selected + supporting': 'screenshots/menu-2.png',
+    'vibrant scheme': 'screenshots/menu-3.png',
+    'bottom anchor': 'screenshots/menu-4.png',
   },
   'Menu.Item': 'screenshots/menu-item.png',
   Modal: 'screenshots/modal.gif',

@@ -17,6 +17,7 @@ import { tokens } from '../../../theme/tokens';
 import RadioButton from '../../RadioButton';
 import type { Props as RadioButtonProps } from '../../RadioButton/RadioButton';
 import { RadioButtonContext } from '../../RadioButton/RadioButtonGroup';
+import TouchableRipple from '../../TouchableRipple/TouchableRipple';
 
 describe('RadioButton', () => {
   it('renders properly', async () => {
@@ -277,6 +278,104 @@ describe('RadioButton state layer', () => {
     expect(getAnimatedStyle(stateLayer())).toMatchObject({
       transitionProperty: 'opacity',
     });
+  });
+});
+
+describe('RadioButton press', () => {
+  const { colors } = LightTheme;
+  const { pressed } = tokens.md.sys.state.opacity;
+
+  const stateLayer = () => screen.getByTestId('radio-state-layer');
+  const radio = () => screen.getByRole('radio');
+
+  afterEach(() => {
+    mockJest.restoreAllMocks();
+  });
+
+  // `TouchableRipple.supported` is computed once at import, so the Android
+  // ripple has to be switched on by hand to render the `android_ripple` path.
+  it.each([
+    { prop: 'rippleColor', os: 'ios', props: { rippleColor: 'teal' } },
+    { prop: 'rippleColor', os: 'android', props: { rippleColor: 'teal' } },
+    {
+      prop: 'background',
+      os: 'android',
+      props: { background: { color: 'teal' } },
+    },
+    { prop: 'underlayColor', os: 'ios', props: { underlayColor: 'teal' } },
+  ] as const)(
+    'shows its own pressed state layer with $prop on $os',
+    async ({ os, props }) => {
+      mockJest.replaceProperty(Platform, 'OS', os);
+      mockJest.replaceProperty(TouchableRipple, 'supported', os === 'android');
+      await render(
+        <RadioButton
+          value="first"
+          status="unchecked"
+          testID="radio"
+          onPress={() => {}}
+          {...props}
+        />
+      );
+
+      await fireEvent(radio(), 'pressIn');
+
+      expect(stateLayer()).toHaveStyle({
+        backgroundColor: colors.primary,
+        opacity: pressed,
+      });
+    }
+  );
+
+  it.each(['ios', 'android'] as const)(
+    'renders the same with rippleColor, background and underlayColor on %s',
+    async (os) => {
+      mockJest.replaceProperty(Platform, 'OS', os);
+      mockJest.replaceProperty(TouchableRipple, 'supported', os === 'android');
+
+      // Held down, so the press the platform would paint is on screen.
+      const plain = JSON.stringify(
+        (
+          await render(
+            <RadioButton value="first" onPress={() => {}} testOnly_pressed />
+          )
+        ).toJSON()
+      );
+      const withPlatformPress = JSON.stringify(
+        (
+          await render(
+            <RadioButton
+              value="first"
+              onPress={() => {}}
+              testOnly_pressed
+              rippleColor="teal"
+              background={{ color: 'teal' }}
+              underlayColor="teal"
+            />
+          )
+        ).toJSON()
+      );
+
+      expect(withPlatformPress).toBe(plain);
+    }
+  );
+
+  it('shows no pressed state layer when rippleEffectEnabled is off', async () => {
+    await render(
+      <PaperProvider settings={{ rippleEffectEnabled: false }}>
+        <RadioButton
+          value="first"
+          status="unchecked"
+          testID="radio"
+          onPress={() => {}}
+          rippleColor="teal"
+        />
+      </PaperProvider>
+    );
+
+    await fireEvent(radio(), 'pressIn');
+
+    expect(stateLayer()).toHaveStyle({ opacity: 0 });
   });
 });
 
