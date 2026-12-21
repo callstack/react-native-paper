@@ -139,6 +139,11 @@ export default withCallstackPreset(
               resolve('react-native-web'),
               'dist/cjs/exports/StyleSheet/preprocess.js'
             ),
+          // React Native 0.87+'s registry mixes import and module.exports, which rspack rejects
+          '@react-native/assets-registry/registry$': path.resolve(
+            resolve('react-native-web'),
+            'dist/modules/AssetRegistry'
+          ),
           'react-native-paper': paper,
         },
       },
