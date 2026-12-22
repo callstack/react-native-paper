@@ -19,7 +19,6 @@ import Animated, {
   withTiming,
   type CSSStyle,
 } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 
 import { ListAccordionContext } from './ListAccordionContext';
 import { ListAccordionGroupContext } from './ListAccordionGroup';
@@ -45,8 +44,6 @@ import MaterialCommunityIcon from '../MaterialCommunityIcon';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
-
-type ContentPhase = 'collapsed' | 'expanded' | 'collapsing';
 
 export type Props = {
   /**
@@ -291,41 +288,28 @@ const ListAccordion = ({
     ),
   };
 
-  const [contentPhase, setContentPhase] = React.useState<ContentPhase>(
-    isExpanded ? 'expanded' : 'collapsed'
-  );
+  // The content mounts on the first expand and stays mounted after a collapse,
+  // hidden from assistive technology. Unmounting it when the collapse animation
+  // ends would need a state update from the animation's completion callback,
+  // outside of `act` in tests.
+  const [contentMounted, setContentMounted] = React.useState(isExpanded);
   // A shared value, so a nested accordion that animates does not re-render
   // this one on every frame
   const contentHeight = useSharedValue(0);
 
-  if (isExpanded && contentPhase !== 'expanded') {
-    setContentPhase('expanded');
-  } else if (!isExpanded && contentPhase === 'expanded') {
-    setContentPhase('collapsing');
+  if (isExpanded && !contentMounted) {
+    setContentMounted(true);
   }
 
   const contentProgress = useSharedValue(isExpanded ? 1 : 0);
+  // Read by the animated style instead of `isExpanded` from its closure, so
+  // the style updates as soon as the accordion expands
+  const contentExpanded = useSharedValue(isExpanded);
 
   React.useEffect(() => {
-    // Only a finished collapse re-renders, to unmount the content. A finished
-    // expand changes nothing in React state: `contentTransitionStyle` and
-    // `contentMeasureStyle` switch to the expanded layout on the UI thread.
-    const finishCollapse = (finished: boolean) => {
-      if (!finished || isExpanded) {
-        return;
-      }
-
-      setContentPhase((phase) =>
-        phase === 'collapsing' ? 'collapsed' : phase
-      );
-    };
-
-    contentProgress.value = withTiming(
-      isExpanded ? 1 : 0,
-      timingConfig,
-      (finished) => scheduleOnRN(finishCollapse, finished ?? false)
-    );
-  }, [isExpanded, contentProgress, timingConfig]);
+    contentExpanded.value = isExpanded;
+    contentProgress.value = withTiming(isExpanded ? 1 : 0, timingConfig);
+  }, [isExpanded, contentExpanded, contentProgress, timingConfig]);
 
   const contentTransitionStyle = useAnimatedStyle(() => {
     const settled = isExpanded && contentProgress.value === 1;
@@ -336,6 +320,11 @@ const ListAccordion = ({
       // Clip only while animating, so shadows and badges in the expanded
       // content are not cut off
       overflow: settled ? 'visible' : 'hidden',
+      // Once a collapse settles, take the content out of the layout and the
+      // keyboard focus order: `aria-hidden` alone leaves its controls as Tab
+      // stops while they're invisible
+      display:
+        !contentExpanded.value && contentProgress.value === 0 ? 'none' : 'flex',
     };
   });
 
@@ -469,8 +458,15 @@ const ListAccordion = ({
         </ListRowContext.Provider>
       </View>
 
-      {contentPhase !== 'collapsed' ? (
-        <Animated.View style={contentTransitionStyle}>
+      {contentMounted ? (
+        <Animated.View
+          // In Jest, an animated style only updates when timers run, so without
+          // this, content shown by an expand would keep the collapsed
+          // `display: 'none'` until then. On a device the animated style takes
+          // precedence, and it's `flex` too while expanded.
+          style={[contentTransitionStyle, isExpanded ? styles.shown : null]}
+          aria-hidden={!isExpanded}
+        >
           <Animated.View
             onLayout={onContentLayout}
             style={[styles.measuredContent, contentMeasureStyle]}
@@ -497,6 +493,9 @@ const styles = StyleSheet.create({
   trailingItem: {
     alignSelf: 'center',
     paddingStart: ListTokens.leadingSpace,
+  },
+  shown: {
+    display: 'flex',
   },
   // Offsets for when `contentMeasureStyle` positions the content absolutely
   measuredContent: {

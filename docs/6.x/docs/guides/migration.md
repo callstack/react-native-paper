@@ -2645,7 +2645,7 @@ To keep the `primary` title of an expanded accordion, set it in `titleStyle`:
 >
 ```
 
-The content now animates its height when the accordion expands or collapses. It stays mounted until the collapse animation ends, so it unmounts later than in 5.x.
+The content now animates its height when the accordion expands or collapses. It mounts on the first expand and then stays mounted after a collapse, so its state is kept; in 5.x it unmounted. Once a collapse animation ends, the content is hidden with `display: 'none'` and from assistive technology. In tests, query collapsed content with `{ hidden: true }`.
 
 An accordion with a `left` element now indents only its `List.Item` children. Anything else you put inside keeps its own padding, so indent it yourself to line it up with the items.
 
