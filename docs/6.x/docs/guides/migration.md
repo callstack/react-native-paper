@@ -73,6 +73,10 @@ test('shows the greeting', async () => {
 });
 ```
 
+### Icons
+
+Paper 6 draws the icons its components take by name only with `@react-native-vector-icons/material-design-icons`. 5.x also fell back to `@expo/vector-icons` and to the old `react-native-vector-icons`, so an app that relied on either of them now draws `□` for every icon and logs a warning until it installs `@react-native-vector-icons/material-design-icons`, as [Getting Started](./getting-started#installation) shows for Expo and Community CLI apps. Icons you pass as a component or a render function, from any icon set, are unaffected.
+
 ### Reduce motion
 
 The `animation` theme key and its `scale` were removed. The new `reduceMotion` prop of `PaperProvider` turns Paper's animations on or off instead:
