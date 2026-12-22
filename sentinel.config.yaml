@@ -11,6 +11,8 @@ user_settings:
     - jacekAtCK
     - kachmashk
   review_drafts: false
-  report_floor: corroborated-minor
+
+report:
+  level: quiet
 
 issues: false
