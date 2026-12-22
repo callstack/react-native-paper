@@ -42,8 +42,6 @@ export type Props = Omit<Partial<ViewProps>, 'style'> &
      */
     children: React.ReactNode;
     /**
-     * @supported Available in v5.x with theme version 3
-     *
      * Mode of the Appbar.
      * - `small` - Appbar with default height (64).
      * - `medium` - Appbar with medium height (112). It grows when the title would reach the actions, e.g. at larger text sizes.
@@ -54,7 +52,6 @@ export type Props = Omit<Partial<ViewProps>, 'style'> &
      */
     mode?: AppbarModes;
     /**
-     * @supported Available in v5.x with theme version 3
      * Whether Appbar background should have the elevation along with primary color pigment.
      */
     elevated?: boolean;

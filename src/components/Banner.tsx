@@ -106,7 +106,6 @@ export type Props = Omit<ViewProps, 'style' | 'children'> & {
    */
   contentStyle?: StyleProp<ViewStyle>;
   /**
-   * @supported Available in v5.x with theme version 3
    * Changes Banner shadow on iOS and Android. The banner background is
    * `theme.colors.surfaceContainerLow` and is not affected by `elevation`.
    */

@@ -50,7 +50,6 @@ export type Props = Omit<
    */
   mode?: Mode;
   /**
-   * @renamed Renamed from 'color' to 'iconColor' in v5.x
    * Color of the icon.
    */
   iconColor?: ColorValue;
