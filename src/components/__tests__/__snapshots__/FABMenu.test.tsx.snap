@@ -835,34 +835,23 @@ exports[`renders FAB.Menu closed 1`] = `
             <View
               style={
                 {
+                  "alignItems": "center",
+                  "bottom": 0,
+                  "justifyContent": "center",
                   "left": 0,
                   "pointerEvents": "none",
                   "position": "absolute",
+                  "right": 0,
                   "top": 0,
                 }
               }
             >
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 16,
-                        },
-                        {
-                          "translateY": 16,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -908,26 +897,11 @@ exports[`renders FAB.Menu closed 1`] = `
                 </View>
               </View>
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 18,
-                        },
-                        {
-                          "translateY": 18,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -1818,34 +1792,23 @@ exports[`renders FAB.Menu not expanded when trigger is not visible 1`] = `
             <View
               style={
                 {
+                  "alignItems": "center",
+                  "bottom": 0,
+                  "justifyContent": "center",
                   "left": 0,
                   "pointerEvents": "none",
                   "position": "absolute",
+                  "right": 0,
                   "top": 0,
                 }
               }
             >
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 16,
-                        },
-                        {
-                          "translateY": 16,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -1891,26 +1854,11 @@ exports[`renders FAB.Menu not expanded when trigger is not visible 1`] = `
                 </View>
               </View>
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 18,
-                        },
-                        {
-                          "translateY": 18,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -2800,34 +2748,23 @@ exports[`renders FAB.Menu open 1`] = `
             <View
               style={
                 {
+                  "alignItems": "center",
+                  "bottom": 0,
+                  "justifyContent": "center",
                   "left": 0,
                   "pointerEvents": "none",
                   "position": "absolute",
+                  "right": 0,
                   "top": 0,
                 }
               }
             >
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 16,
-                        },
-                        {
-                          "translateY": 16,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -2873,26 +2810,11 @@ exports[`renders FAB.Menu open 1`] = `
                 </View>
               </View>
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 18,
-                        },
-                        {
-                          "translateY": 18,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -4826,34 +4748,23 @@ exports[`renders FAB.Menu with 6 items 1`] = `
             <View
               style={
                 {
+                  "alignItems": "center",
+                  "bottom": 0,
+                  "justifyContent": "center",
                   "left": 0,
                   "pointerEvents": "none",
                   "position": "absolute",
+                  "right": 0,
                   "top": 0,
                 }
               }
             >
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 16,
-                        },
-                        {
-                          "translateY": 16,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -4899,26 +4810,11 @@ exports[`renders FAB.Menu with 6 items 1`] = `
                 </View>
               </View>
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 18,
-                        },
-                        {
-                          "translateY": 18,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -5809,34 +5705,23 @@ exports[`renders FAB.Menu with center alignment 1`] = `
             <View
               style={
                 {
+                  "alignItems": "center",
+                  "bottom": 0,
+                  "justifyContent": "center",
                   "left": 0,
                   "pointerEvents": "none",
                   "position": "absolute",
+                  "right": 0,
                   "top": 0,
                 }
               }
             >
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 16,
-                        },
-                        {
-                          "translateY": 16,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -5882,26 +5767,11 @@ exports[`renders FAB.Menu with center alignment 1`] = `
                 </View>
               </View>
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 18,
-                        },
-                        {
-                          "translateY": 18,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -6849,34 +6719,23 @@ exports[`renders FAB.Menu with items having icons 1`] = `
             <View
               style={
                 {
+                  "alignItems": "center",
+                  "bottom": 0,
+                  "justifyContent": "center",
                   "left": 0,
                   "pointerEvents": "none",
                   "position": "absolute",
+                  "right": 0,
                   "top": 0,
                 }
               }
             >
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 16,
-                        },
-                        {
-                          "translateY": 16,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -6922,26 +6781,11 @@ exports[`renders FAB.Menu with items having icons 1`] = `
                 </View>
               </View>
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 18,
-                        },
-                        {
-                          "translateY": 18,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -7831,34 +7675,23 @@ exports[`renders FAB.Menu with start alignment 1`] = `
             <View
               style={
                 {
+                  "alignItems": "center",
+                  "bottom": 0,
+                  "justifyContent": "center",
                   "left": 0,
                   "pointerEvents": "none",
                   "position": "absolute",
+                  "right": 0,
                   "top": 0,
                 }
               }
             >
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 16,
-                        },
-                        {
-                          "translateY": 16,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View
@@ -7904,26 +7737,11 @@ exports[`renders FAB.Menu with start alignment 1`] = `
                 </View>
               </View>
               <View
-                collapsable={false}
                 style={
-                  [
-                    {
-                      "left": 0,
-                      "pointerEvents": "none",
-                      "position": "absolute",
-                      "top": 0,
-                    },
-                    {
-                      "transform": [
-                        {
-                          "translateX": 18,
-                        },
-                        {
-                          "translateY": 18,
-                        },
-                      ],
-                    },
-                  ]
+                  {
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                  }
                 }
               >
                 <View

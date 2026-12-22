@@ -2,7 +2,9 @@ import {
   AccessibilityInfo,
   BackHandler as RNBackHandler,
   Platform,
+  View,
 } from 'react-native';
+import type { ColorValue } from 'react-native';
 
 import {
   afterAll,
@@ -16,6 +18,7 @@ import {
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import * as Reanimated from 'react-native-reanimated';
 
+import { LocaleProvider } from '../../core/locale';
 import PaperProvider from '../../core/PaperProvider';
 import { render, screen } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
@@ -194,6 +197,53 @@ it('renders FAB.Menu with center alignment', async () => {
   ).toJSON();
   expect(tree).toMatchSnapshot();
 });
+
+// React Native moves `left` to the right edge in right-to-left, but not
+// `translateX`, so icons pinned to the left and pushed right by a transform end
+// up outside the button. Centered by layout, they show in both directions.
+it.each([false, true])(
+  'centers the trigger and close icons in right-to-left without a sideways offset (expanded: %s)',
+  async (expanded) => {
+    const icon =
+      (testID: string) =>
+      ({ size, color }: { size: number; color: ColorValue }) => (
+        <View
+          testID={testID}
+          style={{ width: size, height: size, backgroundColor: color }}
+        />
+      );
+
+    await render(
+      <LocaleProvider direction="rtl">
+        <FAB.Menu
+          expanded={expanded}
+          onDismiss={jest.fn()}
+          trigger={{ icon: icon('open-icon'), testID: 'trigger' }}
+          closeIcon={icon('close-icon')}
+          items={makeItems()}
+        />
+      </LocaleProvider>
+    );
+
+    for (const testID of ['open-icon', 'close-icon']) {
+      // Icon, then its fade, then the layer that stacks it on the other icon.
+      const layer = screen.getByTestId(testID, { includeHiddenElements: true })
+        .parent?.parent;
+
+      // No inset or transform that pushes it sideways.
+      expect(layer).toHaveStyle({ left: undefined, transform: undefined });
+      expect(layer?.parent).toHaveStyle({
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        alignItems: 'center',
+        justifyContent: 'center',
+      });
+    }
+  }
+);
 
 it('renders FAB.Menu with items having icons', async () => {
   const tree = (
