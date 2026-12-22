@@ -1045,7 +1045,7 @@ For the common header form, move `Card.Title` values to `title`, `subtitle`, `le
 
 // After (v6)
 <Card
-  accessibilityLabel="Open weekend trip details"
+  aria-label="Open weekend trip details"
   onPress={openDetails}
   media={<Card.Cover source={{ uri: coverUri }} />}
   title="Weekend trip"
