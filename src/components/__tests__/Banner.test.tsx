@@ -30,8 +30,7 @@ import type { Elevation, Theme } from '../../theme/types';
 import Banner from '../Banner';
 import type { Props as BannerProps } from '../Banner';
 
-// a banner that mounts visible is part of the page and is not announced, so
-// the tests that need an announcement mount it hidden and then show it
+// mounts the banner hidden and then shows it, to test the hidden to visible change
 const showBanner = async (props: Omit<BannerProps, 'visible'>) => {
   const view = await render(<Banner {...props} visible={false} />);
   await view.rerender(<Banner {...props} visible />);
@@ -618,12 +617,11 @@ describe('live region', () => {
     expect(isAnnounced('Message')).toBe(false);
   });
 
-  it('does not announce a banner that mounts visible', async () => {
+  it('announces a banner that mounts visible', async () => {
     await render(<Banner visible message="Message" />);
     await flush();
 
-    expect(isAnnounced('Message')).toBe(false);
-    expect(screen.getByText('Message')).toBeOnTheScreen();
+    expect(isAnnounced('Message')).toBe(true);
   });
 
   it('announces the message when the banner is shown', async () => {
@@ -947,10 +945,13 @@ describe('announcements', () => {
     announce.mockRestore();
   });
 
-  it('does not announce on ios when mounted visible', async () => {
+  it('announces on ios when mounted visible', async () => {
     await render(<Banner visible message="Something went wrong" />);
 
-    expect(announce).not.toHaveBeenCalled();
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Something went wrong', {
+      queue: true,
+    });
   });
 
   it('announces on ios once the banner is shown', async () => {
@@ -967,8 +968,9 @@ describe('announcements', () => {
   it('announces on ios once per show', async () => {
     const view = await render(<Banner visible message="Again" />);
 
-    // mounted visible: 0, then each hidden to visible adds exactly one
-    for (const expected of [1, 2]) {
+    // mounted visible: 1, then each hidden to visible adds exactly one
+    expect(announce).toHaveBeenCalledTimes(1);
+    for (const expected of [2, 3]) {
       await view.rerender(<Banner visible={false} message="Again" />);
       await act(() => {
         jest.runAllTimers();

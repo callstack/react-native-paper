@@ -809,7 +809,7 @@ A hidden `Banner` is now inert while it animates out, then its message, content 
 
 At most 2 actions render, the rest are ignored with a dev warning. On a window 600dp or wider the actions sit next to the message, and drop below it when they would leave it less than half the banner's width. The breakpoint follows the window, not the banner.
 
-The message no longer has the `alert` role. Screen readers announce it politely when the banner goes from hidden to visible, not when it mounts visible or when `message` or `urgent` changes. The content isn't announced. Set the new `urgent` prop for messages that should interrupt:
+The message no longer has the `alert` role. Screen readers announce it politely when the banner appears, whether it goes from hidden to visible or mounts visible, but not when `message` or `urgent` changes while it is visible. The content isn't announced. Set the new `urgent` prop for messages that should interrupt:
 
 ```diff
 -<Banner visible={visible} actions={actions}>
