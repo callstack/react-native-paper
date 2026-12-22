@@ -1088,3 +1088,65 @@ it.each([
     }
   }
 );
+
+it('does not call onDismiss for a window change after it closed when its parent re-rendered while it opened', async () => {
+  const measureSpy = jest
+    .spyOn(ViewPrototype, 'measureInWindow')
+    .mockImplementation((fn) => fn(100, 100, 80, 32));
+  const handlers = new Set<() => void>();
+  const addSpy = jest
+    .spyOn(Dimensions, 'addEventListener')
+    .mockImplementation((_type, handler) => {
+      const listener = () =>
+        handler({
+          window: Dimensions.get('window'),
+          screen: Dimensions.get('screen'),
+        });
+      handlers.add(listener);
+
+      return { remove: () => handlers.delete(listener) };
+    });
+  const onDismiss = jest.fn();
+
+  function makeMenu(visible: boolean) {
+    return (
+      <Portal.Host>
+        <Menu
+          visible={visible}
+          onDismiss={onDismiss}
+          anchor={<Button mode="outlined">Open menu</Button>}
+          testID="resized-menu"
+        >
+          <Menu.Item onPress={jest.fn()} title="Undo" />
+        </Menu>
+      </Portal.Host>
+    );
+  }
+
+  try {
+    await render(makeMenu(false));
+
+    await act(async () => {
+      await screen.rerender(makeMenu(true));
+    });
+    // A new `anchor` element, while the menu is still opening.
+    await act(async () => {
+      await screen.rerender(makeMenu(true));
+    });
+    await act(() => jest.advanceTimersByTimeAsync(500));
+
+    await act(async () => {
+      await screen.rerender(makeMenu(false));
+    });
+    await act(() => jest.advanceTimersByTimeAsync(500));
+
+    expect(screen.queryByTestId('resized-menu')).toBeNull();
+
+    await act(() => handlers.forEach((handler) => handler()));
+
+    expect(onDismiss).not.toHaveBeenCalled();
+  } finally {
+    addSpy.mockRestore();
+    measureSpy.mockRestore();
+  }
+});
