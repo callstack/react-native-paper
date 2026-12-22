@@ -27,6 +27,12 @@ export type ContentProps = {
   labelAnimatedStyle?: StyleProp<AnimatedStyle<ViewStyle>>;
   labelNumberOfLines?: number;
   labelEllipsisMode?: 'clip' | 'tail' | 'head' | 'middle';
+  /**
+   * Lets a row with a label grow with it, as at large font sizes. `height`
+   * is then the minimum height, and this space stays above and below the
+   * label.
+   */
+  labelPaddingVertical?: number;
 };
 
 /**
@@ -49,9 +55,14 @@ const Content = ({
   labelAnimatedStyle,
   labelNumberOfLines,
   labelEllipsisMode,
+  labelPaddingVertical,
 }: ContentProps) => {
   const hasLabel = label !== undefined && label !== '';
   const colorStyle = { color: contentColor };
+  const labelRowHeight =
+    labelPaddingVertical === undefined
+      ? { height }
+      : { minHeight: height, paddingVertical: labelPaddingVertical };
 
   return (
     <>
@@ -62,7 +73,7 @@ const Content = ({
           // is padding-driven and the icon must stay at `paddingStart` so it
           // remains centered inside the 56 dp clip when the FAB collapses.
           hasLabel
-            ? { height, paddingStart: leading, paddingEnd: trailing }
+            ? { ...labelRowHeight, paddingStart: leading, paddingEnd: trailing }
             : [styles.rowIconOnly, { height, width: height }],
         ]}
       >
