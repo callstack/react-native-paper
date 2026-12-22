@@ -106,6 +106,12 @@ export type Props = Omit<ViewProps, 'children' | 'style'> & {
   /**
    * The duration in milliseconds for which the Snackbar is shown.
    * Pass `Infinity` to keep it on screen until it's dismissed manually.
+   *
+   * A Snackbar with an `action` should use `Infinity`, as the Material Design
+   * accessibility guidance says: someone who reads slowly, uses a screen
+   * reader or moves to the action with a keyboard can otherwise lose the
+   * action before they reach it. The timer also doesn't run while focus is
+   * inside the Snackbar.
    */
   duration?: number;
   /**
@@ -203,6 +209,9 @@ const {
  *         visible={visible}
  *         onDismiss={onDismissSnackBar}
  *         message="Changes saved"
+ *         // A snackbar with an action stays until it is dismissed, so
+ *         // nobody loses the action before they reach it.
+ *         duration={Infinity}
  *         action={{
  *           label: 'Undo',
  *           onPress: () => {
@@ -255,6 +264,10 @@ const Snackbar = ({
     undefined
   );
   const isMountedRef = React.useRef(false);
+  // The timer runs only once the enter animation has settled, and never while
+  // focus is inside: a keyboard user on the action would lose it, and focus.
+  const shownRef = React.useRef(false);
+  const focusInsideRef = React.useRef(false);
 
   const [mounted, setMounted] = React.useState(visible);
   const [isMultiline, setIsMultiline] = React.useState(false);
@@ -313,6 +326,18 @@ const Snackbar = ({
   // `onDismiss` rather than the one from that render.
   const handleTimeout = useLatestCallback(() => onDismiss());
 
+  const startHideTimeout = useLatestCallback(() => {
+    clearHideTimeout();
+
+    if (
+      shownRef.current &&
+      !focusInsideRef.current &&
+      Number.isFinite(duration)
+    ) {
+      hideTimeout.current = setTimeout(handleTimeout, duration);
+    }
+  });
+
   // The auto-dismiss timer starts once the enter animation has settled, so the
   // message stays on screen for the whole `duration`.
   const handleShown = useLatestCallback(() => {
@@ -322,12 +347,23 @@ const Snackbar = ({
       return;
     }
 
-    clearHideTimeout();
-
-    if (Number.isFinite(duration)) {
-      hideTimeout.current = setTimeout(handleTimeout, duration);
-    }
+    shownRef.current = true;
+    startHideTimeout();
   });
+
+  // Focus and blur bubble up from the action and the close button on every
+  // platform. Blur comes before the focus that follows it, so moving between
+  // them restarts and clears the timer right away. Leaving starts the full
+  // duration again.
+  const handleFocus = () => {
+    focusInsideRef.current = true;
+    clearHideTimeout();
+  };
+
+  const handleBlur = () => {
+    focusInsideRef.current = false;
+    startHideTimeout();
+  };
 
   const {
     motion: { duration: motionDuration, easing },
@@ -335,6 +371,7 @@ const Snackbar = ({
   const getDuration = useMotionDuration();
 
   React.useEffect(() => {
+    shownRef.current = false;
     clearHideTimeout();
 
     if (!visible) {
@@ -379,6 +416,13 @@ const Snackbar = ({
     opacity,
     visible,
   ]);
+
+  // Unmounting the content takes focus away without a blur event.
+  React.useEffect(() => {
+    if (!mounted) {
+      focusInsideRef.current = false;
+    }
+  }, [mounted]);
 
   // `aria-live` only reaches Android and web; VoiceOver needs an explicit
   // announcement when the Snackbar appears. It's queued, so that it waits for
@@ -490,6 +534,8 @@ const Snackbar = ({
 
   const snackbar = (
     <View
+      onFocus={handleFocus}
+      onBlur={handleBlur}
       style={[
         styles.wrapper,
         {
