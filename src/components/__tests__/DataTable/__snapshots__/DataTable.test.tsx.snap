@@ -306,7 +306,7 @@ exports[`DataTable snapshots renders a sortable title 1`] = `
               "textAlign": "left",
             },
             {
-              "marginLeft": 8,
+              "marginStart": 8,
             },
             undefined,
           ],
