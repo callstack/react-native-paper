@@ -18177,6 +18177,7 @@ __metadata:
     react: "npm:19.3.0"
     react-native: "npm:0.88.1"
     react-native-builder-bob: "npm:^0.42.1"
+    react-native-gesture-handler: "npm:~3.3.0"
     react-native-reanimated: "npm:4.7.1"
     react-native-safe-area-context: "npm:5.11.1"
     react-native-worklets: "npm:0.13.0"
@@ -18188,6 +18189,7 @@ __metadata:
   peerDependencies:
     react: "*"
     react-native: "*"
+    react-native-gesture-handler: ">=2.0.0"
     react-native-reanimated: ">=4.3.0"
     react-native-safe-area-context: "*"
     react-native-worklets: ">=0.8.1"
