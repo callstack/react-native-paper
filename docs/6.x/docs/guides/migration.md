@@ -54,6 +54,8 @@ const MyComponent = () => {
 
 Paper 6 ships ES modules only. The CommonJS build (`lib/commonjs`) is gone, and so are the `react-native` and `source` fields that pointed Metro at `src`: the package's `main` is `lib/module/index.js` and its types are `lib/typescript/src/index.d.ts`. Metro and Expo need no change. Jest doesn't transform `node_modules` by default, so a test that imports Paper fails with `SyntaxError: Unexpected token 'export'` until Paper is in `transformIgnorePatterns`, as [Testing with Jest](./testing) shows. Deep imports such as `react-native-paper/lib/commonjs/...` no longer resolve: only what `react-native-paper` exports is public API.
 
+If your app uses the `react-native-paper/babel` plugin, clear Metro's cache after upgrading (`npx expo start --clear`, or `npx react-native start --reset-cache`). For a production build, use `npx expo export --clear`, or pass `--reset-cache` to `npx react-native bundle`. Files Metro cached before the upgrade can still point at Paper's old file paths, and the build then fails with `Unable to resolve module react-native-paper/lib/module/...`.
+
 ### `PaperProvider` is required
 
 In 5.x, most components rendered without a `PaperProvider` and used the default theme. In 6.x, most of them, such as `Text`, `Button`, `IconButton`, `TextInput`, `Icon` and `ProgressBar`, throw `useLocale must be used within a LocaleProvider` outside it. Wrap your app in `PaperProvider`, as [Usage](./getting-started#usage) in the getting started guide shows.
@@ -72,6 +74,10 @@ test('shows the greeting', async () => {
   expect(screen.getByText('Hello')).toBeOnTheScreen();
 });
 ```
+
+### Icons
+
+Paper 6 draws the icons its components take by name only with `@react-native-vector-icons/material-design-icons`. 5.x also fell back to `@expo/vector-icons` and to the old `react-native-vector-icons`, so an app that relied on either of them now draws `□` for every icon and logs a warning until it installs `@react-native-vector-icons/material-design-icons`, as [Getting Started](./getting-started#installation) shows for Expo and Community CLI apps. Icons you pass as a component or a render function, from any icon set, are unaffected.
 
 ### Reduce motion
 
@@ -991,13 +997,14 @@ Paper 6 replaces the Card's `mode` and arbitrary-children interfaces with Materi
 
 Replace `mode` with `variant`:
 
-| Paper 5            | Paper 6              |
-| ------------------ | -------------------- |
-| `mode="contained"` | `variant="filled"`   |
-| `mode="elevated"`  | `variant="elevated"` |
-| `mode="outlined"`  | `variant="outlined"` |
+| Paper 5                               | Paper 6                               |
+| ------------------------------------- | ------------------------------------- |
+| `mode="contained"`                    | `variant="filled"`                    |
+| `mode="elevated"`                     | `variant="elevated"`                  |
+| `mode="outlined"`                     | `variant="outlined"`                  |
+| no `mode` (the 5.x default, elevated) | `variant="elevated"` to keep the look |
 
-The default variant is `filled`, which has no resting shadow. Pass `variant="elevated"` for a Card with a shadow. The `elevation` prop is accepted only with `variant="elevated"`, and it sets the resting elevation only: a hovered, focused, pressed, dragged or disabled Card takes the Material 3 elevation of that state.
+The default variant is now `filled`, where 5.x defaulted to `elevated`, so a Card that passed no `mode` loses its shadow and takes the filled container color. Pass `variant="elevated"` to keep the 5.x look. The `elevation` prop is accepted only with `variant="elevated"`, and it sets the resting elevation only: a hovered, focused, pressed, dragged or disabled Card takes the Material 3 elevation of that state.
 
 #### Colors and shape
 
@@ -1038,7 +1045,7 @@ For the common header form, move `Card.Title` values to `title`, `subtitle`, `le
 
 // After (v6)
 <Card
-  accessibilityLabel="Open weekend trip details"
+  aria-label="Open weekend trip details"
   onPress={openDetails}
   media={<Card.Cover source={{ uri: coverUri }} />}
   title="Weekend trip"
@@ -1156,7 +1163,7 @@ Use the `aspectRatio` prop to size a cover responsively. It replaces the default
 
 #### Choose one interaction model
 
-Give the Card an interaction handler when the whole Card represents one action. It becomes one accessibility target with button semantics by default, so do not place independent controls in its `actions` slot.
+Give the Card an interaction handler when the whole Card represents one action. It becomes one accessibility target with button semantics by default, so do not place independent controls in any of its slots: not in `actions`, and not an `IconButton` in `trailing`.
 
 When buttons or other controls perform independent actions, keep the Card itself neutral and put those controls in `actions`:
 
@@ -1182,7 +1189,7 @@ When buttons or other controls perform independent actions, keep the Card itself
 />
 ```
 
-Paper 6 warns in development if whole-Card interaction handlers and a populated `actions` slot are combined. A neutral Card remains a grouping container unless you provide accessibility semantics explicitly. `aria-disabled` and `accessibilityState={{ disabled: true }}` now disable a Card as `disabled` does: it ignores presses and leaves the focus order. The `dragged` prop controls the Material dragged presentation only; drag gestures and lifecycle remain application responsibilities.
+Paper 6 warns in development if whole-Card interaction handlers and a populated `actions` slot are combined. It doesn't warn about controls in the other slots. A neutral Card remains a grouping container unless you provide accessibility semantics explicitly. `aria-disabled` and `accessibilityState={{ disabled: true }}` now disable a Card as `disabled` does: it ignores presses and leaves the focus order. The `dragged` prop controls the Material dragged presentation only; drag gestures and lifecycle remain application responsibilities.
 
 Card refs and test IDs now target documented nodes: `ref` targets the outer shell, `touchableRef` targets the actionable interaction node, and `testID` targets the interaction node for actionable Cards or the slot-content node for neutral Cards.
 
@@ -1541,7 +1548,7 @@ const theme = {
 };
 ```
 
-The menu corners are 16dp instead of 4dp. Item titles use `labelLarge` instead of `bodyLarge`, and items have 4dp corners, or 12dp when `selected`. The leading and trailing icons of `Menu.Item` are 20dp instead of 24dp.
+The menu corners are 16dp instead of 4dp. Item titles use `labelLarge` instead of `bodyLarge`, and items have 4dp corners, or 12dp when `selected`. Items sit 4dp in from the menu's sides, so a menu is 8dp wider than its widest item: from 120dp to 288dp, where a 5.x menu was 128dp to 280dp. The leading and trailing icons of `Menu.Item` are 20dp instead of 24dp.
 
 New: `Menu` takes `colorScheme` (`standard` or `vibrant`), and `Menu.Item` takes `selected`, `supportingText` and `trailingSupportingText`.
 
@@ -1561,7 +1568,7 @@ The `overlayAccessibilityLabel` prop was renamed to `dismissAccessibilityLabel`:
 
 On web, a menu now closes on the Escape key when it is pressed down, instead of when it is released. Back and Escape dismiss only the topmost overlay, so a menu opened from a `Modal` or `Dialog` closes first and leaves the modal open.
 
-When the menu opens, screen reader focus moves to its first enabled item, and when it closes, focus returns to the anchor. This works for Paper's own buttons, such as `Button`, `IconButton` and `Appbar.Action`. For another anchor, forward its `ref` to the node that takes the press, as `Pressable` does; if that anchor contains a Paper button with its own `onPress`, focus returns to that button instead. With an `{ x, y }` anchor there is nothing to return focus to, so move it yourself in `onDismiss` if you need to.
+When the menu opens, screen reader focus moves to its first enabled item, and when it closes, focus returns to the anchor. This works for Paper's own buttons, such as `Button`, `IconButton` and `Appbar.Action`. For another anchor, forward its `ref` to the node that takes the press, as `Pressable` does; if that anchor contains a Paper button with its own `onPress`, focus returns to that button instead. With an `{ x, y }` anchor there is nothing to return focus to, so move it yourself in `onDismiss` if you need to. On iOS, a menu opened at an `{ x, y }` anchor doesn't move VoiceOver focus into the menu yet: focus stays where it was.
 
 On Android, a hardware keyboard can't reach an open menu unless the app enables React Native's `enableImperativeFocus` feature flag, which is off by default: Tab and the arrow keys keep moving through the controls behind the menu. With the flag, keyboard focus moves to the first enabled item when the menu opens, and the Up and Down arrow keys move between the enabled items and skip disabled ones. Up on the first item and Down on the last item can move focus out of the menu, and the menu doesn't trap Tab.
 
@@ -1724,7 +1731,8 @@ content, and you no longer need to wrap it in a `Portal`. It needs a
 `Portal.Host`, which `PaperProvider` already provides, and it's pinned to the
 bottom of the Portal host rather than of its parent. Set `portal={false}` to
 keep it inside the parent instead, for example when the Snackbar should appear
-above a React Native `Modal`, which sits above the root Portal host.
+above a React Native `Modal`, or on iOS in a React Navigation screen with
+`presentation: 'modal'`. Both sit above the root Portal host.
 
 ```diff
 -<Portal>
