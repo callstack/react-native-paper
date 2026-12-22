@@ -302,10 +302,9 @@ const MenuItem = ({
   return (
     <TouchableRipple
       ref={itemRef}
-      // Android's own directional search skips disabled items and can jump out
-      // of the menu, so link each enabled item to its neighbours for Up / Down.
-      // The ends are left to the default search; Tab stays native and is not
-      // trapped.
+      // Android's own directional search can skip over items, so link each
+      // enabled item to its neighbours for Up / Down. The ends are left to the
+      // default search, which stays inside the menu's own window.
       {...root?.focusLinks.get(itemRef)}
       // Items fill the menu's scroll view edge to edge with no gap, which
       // clips an outward ring and runs it into the neighbouring items.
