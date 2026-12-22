@@ -1,16 +1,17 @@
 version: 1.0
 
-user_settings:
-  reviewers:
-    - doberjohn
-    - lukewalczak
-    - artus9033
-    - Stoneski93
-    - alpharius-ck
-    - xdimota7x
-    - jacekAtCK
-    - kachmashk
-  review_drafts: false
+reviewers:
+  - doberjohn
+  - lukewalczak
+  - artus9033
+  - Stoneski93
+  - alpharius-ck
+  - xdimota7x
+  - jacekAtCK
+  - kachmashk
+
+review:
+  drafts: false
 
 report:
   level: quiet
