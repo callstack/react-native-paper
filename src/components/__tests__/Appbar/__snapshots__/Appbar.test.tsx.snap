@@ -354,9 +354,10 @@ exports[`Appbar does not pass any additional props to Searchbar 1`] = `
               }
             }
             accessible={true}
+            aria-hidden={true}
             centered={true}
             collapsable={false}
-            focusable={true}
+            focusable={false}
             hitSlop={
               {
                 "bottom": 4,
@@ -396,6 +397,7 @@ exports[`Appbar does not pass any additional props to Searchbar 1`] = `
                 ],
               ]
             }
+            tabIndex={-1}
           >
             <View
               style={
