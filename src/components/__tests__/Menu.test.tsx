@@ -405,19 +405,24 @@ describe('screen reader focus', () => {
 
   describe('when host nodes can compare their position', () => {
     let screenOrder: string[] = [];
+    const compareDocumentPosition = jest.fn(function (
+      this: { props: { testID: string } },
+      other: typeof this
+    ) {
+      const { props: ownProps } = this;
+      const { props: otherProps } = other;
+      const diff =
+        screenOrder.indexOf(otherProps.testID) -
+        screenOrder.indexOf(ownProps.testID);
+
+      return diff > 0 ? 4 : diff < 0 ? 2 : 0;
+    });
 
     beforeEach(() => {
+      compareDocumentPosition.mockClear();
       Object.defineProperty(View.prototype, 'compareDocumentPosition', {
         configurable: true,
-        value(this: { props: { testID: string } }, other: typeof this) {
-          const { props: ownProps } = this;
-          const { props: otherProps } = other;
-          const diff =
-            screenOrder.indexOf(otherProps.testID) -
-            screenOrder.indexOf(ownProps.testID);
-
-          return diff > 0 ? 4 : diff < 0 ? 2 : 0;
-        },
+        value: compareDocumentPosition,
       });
     });
 
@@ -425,9 +430,9 @@ describe('screen reader focus', () => {
       Reflect.deleteProperty(View.prototype, 'compareDocumentPosition');
     });
 
-    const makeOrderedMenu = (order: string[]) => (
+    const makeOrderedMenu = (order: string[], visible = true) => (
       <Portal.Host>
-        <Menu visible anchor={<Button>Open menu</Button>}>
+        <Menu visible={visible} anchor={<Button>Open menu</Button>}>
           {order.map((id) => (
             <Menu.Item key={id} title={id} testID={id} />
           ))}
@@ -444,6 +449,31 @@ describe('screen reader focus', () => {
       await finishAnimation();
 
       expect(focusedTestIDs()).toEqual(['copy']);
+    });
+
+    it('does not compare positions again when only the parent re-renders', async () => {
+      screenOrder = ['undo', 'redo', 'copy'];
+      const { rerender } = await render(makeOrderedMenu(screenOrder));
+      await finishAnimation();
+      compareDocumentPosition.mockClear();
+
+      await rerender(makeOrderedMenu([...screenOrder]));
+      await rerender(makeOrderedMenu([...screenOrder]));
+
+      expect(compareDocumentPosition).not.toHaveBeenCalled();
+    });
+
+    it('compares positions again when the menu reopens', async () => {
+      screenOrder = ['undo', 'redo', 'copy'];
+      const { rerender } = await render(makeOrderedMenu(screenOrder));
+      await finishAnimation();
+      await rerender(makeOrderedMenu(screenOrder, false));
+      await finishAnimation();
+      compareDocumentPosition.mockClear();
+
+      await rerender(makeOrderedMenu(screenOrder));
+
+      expect(compareDocumentPosition).toHaveBeenCalled();
     });
 
     it('focuses an item inserted before the others first', async () => {
