@@ -10,7 +10,7 @@ import {
   jest,
 } from '@jest/globals';
 
-import { render, screen } from '../../test-utils';
+import { fireEvent, render, screen } from '../../test-utils';
 // The bare specifier resolves to .native under the jest preset, so the web file
 // needs the extension or it never runs. There is still no DOM here, so this only
 // pins the tree and accessibility output it computes. Hit testing and clipping
@@ -289,5 +289,58 @@ describe('TouchableRipple (web file)', () => {
     );
 
     expect(ref.current).not.toBeNull();
+  });
+
+  // There is no DOM under the React Native preset, so the test supplies the
+  // elements the ripple creates and the pressed element it appends them to.
+  describe('ripple', () => {
+    type Span = {
+      style: Record<string, string>;
+      setAttribute: () => void;
+      appendChild: () => void;
+    };
+    let spans: Span[];
+
+    beforeEach(() => {
+      spans = [];
+      Object.defineProperty(global, 'document', {
+        configurable: true,
+        value: {
+          createElement: () => {
+            const span = {
+              style: {},
+              setAttribute: () => {},
+              appendChild: () => {},
+            };
+            spans.push(span);
+            return span;
+          },
+        },
+      });
+    });
+
+    afterEach(() => {
+      delete (global as { document?: unknown }).document;
+    });
+
+    it('transitions only the transform and opacity of the ripple', async () => {
+      await render(
+        <TouchableRipple testID="ripple" onPress={() => {}}>
+          <Text>Button</Text>
+        </TouchableRipple>
+      );
+
+      await fireEvent(screen.getByTestId('ripple'), 'pressIn', {
+        currentTarget: {
+          getBoundingClientRect: () => ({ width: 100, height: 40 }),
+          appendChild: () => {},
+        },
+        nativeEvent: {},
+      });
+
+      // The container, then the ripple inside it.
+      expect(spans).toHaveLength(2);
+      expect(spans[1].style.transitionProperty).toBe('transform, opacity');
+    });
   });
 });
