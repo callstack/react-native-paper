@@ -14,6 +14,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as Updates from 'expo-updates';
 import {
   PaperProvider,
+  LocaleProvider,
   DarkTheme,
   LightTheme,
   DynamicLightTheme,
@@ -206,37 +207,42 @@ export default function PaperExample() {
     ? configuredFontNavigationTheme
     : combinedTheme;
 
+  const content = (
+    <PreferencesContext.Provider value={preferences}>
+      <Navigation
+        theme={navigationTheme}
+        direction={direction}
+        persistor={{
+          async persist(state) {
+            await AsyncStorage.setItem(PERSISTENCE_KEY, JSON.stringify(state));
+          },
+          async restore() {
+            const state = await AsyncStorage.getItem(PERSISTENCE_KEY);
+
+            return state ? JSON.parse(state) : undefined;
+          },
+        }}
+        onReady={() => {
+          void SplashScreen.hideAsync();
+        }}
+      />
+      {Platform.OS !== 'web' ? (
+        <StatusBar style={theme.dark ? 'light' : 'dark'} />
+      ) : null}
+    </PreferencesContext.Provider>
+  );
+
   return (
     <PaperProvider
       direction={direction}
       settings={{ rippleEffectEnabled: preferences.rippleEffectEnabled }}
       theme={paperTheme}
     >
-      <PreferencesContext.Provider value={preferences}>
-        <Navigation
-          theme={navigationTheme}
-          direction={direction}
-          persistor={{
-            async persist(state) {
-              await AsyncStorage.setItem(
-                PERSISTENCE_KEY,
-                JSON.stringify(state)
-              );
-            },
-            async restore() {
-              const state = await AsyncStorage.getItem(PERSISTENCE_KEY);
-
-              return state ? JSON.parse(state) : undefined;
-            },
-          }}
-          onReady={() => {
-            void SplashScreen.hideAsync();
-          }}
-        />
-        {Platform.OS !== 'web' ? (
-          <StatusBar style={theme.dark ? 'light' : 'dark'} />
-        ) : null}
-      </PreferencesContext.Provider>
+      {Platform.OS === 'web' ? (
+        <LocaleProvider direction={direction}>{content}</LocaleProvider>
+      ) : (
+        content
+      )}
     </PaperProvider>
   );
 }

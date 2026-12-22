@@ -12,7 +12,9 @@ By default, React Native Paper reads the writing direction from `I18nManager.get
 
 See [I18nManager](http://reactnative.dev/docs/i18nmanager) docs and [Enabling RTL support in Expo](https://docs.expo.dev/guides/localization/#enabling-rtl-support) to configure your app properly.
 
-On the Web, the RTL value is not set globally, unlike native platforms. `I18nManager.getConstants().isRTL` is a no-op on [React Native Web](https://necolas.github.io/react-native-web/). To enable RTL globally, you can specify `dir` attribute on the `html` element:
+On the Web, the RTL value is not set globally, unlike native platforms. `I18nManager.getConstants().isRTL` is a no-op on [React Native Web](https://necolas.github.io/react-native-web/). To enable RTL globally on the Web:
+
+1. Specify the `dir` attribute on the `html` element:
 
 ```html
 <html dir="rtl">
@@ -20,7 +22,25 @@ On the Web, the RTL value is not set globally, unlike native platforms. `I18nMan
 </html>
 ```
 
-Then, let `react-native-paper` know about it by using the `direction` prop on `PaperProvider` or the `LocaleProvider` component to match the writing direction in your app.
+2. Pass the matching `direction` prop to `PaperProvider`, and wrap the app inside it in `LocaleProvider` with the same `direction`:
+
+```js
+import * as React from 'react';
+import { LocaleProvider, PaperProvider } from 'react-native-paper';
+import App from './App';
+
+export default function Main() {
+  return (
+    <PaperProvider direction="rtl">
+      <LocaleProvider direction="rtl">
+        <App />
+      </LocaleProvider>
+    </PaperProvider>
+  );
+}
+```
+
+Paper's components use logical spacing (`marginStart`, `paddingStart`, `paddingEnd`) so they mirror in RTL. React Native Web resolves those from its own locale context, which comes from a `dir` prop (which `LocaleProvider` sets) rather than from `<html dir>`. Wrapping the app in `LocaleProvider` mirrors that spacing across the app, including menus, dialogs and other content opened in a `Portal`.
 
 :::note
 The `direction` prop of `PaperProvider` informs React Native Paper about the text direction in the app i.e. it doesn't change the text direction by itself. If you intend to support RTL languages, it's important to set this prop to the correct value that's configured in the app. If it doesn't match the actual text direction, the layout might be incorrect.
@@ -29,8 +49,6 @@ The `direction` prop of `PaperProvider` informs React Native Paper about the tex
 On the web, `Text` aligns to the start of the writing direction, so it aligns right when `direction` is `rtl`. On Android and iOS, React Native already aligns `left` text to the right in a right-to-left layout. A `textAlign` in `style` still wins.
 
 :::note
-Paper's components use logical spacing (`marginStart`, `paddingStart`, `paddingEnd`) so they mirror in RTL. React Native Web resolves these from its own locale context, which comes from a `dir` prop or `LocaleProvider`, not from the `dir` attribute on `html`. On the Web, wrap the app (or the RTL part of it) in `LocaleProvider` for the spacing to mirror.
-
 On Android and iOS, `paddingStart`/`marginStart` take precedence over `paddingLeft`/`marginLeft` in Yoga. To override the spacing of a Paper component, use the logical props (for example `contentStyle={{ paddingStart: 80 }}`) instead of the physical ones.
 :::
 
@@ -56,6 +74,8 @@ export default function Main() {
   );
 }
 ```
+
+On the Web, wrap `<App />` in `<LocaleProvider direction="rtl">` inside `PaperProvider` as shown above so logical spacing mirrors too.
 
 A `PaperProvider` inside another one doesn't take the direction of the one above it. Without its own `direction`, it falls back to `I18nManager`, which is always left-to-right on the Web, so Paper's components inside it use the left-to-right direction. Pass `direction` to the nested `PaperProvider` too, or use [`ThemeProvider`](./theming#applying-a-theme-to-part-of-the-app) when that part of the app only needs a different theme.
 
