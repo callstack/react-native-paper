@@ -1547,7 +1547,7 @@ const theme = {
 };
 ```
 
-The menu corners are 16dp instead of 4dp. Item titles use `labelLarge` instead of `bodyLarge`, and items have 4dp corners, or 12dp when `selected`. The leading and trailing icons of `Menu.Item` are 20dp instead of 24dp.
+The menu corners are 16dp instead of 4dp. Item titles use `labelLarge` instead of `bodyLarge`, and items have 4dp corners, or 12dp when `selected`. Items sit 4dp in from the menu's sides, so a menu is 8dp wider than its widest item: from 120dp to 288dp, where a 5.x menu was 128dp to 280dp. The leading and trailing icons of `Menu.Item` are 20dp instead of 24dp.
 
 New: `Menu` takes `colorScheme` (`standard` or `vibrant`), and `Menu.Item` takes `selected`, `supportingText` and `trailingSupportingText`.
 
