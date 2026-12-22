@@ -30,6 +30,8 @@ import PaperProvider from '../../core/PaperProvider';
 import { render, screen, transitionOf } from '../../test-utils';
 import { LightTheme } from '../../theme/schemes';
 import * as overlayFocus from '../../utils/useOverlayFocus';
+import Card from '../Card/Card';
+import Chip from '../Chip/Chip';
 import TooltipCompound from '../Tooltip';
 import * as registry from '../Tooltip/registry';
 import { releaseSingletonSlot, takeSingletonSlot } from '../Tooltip/registry';
@@ -262,6 +264,34 @@ describe('Tooltip', () => {
           'some tooltip text'
         );
       });
+
+      it.each([
+        [
+          'Card',
+          (props: TooltipTriggerProps) => (
+            <Card {...props} testID="trigger" title="Lunch break" />
+          ),
+        ],
+        [
+          'Chip',
+          (props: TooltipTriggerProps) => (
+            <Chip {...props} testID="trigger">
+              John Doe
+            </Chip>
+          ),
+        ],
+      ])(
+        "doesn't announce a %s trigger without onPress as a button",
+        async (_name, children) => {
+          await setup({ children });
+
+          expect(screen.queryByRole('button')).not.toBeOnTheScreen();
+
+          await user.longPress(getTrigger());
+
+          expect(getTooltipContainer()).toHaveProp('role', 'tooltip');
+        }
+      );
 
       it('names the trigger with the title when titleAsAriaLabel is set', async () => {
         await setup({ titleAsAriaLabel: true });

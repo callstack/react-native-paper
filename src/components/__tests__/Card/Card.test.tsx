@@ -362,6 +362,26 @@ describe('Card', () => {
     ]);
   });
 
+  it("doesn't announce a Card without onPress as a button", async () => {
+    const onLongPress = jest.fn();
+    await render(
+      <Card testID="card" title="Lunch break" onLongPress={onLongPress} />
+    );
+
+    expect(screen.queryByRole('button')).not.toBeOnTheScreen();
+    expect(screen.getByTestId('card')).not.toHaveProp('role');
+
+    await userEvent.longPress(screen.getByTestId('card'));
+
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces a Card with onPress as a button', async () => {
+    await render(<Card title="Lunch break" onPress={() => {}} />);
+
+    expect(screen.getByRole('button')).toBeOnTheScreen();
+  });
+
   it('renders omitted slots as a neutral filled grouping container', async () => {
     await render(<Card testID="card" />);
 

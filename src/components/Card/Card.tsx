@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import type {
   AccessibilityProps,
   ColorValue,
@@ -334,8 +334,10 @@ const isPopulated = (slot: React.ReactNode) =>
  * indicator, and edge media.
  *
  * Supplying `onPress`, `onLongPress`, `onPressIn`, or `onPressOut` makes the
- * whole Card one actionable target. It receives button semantics by default,
- * routes accessibility props and `touchableRef` to that target, and must not
+ * whole Card one actionable target. With `onPress` it receives button
+ * semantics by default; without it, as when the Card is a `Tooltip` trigger,
+ * it gets no role, since activating it would do nothing. It routes
+ * accessibility props and `touchableRef` to that target, and must not
  * contain independent controls in `actions`. Keep the Card neutral when the
  * controls in `actions` are the interaction targets. A neutral Card remains a
  * grouping container unless accessibility semantics are supplied explicitly.
@@ -640,8 +642,17 @@ const Card = ({
     </View>
   );
 
+  // Activation (a tap, Enter or Space, a screen reader's double tap) calls only
+  // `onPress`, so a Card without it, such as a Tooltip trigger, stays pressable
+  // and focusable but isn't announced as a button that does nothing.
   const actionableRole =
-    role ?? (accessibilityRole === undefined ? 'button' : undefined);
+    role ?? (accessibilityRole === undefined && onPress ? 'button' : undefined);
+  // On Android a focusable view is clickable, so TalkBack adds "Double-tap to
+  // activate". Without `onPress` there's nothing to activate, so the Card isn't
+  // focusable there; TalkBack still reaches it, as it stays `accessible`. On
+  // web it stays a tab stop, so keyboard focus still shows a Tooltip.
+  const actionableFocusable =
+    focusable ?? (Platform.OS === 'android' && !onPress ? false : undefined);
   // Every accessibility prop has to reach the Card's accessible node: the
   // interaction node of an actionable Card, the Surface of a neutral one. A
   // prop missing here would fall through `rest` onto the Surface, so
@@ -858,7 +869,7 @@ const Card = ({
           focusRing="none"
           style={visualStyle}
           theme={theme}
-          focusable={isDisabled ? false : focusable}
+          focusable={isDisabled ? false : actionableFocusable}
           tabIndex={isDisabled ? -1 : tabIndex}
           hitSlop={hitSlop}
           unstable_pressDelay={0}
