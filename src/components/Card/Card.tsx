@@ -36,11 +36,14 @@ import type { Props as TouchableRippleProps } from '../TouchableRipple/Touchable
  * Every accessibility prop of a View, keyed so the Card's list of routed
  * props cannot silently miss one. React Native types the accessibility
  * handlers outside `AccessibilityProps` and doesn't type `aria-describedby`,
- * which react-native-web supports, so they are added by name.
+ * `aria-haspopup` or `aria-controls`, which react-native-web supports, so they
+ * are added by name.
  */
 type RoutedAccessibilityProps = Record<
   | keyof AccessibilityProps
   | 'aria-describedby'
+  | 'aria-haspopup'
+  | 'aria-controls'
   | 'onAccessibilityAction'
   | 'onAccessibilityEscape'
   | 'onAccessibilityTap'
@@ -303,6 +306,16 @@ export type Props = Omit<ViewProps, 'children' | 'style'> &
      */
     'aria-describedby'?: string;
     /**
+     * Indicates that the Card opens a popup, such as a menu or a dialog. It
+     * goes to the interaction node of an actionable Card. Used on the web.
+     */
+    'aria-haspopup'?: boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog';
+    /**
+     * Id of the element the Card controls, e.g. the popup it opens. It goes to
+     * the interaction node of an actionable Card. Used on the web.
+     */
+    'aria-controls'?: string;
+    /**
      * Reference to the actionable Card interaction node.
      */
     touchableRef?: React.Ref<React.ComponentRef<typeof View>>;
@@ -436,6 +449,8 @@ const Card = ({
   'aria-busy': ariaBusy,
   'aria-checked': ariaChecked,
   'aria-describedby': ariaDescribedBy,
+  'aria-haspopup': ariaHasPopup,
+  'aria-controls': ariaControls,
   'aria-disabled': ariaDisabled,
   'aria-expanded': ariaExpanded,
   'aria-hidden': ariaHidden,
@@ -660,6 +675,8 @@ const Card = ({
     'aria-busy': ariaBusy,
     'aria-checked': ariaChecked,
     'aria-describedby': ariaDescribedBy,
+    'aria-haspopup': ariaHasPopup,
+    'aria-controls': ariaControls,
     'aria-disabled': ariaDisabled,
     'aria-expanded': ariaExpanded,
     'aria-hidden': ariaHidden,

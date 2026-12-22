@@ -470,6 +470,8 @@ describe('Card', () => {
         accessibilityLabel="Open product"
         accessibilityHint="Shows product details"
         aria-describedby="product-tooltip"
+        aria-haspopup="dialog"
+        aria-controls="product-dialog"
         accessibilityState={{ selected: true }}
         accessibilityValue={{ text: 'In stock' }}
         accessibilityActions={[{ name: 'activate', label: 'Open product' }]}
@@ -485,6 +487,8 @@ describe('Card', () => {
     expect(target).toBe(screen.getByTestId('product-card'));
     expect(target).toHaveProp('accessibilityHint', 'Shows product details');
     expect(target).toHaveProp('aria-describedby', 'product-tooltip');
+    expect(target).toHaveProp('aria-haspopup', 'dialog');
+    expect(target).toHaveProp('aria-controls', 'product-dialog');
     expect(target).toHaveProp(
       'accessibilityState',
       expect.objectContaining({ selected: true })
@@ -500,6 +504,8 @@ describe('Card', () => {
     expect(shell).not.toHaveProp('role');
     expect(shell).not.toHaveProp('accessibilityHint');
     expect(shell).not.toHaveProp('aria-describedby');
+    expect(shell).not.toHaveProp('aria-haspopup');
+    expect(shell).not.toHaveProp('aria-controls');
     expect(shell).not.toHaveProp('accessibilityState');
     expect(shell).not.toHaveProp('accessibilityValue');
     expect(shell).not.toHaveProp('accessibilityActions');
