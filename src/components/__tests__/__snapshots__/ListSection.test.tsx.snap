@@ -414,8 +414,8 @@ exports[`renders list section with custom title style 1`] = `
           {
             "fontFamily": "System",
             "fontSize": 14,
-            "fontWeight": "400",
-            "letterSpacing": 0.25,
+            "fontWeight": "500",
+            "letterSpacing": 0.1,
             "lineHeight": 20,
           },
           [
@@ -427,8 +427,8 @@ exports[`renders list section with custom title style 1`] = `
               "color": "rgba(73, 69, 79, 1)",
               "fontFamily": "System",
               "fontSize": 14,
-              "fontWeight": "400",
-              "letterSpacing": 0.25,
+              "fontWeight": "500",
+              "letterSpacing": 0.1,
               "lineHeight": 20,
             },
             {
@@ -1130,8 +1130,8 @@ exports[`renders list section with subheader 1`] = `
           {
             "fontFamily": "System",
             "fontSize": 14,
-            "fontWeight": "400",
-            "letterSpacing": 0.25,
+            "fontWeight": "500",
+            "letterSpacing": 0.1,
             "lineHeight": 20,
           },
           [
@@ -1143,8 +1143,8 @@ exports[`renders list section with subheader 1`] = `
               "color": "rgba(73, 69, 79, 1)",
               "fontFamily": "System",
               "fontSize": 14,
-              "fontWeight": "400",
-              "letterSpacing": 0.25,
+              "fontWeight": "500",
+              "letterSpacing": 0.1,
               "lineHeight": 20,
             },
             undefined,
