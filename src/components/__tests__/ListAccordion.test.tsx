@@ -4,6 +4,8 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { getAnimatedStyle } from 'react-native-reanimated';
 
+import PaperProvider from '../../core/PaperProvider';
+import type { Settings } from '../../core/settings';
 import { act, fireEvent, render, screen, userEvent } from '../../test-utils';
 import { red500 } from '../../theme/colors';
 import { LightTheme } from '../../theme/schemes';
@@ -485,5 +487,40 @@ describe('ListAccordion', () => {
       screen.getByRole('button', { name: /^Accordion item 1/ })
     ).toBeCollapsed();
     expect(screen.queryByText('List item 1')).not.toBeOnTheScreen();
+  });
+});
+
+describe('List.Accordion built-in icon', () => {
+  it.each(['ltr', 'rtl'] as const)(
+    'draws the expand chevron through settings.icon in a %s layout',
+    async (direction) => {
+      const icon = jest.fn<NonNullable<Settings['icon']>>(() => null);
+      await render(
+        <PaperProvider direction={direction} settings={{ icon }}>
+          <ListAccordion title="Accordion item 1">
+            <ListItem title="List item 1" />
+          </ListAccordion>
+        </PaperProvider>
+      );
+
+      expect(icon).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'chevron-down', direction })
+      );
+    }
+  );
+
+  it('does not draw the default chevron when right is provided', async () => {
+    const icon = jest.fn<NonNullable<Settings['icon']>>(() => null);
+    await render(
+      <PaperProvider settings={{ icon }}>
+        <ListAccordion title="Accordion item 1" right={() => <View />}>
+          <ListItem title="List item 1" />
+        </ListAccordion>
+      </PaperProvider>
+    );
+
+    expect(icon).not.toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'chevron-down' })
+    );
   });
 });

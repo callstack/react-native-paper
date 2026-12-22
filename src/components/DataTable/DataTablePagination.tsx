@@ -3,12 +3,11 @@ import { Platform, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import { HORIZONTAL_PADDING } from './tokens';
-import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
 import Button from '../Button/Button';
+import type { IconSource } from '../Icon';
 import IconButton from '../IconButton/IconButton';
-import MaterialCommunityIcon from '../MaterialCommunityIcon';
 import Menu from '../Menu/Menu';
 import Text from '../Typography/Text';
 
@@ -130,6 +129,23 @@ type PaginationControlsProps = {
   theme?: ThemeProp;
 };
 
+const FIRST_PAGE_ICON: IconSource = {
+  source: 'page-first',
+  direction: 'auto',
+};
+const PREVIOUS_PAGE_ICON: IconSource = {
+  source: 'chevron-left',
+  direction: 'auto',
+};
+const NEXT_PAGE_ICON: IconSource = {
+  source: 'chevron-right',
+  direction: 'auto',
+};
+const LAST_PAGE_ICON: IconSource = {
+  source: 'page-last',
+  direction: 'auto',
+};
+
 const PaginationControls = ({
   page,
   numberOfPages,
@@ -141,7 +157,6 @@ const PaginationControls = ({
   labels: Required<DataTablePaginationLabels>;
 }) => {
   const theme = useInternalTheme(themeOverrides);
-  const { direction } = useLocale();
 
   const textColor = theme.colors.onSurface;
 
@@ -149,14 +164,7 @@ const PaginationControls = ({
     <>
       {showFastPaginationControls ? (
         <IconButton
-          icon={({ size, color }) => (
-            <MaterialCommunityIcon
-              name="page-first"
-              color={color}
-              size={size}
-              direction={direction}
-            />
-          )}
+          icon={FIRST_PAGE_ICON}
           iconColor={textColor}
           disabled={page === 0}
           onPress={() => onPageChange(0)}
@@ -165,14 +173,7 @@ const PaginationControls = ({
         />
       ) : null}
       <IconButton
-        icon={({ size, color }) => (
-          <MaterialCommunityIcon
-            name="chevron-left"
-            color={color}
-            size={size}
-            direction={direction}
-          />
-        )}
+        icon={PREVIOUS_PAGE_ICON}
         iconColor={textColor}
         disabled={page === 0}
         onPress={() => onPageChange(page - 1)}
@@ -180,14 +181,7 @@ const PaginationControls = ({
         theme={theme}
       />
       <IconButton
-        icon={({ size, color }) => (
-          <MaterialCommunityIcon
-            name="chevron-right"
-            color={color}
-            size={size}
-            direction={direction}
-          />
-        )}
+        icon={NEXT_PAGE_ICON}
         iconColor={textColor}
         disabled={numberOfPages === 0 || page === numberOfPages - 1}
         onPress={() => onPageChange(page + 1)}
@@ -196,14 +190,7 @@ const PaginationControls = ({
       />
       {showFastPaginationControls ? (
         <IconButton
-          icon={({ size, color }) => (
-            <MaterialCommunityIcon
-              name="page-last"
-              color={color}
-              size={size}
-              direction={direction}
-            />
-          )}
+          icon={LAST_PAGE_ICON}
           iconColor={textColor}
           disabled={numberOfPages === 0 || page === numberOfPages - 1}
           onPress={() => onPageChange(numberOfPages - 1)}

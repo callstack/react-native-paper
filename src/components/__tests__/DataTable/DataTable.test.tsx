@@ -22,6 +22,7 @@ import { getAnimatedStyle } from 'react-native-reanimated';
 
 import { LocaleProvider } from '../../../core/locale';
 import PaperProvider from '../../../core/PaperProvider';
+import type { Settings } from '../../../core/settings';
 import { render, screen, within } from '../../../test-utils';
 import { LightTheme } from '../../../theme/schemes';
 import Checkbox from '../../Checkbox';
@@ -2151,4 +2152,42 @@ describe('DataTable.Row on the web', () => {
 
     expect(unreachableRowWarnings()).toHaveLength(1);
   });
+});
+
+describe('DataTable built-in icons', () => {
+  it.each(['ltr', 'rtl'] as const)(
+    'draws pagination and sort icons through settings.icon in a %s layout',
+    async (direction) => {
+      const icon = jest.fn<NonNullable<Settings['icon']>>(() => null);
+      await render(
+        <PaperProvider direction={direction} settings={{ icon }}>
+          <DataTable>
+            <DataTable.Header>
+              <DataTable.Title sortDirection="ascending">
+                Dessert
+              </DataTable.Title>
+            </DataTable.Header>
+            <DataTable.Pagination
+              page={1}
+              numberOfPages={3}
+              onPageChange={jest.fn()}
+              showFastPaginationControls
+            />
+          </DataTable>
+        </PaperProvider>
+      );
+
+      for (const name of [
+        'arrow-up',
+        'page-first',
+        'chevron-left',
+        'chevron-right',
+        'page-last',
+      ]) {
+        expect(icon).toHaveBeenCalledWith(
+          expect.objectContaining({ name, direction })
+        );
+      }
+    }
+  );
 });

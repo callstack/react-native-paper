@@ -36,15 +36,17 @@ import {
   getSelectedStateProps,
   useListRow,
 } from './utils';
-import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
 import { getTransition } from '../../theme/tokens/sys/motion';
 import type { ThemeProp } from '../../theme/types';
-import MaterialCommunityIcon from '../MaterialCommunityIcon';
+import Icon from '../Icon';
+import type { IconSource } from '../Icon';
 import TouchableRipple from '../TouchableRipple/TouchableRipple';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
 import Text from '../Typography/Text';
+
+const CHEVRON_ICON: IconSource = { source: 'chevron-down', direction: 'auto' };
 
 type ContentPhase = 'collapsed' | 'expanded' | 'collapsing';
 
@@ -233,7 +235,6 @@ const ListAccordion = ({
   hitSlop,
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
-  const { direction } = useLocale();
   const [expanded, setExpanded] = React.useState<boolean>(
     expandedProp || false
   );
@@ -455,11 +456,11 @@ const ListAccordion = ({
                   })
                 ) : (
                   <Animated.View style={chevronStyle}>
-                    <MaterialCommunityIcon
-                      name="chevron-down"
+                    <Icon
+                      source={CHEVRON_ICON}
                       color={expandIconColor}
                       size={24}
-                      direction={direction}
+                      theme={theme}
                     />
                   </Animated.View>
                 )}
