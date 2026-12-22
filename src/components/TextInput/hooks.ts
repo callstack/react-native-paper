@@ -406,9 +406,6 @@ export const useTextInput = (props: TextInputProps): TextInputHookReturn => {
     hasError: flags.hasError,
   });
 
-  const placeholderTextColor =
-    props.placeholderTextColor ?? theme.colors.onSurfaceVariant;
-
   const layout = useTextInputLayout({
     variant,
     props,
@@ -438,7 +435,7 @@ export const useTextInput = (props: TextInputProps): TextInputHookReturn => {
   });
 
   // On native, the error is read from the input's hint and its text node is
-  // hidden, so a live region would not announce it. Announce changed errors
+  // not a live region, so it would not be announced. Announce changed errors
   // instead, but not errors present on mount, so a screen that opens with
   // several invalid fields does not queue an announcement for each of them.
   // Wait until the error has stayed the same for ERROR_ANNOUNCEMENT_DELAY_MS,
@@ -474,14 +471,18 @@ export const useTextInput = (props: TextInputProps): TextInputHookReturn => {
   const renderLeadingAccessory = props.startAccessory;
   const renderTrailingAccessory = props.endAccessory;
 
-  // The hidden placeholder is empty: a blank is read as the field's text
-  // (TalkBack says "Space, edit box" instead of the label, iOS reports it as
-  // the value). Only iOS multiline fields keep a space, which keeps their
-  // placeholder updating: https://github.com/facebook/react-native/issues/31573
-  const hiddenPlaceholder = Platform.OS === 'ios' && props.multiline ? ' ' : '';
-  const placeholder = isPlaceholderShown
-    ? props.placeholder
-    : hiddenPlaceholder;
+  // On iOS the placeholder stays set and is only made transparent while the
+  // label covers it. VoiceOver reads it as the empty field's value, so it is
+  // heard even with Speak Hints off, and only once after the label floats.
+  // Elsewhere the hidden placeholder is empty: a blank is read as the field's
+  // text (TalkBack says "Space, edit box" instead of the label).
+  const keepsPlaceholder = Platform.OS === 'ios';
+  const placeholder =
+    isPlaceholderShown || keepsPlaceholder ? props.placeholder : '';
+  const placeholderTextColor =
+    isPlaceholderShown || !keepsPlaceholder
+      ? (props.placeholderTextColor ?? theme.colors.onSurfaceVariant)
+      : 'transparent';
 
   return {
     input,
