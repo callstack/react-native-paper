@@ -169,10 +169,16 @@ const DataTableRow = ({
   });
 
   // Table roles convey nothing on iOS or Android, so the label has to.
-  const collectsCells =
+  const collapsesRow =
     Platform.OS !== 'web' &&
     table?.nativeFocusMode !== 'cell' &&
     accessible !== false;
+
+  // Android also inspects cells of a pressable row in cell focus mode, so a
+  // row holding a control stays out of the keyboard order instead of becoming
+  // an unnamed stop before it.
+  const collectsCells =
+    collapsesRow || (Platform.OS === 'android' && interactive);
 
   const [cells, setCells] = React.useState<ReadonlyMap<string, RegisteredCell>>(
     () => new Map()
@@ -216,8 +222,8 @@ const DataTableRow = ({
   // announced by nothing, so such a row keeps one stop per cell.
   const { content: slottedChildren, slots } = React.useMemo(
     () =>
-      collectsCells ? slotChildren(children) : { content: children, slots: [] },
-    [collectsCells, children]
+      collapsesRow ? slotChildren(children) : { content: children, slots: [] },
+    [collapsesRow, children]
   );
 
   const onlyCells = React.useMemo(() => {
@@ -227,20 +233,26 @@ const DataTableRow = ({
     return slots.every((slot) => reported.has(slot));
   }, [cells, slots]);
 
-  const rowIsFocusUnit = collectsCells && describable && onlyCells;
+  const rowIsFocusUnit = collapsesRow && describable && onlyCells;
 
   // A cell holds something the row can't describe, such as a Checkbox, so the
   // keyboard reaches the row's action through it.
   const holdsControl = collectsCells && cells.size > 0 && !describable;
   // Cells register in their layout effects, which run before the row's own,
-  // so once the row has mounted every cell it holds is known, even none.
-  const [mounted, setMounted] = React.useState(false);
+  // so once this layout effect has run every cell it holds is known, even none.
+  const [cellsReady, setCellsReady] = React.useState(false);
 
   React.useLayoutEffect(() => {
-    setMounted(true);
-  }, []);
+    if (!collectsCells) {
+      return undefined;
+    }
 
-  const cellsKnown = !collectsCells || mounted;
+    setCellsReady(true);
+
+    return () => setCellsReady(false);
+  }, [collectsCells]);
+
+  const cellsKnown = !collectsCells || cellsReady;
 
   const label =
     ariaLabel ??
