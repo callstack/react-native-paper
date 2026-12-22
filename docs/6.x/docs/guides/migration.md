@@ -1731,7 +1731,8 @@ content, and you no longer need to wrap it in a `Portal`. It needs a
 `Portal.Host`, which `PaperProvider` already provides, and it's pinned to the
 bottom of the Portal host rather than of its parent. Set `portal={false}` to
 keep it inside the parent instead, for example when the Snackbar should appear
-above a React Native `Modal`, which sits above the root Portal host.
+above a React Native `Modal`, or on iOS in a React Navigation screen with
+`presentation: 'modal'`. Both sit above the root Portal host.
 
 ```diff
 -<Portal>
