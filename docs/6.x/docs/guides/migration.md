@@ -997,13 +997,14 @@ Paper 6 replaces the Card's `mode` and arbitrary-children interfaces with Materi
 
 Replace `mode` with `variant`:
 
-| Paper 5            | Paper 6              |
-| ------------------ | -------------------- |
-| `mode="contained"` | `variant="filled"`   |
-| `mode="elevated"`  | `variant="elevated"` |
-| `mode="outlined"`  | `variant="outlined"` |
+| Paper 5                               | Paper 6                               |
+| ------------------------------------- | ------------------------------------- |
+| `mode="contained"`                    | `variant="filled"`                    |
+| `mode="elevated"`                     | `variant="elevated"`                  |
+| `mode="outlined"`                     | `variant="outlined"`                  |
+| no `mode` (the 5.x default, elevated) | `variant="elevated"` to keep the look |
 
-The default variant is `filled`, which has no resting shadow. Pass `variant="elevated"` for a Card with a shadow. The `elevation` prop is accepted only with `variant="elevated"`, and it sets the resting elevation only: a hovered, focused, pressed, dragged or disabled Card takes the Material 3 elevation of that state.
+The default variant is now `filled`, where 5.x defaulted to `elevated`, so a Card that passed no `mode` loses its shadow and takes the filled container color. Pass `variant="elevated"` to keep the 5.x look. The `elevation` prop is accepted only with `variant="elevated"`, and it sets the resting elevation only: a hovered, focused, pressed, dragged or disabled Card takes the Material 3 elevation of that state.
 
 #### Colors and shape
 
