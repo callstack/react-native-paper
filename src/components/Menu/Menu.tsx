@@ -176,9 +176,15 @@ const focusNativeNode = (
 
 type MenuItemEntry = { ref: MenuItemRef; disabled: boolean };
 
-type FocusOrder = { items: MenuItemRef[]; tags: Array<number | undefined> };
+type ItemOrder = {
+  /** Every item in tree order, disabled ones included, for the outer corners. */
+  all: MenuItemRef[];
+  /** The enabled items in tree order, for focus. */
+  items: MenuItemRef[];
+  tags: Array<number | undefined>;
+};
 
-const NO_ITEMS: FocusOrder = { items: [], tags: [] };
+const NO_ITEMS: ItemOrder = { all: [], items: [], tags: [] };
 
 const isSameList = <T,>(a: T[], b: T[]) =>
   a.length === b.length && a.every((it, i) => it === b[i]);
@@ -229,7 +235,9 @@ const isCoordinate = (anchor: any): anchor is { x: number; y: number } =>
  *
  * Follows [Material Design 3 menus](https://m3.material.io/components/menus/specs): container
  * `corner.large`, fill `surfaceContainerLow` (elevation controls shadow only), item label
- * `labelLarge`, selected items use `tertiaryContainer` / `onTertiaryContainer`.
+ * `labelLarge`, selected items use `tertiaryContainer` / `onTertiaryContainer`. Items have
+ * `corner.extra-small` corners, except the first item's top corners and the last item's
+ * bottom corners, which are `corner.medium` to follow the container.
  *
  * ## Accessibility
  * When the menu opens, screen reader focus moves to its first enabled item, and when it
@@ -376,20 +384,20 @@ const Menu = ({
   const menuRef = React.useRef<React.ComponentRef<typeof View> | null>(null);
   const isShownRef = React.useRef(false);
   const [entries, setEntries] = React.useState<MenuItemEntry[]>([]);
-  const [focusOrder, setFocusOrder] = React.useState<FocusOrder>(NO_ITEMS);
-  const { items } = focusOrder;
+  const [itemOrder, setItemOrder] = React.useState<ItemOrder>(NO_ITEMS);
+  const { all, items } = itemOrder;
   const focusLinks = React.useMemo(
     () =>
       new Map(
         items.map((item, i) => [
           item,
           {
-            nextFocusUp: focusOrder.tags[i - 1],
-            nextFocusDown: focusOrder.tags[i + 1],
+            nextFocusUp: itemOrder.tags[i - 1],
+            nextFocusDown: itemOrder.tags[i + 1],
           },
         ])
       ),
-    [items, focusOrder.tags]
+    [items, itemOrder.tags]
   );
   const registerItem = React.useCallback((ref: MenuItemRef) => {
     setEntries((prev) => [...prev, { ref, disabled: false }]);
@@ -407,8 +415,9 @@ const Menu = ({
   );
 
   React.useEffect(() => {
-    const next = sortInTreeOrder(
-      entries.filter((it) => !it.disabled).map((it) => it.ref)
+    const sorted = sortInTreeOrder(entries.map((it) => it.ref));
+    const next = sorted.filter(
+      (ref) => !entries.some((it) => it.ref === ref && it.disabled)
     );
     const tags =
       Platform.OS === 'android'
@@ -417,10 +426,12 @@ const Menu = ({
           )
         : [];
 
-    setFocusOrder((prev) =>
-      isSameList(prev.items, next) && isSameList(prev.tags, tags)
+    setItemOrder((prev) =>
+      isSameList(prev.all, sorted) &&
+      isSameList(prev.items, next) &&
+      isSameList(prev.tags, tags)
         ? prev
-        : { items: next, tags }
+        : { all: sorted, items: next, tags }
     );
   }, [entries, children]);
 
@@ -859,9 +870,25 @@ const Menu = ({
 
   const pointerEvents = visible ? 'box-none' : 'none';
 
+  const firstItem = all[0];
+  const lastItem = all[all.length - 1];
   const rootContext = React.useMemo(
-    () => ({ colorScheme, registerItem, setItemDisabled, focusLinks }),
-    [colorScheme, registerItem, setItemDisabled, focusLinks]
+    () => ({
+      colorScheme,
+      firstItem,
+      lastItem,
+      registerItem,
+      setItemDisabled,
+      focusLinks,
+    }),
+    [
+      colorScheme,
+      firstItem,
+      lastItem,
+      registerItem,
+      setItemDisabled,
+      focusLinks,
+    ]
   );
 
   const surfaceBackground = getMenuContainerColor({ theme, colorScheme });

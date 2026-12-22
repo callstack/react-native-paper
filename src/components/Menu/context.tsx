@@ -9,11 +9,15 @@ export type MenuItemRef = React.RefObject<React.ComponentRef<
 > | null>;
 
 /**
- * Root menu state: color scheme, and the enabled items for focus handling.
+ * Root menu state: color scheme, the first and last items for their outer
+ * corners, and the enabled items for focus handling.
  * Provided by `Menu`; consumed by items.
  */
 type MenuRootContextValue = {
   colorScheme: MenuColorScheme;
+  /** First and last items in tree order, disabled ones included. */
+  firstItem: MenuItemRef | undefined;
+  lastItem: MenuItemRef | undefined;
   focusLinks: Map<
     MenuItemRef,
     { nextFocusUp: number | undefined; nextFocusDown: number | undefined }
