@@ -279,19 +279,17 @@ The theme types were renamed too:
 
 The `shadow` and `overlay` style helpers were removed. Use `Surface`'s `elevation` prop for a shadow, and the `surfaceContainer*` color roles instead of an overlay color.
 
-`IconSource`, the type of icon props such as `IconButton`'s `icon`, isn't exported from the package root. You can get it from the root through `IconButtonProps`:
+`IconSource`, the type of icon props such as `IconButton`'s `icon`, is exported from the package root:
 
 ```tsx
-import type { IconButtonProps } from 'react-native-paper';
-
-type IconSource = IconButtonProps['icon'];
+import type { IconSource } from 'react-native-paper';
 ```
 
-If you import it from Paper's type declarations instead, the path changed:
+In 5.x this type was only available through a deep import of Paper's type declarations. Import it from the package root instead:
 
 ```diff
 -import type { IconSource } from 'react-native-paper/lib/typescript/components/Icon';
-+import type { IconSource } from 'react-native-paper/lib/typescript/src/components/Icon';
++import type { IconSource } from 'react-native-paper';
 ```
 
 `Icon`'s `source` prop now uses this type too, see [Icon](#icon).

@@ -2,12 +2,12 @@ import { Image } from 'react-native';
 
 import { describe, expect, it, jest } from '@jest/globals';
 
+import type { IconSource } from '../..';
 import type { Direction } from '../../core/locale';
 import PaperProvider from '../../core/PaperProvider';
 import type { Settings } from '../../core/settings';
 import { render, screen } from '../../test-utils';
 import Icon from '../Icon';
-import type { IconSource } from '../Icon';
 
 const ICON_SIZE = 24;
 
