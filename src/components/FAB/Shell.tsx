@@ -175,9 +175,11 @@ export type ShellProps = {
    */
   borderRadiusShared?: SharedValue<number>;
   /**
-   * When `true`, both outer and clip render with `backgroundColor: transparent`
-   * so the consumer can paint the surface via the `overlay` slot (used by the
-   * morph trigger's cross-faded color planes).
+   * When `true`, the clip renders with `backgroundColor: transparent` so the
+   * consumer can paint the surface via the `overlay` slot (used by the morph
+   * trigger's cross-faded color planes). The outer keeps the container color:
+   * iOS derives the shadow from a solid background, and without one it logs a
+   * warning and renders the shadow from the pixels on every frame.
    */
   transparentBackground?: boolean;
   /**
@@ -355,7 +357,7 @@ const Shell = ({
   const width = widthShared ?? fallbackWidth;
   const height = heightShared ?? fallbackHeight;
   const borderRadius = borderRadiusShared ?? fallbackBorderRadius;
-  const containerBg = transparentBackground ? 'transparent' : colors.container;
+  const clipBg = transparentBackground ? 'transparent' : colors.container;
 
   const outerStyle = useAnimatedStyle(
     () => ({
@@ -370,9 +372,9 @@ const Shell = ({
   const clipStyle = useAnimatedStyle(
     () => ({
       borderRadius: borderRadius.value,
-      backgroundColor: containerBg,
+      backgroundColor: clipBg,
     }),
-    [borderRadius, containerBg]
+    [borderRadius, clipBg]
   );
 
   // `scope: 'within'`: the ring is drawn on the clip view below, not the
@@ -475,7 +477,7 @@ const Shell = ({
     <Surface
       ref={ref}
       aria-hidden={visible ? undefined : true}
-      backgroundColor={containerBg}
+      backgroundColor={colors.container}
       borderRadius={borderRadius}
       style={[
         style,
