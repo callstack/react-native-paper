@@ -54,6 +54,8 @@ const MyComponent = () => {
 
 Paper 6 ships ES modules only. The CommonJS build (`lib/commonjs`) is gone, and so are the `react-native` and `source` fields that pointed Metro at `src`: the package's `main` is `lib/module/index.js` and its types are `lib/typescript/src/index.d.ts`. Metro and Expo need no change. Jest doesn't transform `node_modules` by default, so a test that imports Paper fails with `SyntaxError: Unexpected token 'export'` until Paper is in `transformIgnorePatterns`, as [Testing with Jest](./testing) shows. Deep imports such as `react-native-paper/lib/commonjs/...` no longer resolve: only what `react-native-paper` exports is public API.
 
+If your app uses the `react-native-paper/babel` plugin, clear Metro's cache after upgrading (`npx expo start --clear`, or `npx react-native start --reset-cache`). For a production build, use `npx expo export --clear`, or pass `--reset-cache` to `npx react-native bundle`. Files Metro cached before the upgrade can still point at Paper's old file paths, and the build then fails with `Unable to resolve module react-native-paper/lib/module/...`.
+
 ### `PaperProvider` is required
 
 In 5.x, most components rendered without a `PaperProvider` and used the default theme. In 6.x, most of them, such as `Text`, `Button`, `IconButton`, `TextInput`, `Icon` and `ProgressBar`, throw `useLocale must be used within a LocaleProvider` outside it. Wrap your app in `PaperProvider`, as [Usage](./getting-started#usage) in the getting started guide shows.
