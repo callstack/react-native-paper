@@ -1163,7 +1163,7 @@ Use the `aspectRatio` prop to size a cover responsively. It replaces the default
 
 #### Choose one interaction model
 
-Give the Card an interaction handler when the whole Card represents one action. It becomes one accessibility target with button semantics by default, so do not place independent controls in its `actions` slot.
+Give the Card an interaction handler when the whole Card represents one action. It becomes one accessibility target with button semantics by default, so do not place independent controls in any of its slots: not in `actions`, and not an `IconButton` in `trailing`.
 
 When buttons or other controls perform independent actions, keep the Card itself neutral and put those controls in `actions`:
 
@@ -1189,7 +1189,7 @@ When buttons or other controls perform independent actions, keep the Card itself
 />
 ```
 
-Paper 6 warns in development if whole-Card interaction handlers and a populated `actions` slot are combined. A neutral Card remains a grouping container unless you provide accessibility semantics explicitly. `aria-disabled` and `accessibilityState={{ disabled: true }}` now disable a Card as `disabled` does: it ignores presses and leaves the focus order. The `dragged` prop controls the Material dragged presentation only; drag gestures and lifecycle remain application responsibilities.
+Paper 6 warns in development if whole-Card interaction handlers and a populated `actions` slot are combined. It doesn't warn about controls in the other slots. A neutral Card remains a grouping container unless you provide accessibility semantics explicitly. `aria-disabled` and `accessibilityState={{ disabled: true }}` now disable a Card as `disabled` does: it ignores presses and leaves the focus order. The `dragged` prop controls the Material dragged presentation only; drag gestures and lifecycle remain application responsibilities.
 
 Card refs and test IDs now target documented nodes: `ref` targets the outer shell, `touchableRef` targets the actionable interaction node, and `testID` targets the interaction node for actionable Cards or the slot-content node for neutral Cards.
 
