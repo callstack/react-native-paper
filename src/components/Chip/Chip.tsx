@@ -62,6 +62,26 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   closeIcon?: IconSource;
   /**
+   * Trailing icon independent of the close button, such as a dropdown arrow that opens more filter options in a menu.
+   * It takes the close button's place: when both `trailingIcon` and `onClose` are specified, the trailing icon is shown,
+   * `onClose` is ignored, and a warning is logged in development.
+   * Without `onTrailingIconPress` the icon is decorative: it isn't focusable or announced, and touches on it press the chip.
+   */
+  trailingIcon?: IconSource;
+  /**
+   * Function to execute on trailing icon press. It makes the trailing icon a separate button with its own touch target.
+   */
+  onTrailingIconPress?: (e: GestureResponderEvent) => void;
+  /**
+   * Accessibility label for the trailing icon button. Describe what the button does, for example "Sort options".
+   * Defaults to "More options".
+   */
+  trailingIconAccessibilityLabel?: string;
+  /**
+   * testID for the trailing icon.
+   */
+  trailingIconTestID?: string;
+  /**
    * Whether chip is selected.
    */
   selected?: boolean;
@@ -171,7 +191,7 @@ export type Props = Omit<ViewProps, 'style'> & {
 
 /**
  * Chips are compact elements that can represent inputs, attributes, or actions.
- * They can have a leading icon or avatar, and a close button at the end.
+ * They can have a leading icon or avatar, and a close button or another trailing icon at the end.
  * They are typically used to:
  * <ul>
  *  <li>Present multiple options </li>
@@ -204,6 +224,10 @@ const Chip = ({
   role = 'button',
   closeIconAccessibilityLabel = 'Close',
   closeIconTestID,
+  trailingIcon,
+  onTrailingIconPress,
+  trailingIconAccessibilityLabel = 'More options',
+  trailingIconTestID,
   onPress,
   onLongPress,
   onPressOut,
@@ -284,12 +308,38 @@ const Chip = ({
   const showSelectedIcon = selected && showSelectedCheck && !icon;
   const showLeadingIcon = !!icon || showSelectedIcon;
   const hasLeading = hasAvatar || showLeadingIcon;
-  const showCloseButton = !!onClose;
+  const hasTrailingIcon = trailingIcon != null;
+  const showTrailing = hasTrailingIcon || !!onClose;
+  const trailing = hasTrailingIcon
+    ? {
+        icon: trailingIcon,
+        onPress: onTrailingIconPress,
+        label: trailingIconAccessibilityLabel,
+        testID: trailingIconTestID,
+      }
+    : {
+        icon: closeIcon ?? 'close',
+        onPress: onClose,
+        label: closeIconAccessibilityLabel,
+        testID: closeIconTestID,
+      };
+  // A trailing icon without a handler is decorative: touches on it go to the
+  // chip body underneath.
+  const isTrailingButton = showTrailing && !!trailing.onPress;
   const { direction } = useLocale();
   const [closeAtStart, setCloseAtStart] = React.useState<boolean>();
 
+  const hasCloseAndTrailingIcon = hasTrailingIcon && !!onClose;
+  React.useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' && hasCloseAndTrailingIcon) {
+      console.warn(
+        'Chip received both `trailingIcon` and `onClose`. It shows the trailing icon and ignores `onClose`: use one trailing action.'
+      );
+    }
+  }, [hasCloseAndTrailingIcon]);
+
   const { target: trailingFocusTarget, ring: trailingFocusRing } = useFocusRing(
-    disabled || !showCloseButton,
+    disabled || !isTrailingButton,
     theme.colors.secondary,
     'outward',
     'descendant'
@@ -300,7 +350,7 @@ const Chip = ({
     : hasLeading
       ? ChipTokens.iconLeadingPadding
       : ChipTokens.leadingPadding;
-  const endPadding = showCloseButton
+  const endPadding = showTrailing
     ? ChipTokens.trailingIconPadding + ChipTokens.iconSize + TRAILING_ICON_INSET
     : ChipTokens.trailingPadding;
   const trailingIconTouchTargetInset =
@@ -435,7 +485,7 @@ const Chip = ({
           </Text>
         </View>
       </TouchableRipple>
-      {showCloseButton ? (
+      {isTrailingButton ? (
         <View
           onLayout={(event) =>
             setCloseAtStart(
@@ -448,12 +498,12 @@ const Chip = ({
             borderless
             centered
             focusRing="none"
-            onPress={onClose}
+            onPress={trailing.onPress}
             disabled={disabled}
             role="button"
-            aria-label={closeIconAccessibilityLabel}
+            aria-label={trailing.label}
             aria-disabled={disabled}
-            testID={closeIconTestID}
+            testID={trailing.testID}
             hitSlop={trailingIconHitSlop}
             background={trailingIconAndroidRipple}
             rippleColor={rippleColor}
@@ -471,7 +521,7 @@ const Chip = ({
             theme={theme}
           >
             <Icon
-              source={closeIcon ?? 'close'}
+              source={trailing.icon}
               color={trailingIconColor}
               size={ChipTokens.iconSize}
               theme={theme}
@@ -482,6 +532,24 @@ const Chip = ({
               {...trailingFocusRing.dataSetProps}
             />
           </TouchableRipple>
+        </View>
+      ) : showTrailing ? (
+        <View
+          aria-hidden
+          importantForAccessibility="no-hide-descendants"
+          testID={trailing.testID}
+          style={[
+            styles.trailingIconWrapper,
+            styles.decorativeTrailingIcon,
+            { opacity: contentOpacity },
+          ]}
+        >
+          <Icon
+            source={trailing.icon}
+            color={trailingIconColor}
+            size={ChipTokens.iconSize}
+            theme={theme}
+          />
         </View>
       ) : null}
     </Surface>
@@ -539,6 +607,10 @@ const styles = StyleSheet.create({
     width: TRAILING_ICON_AREA_SIZE,
     justifyContent: 'center',
     pointerEvents: 'box-none',
+  },
+  decorativeTrailingIcon: {
+    alignItems: 'center',
+    pointerEvents: 'none',
   },
   trailingFocusRing: {
     position: 'absolute',
