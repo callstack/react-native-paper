@@ -23,7 +23,6 @@ import {
   getButtonTransitionDuration,
   getEffectiveButtonShape,
 } from './utils';
-import { getDefaultDirection, useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
 import type { ThemeProp } from '../../theme/types';
@@ -274,16 +273,7 @@ const Button = ({
   ...rest
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
-  const { direction } = useLocale();
   const isMode = createIsMode(mode);
-
-  const requestedTrailingIcon = iconPosition === 'trailing';
-  // On web, the browser already mirrors the row under `dir="rtl"`.
-  const shouldFlipForRTL =
-    Platform.OS !== 'web' && direction !== getDefaultDirection();
-  const isTrailingIcon = shouldFlipForRTL
-    ? !requestedTrailingIcon
-    : requestedTrailingIcon;
 
   const hasPassedTouchHandler = hasTouchHandler({
     onPress,
@@ -509,7 +499,7 @@ const Button = ({
           <View
             style={[
               styles.content,
-              isTrailingIcon && styles.contentReverse,
+              iconPosition === 'trailing' && styles.contentReverse,
               contentBoxStyle,
               { opacity: labelOpacity },
               contentStyle,
