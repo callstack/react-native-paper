@@ -75,6 +75,35 @@ const ListItemExample = () => {
         <Divider />
       </List.Section>
 
+      <List.Section title="With overline">
+        <List.Item overline="Overline" title="Headline" />
+        <List.Item
+          overline="Overline"
+          title="Headline"
+          description="Supporting text"
+        />
+        <List.Item
+          overline="Overline"
+          title="Headline"
+          description="Supporting text that is long enough to fill up multiple lines in the item"
+        />
+        <Divider />
+        <List.Item
+          overline="Overline"
+          title="Headline"
+          leading={<List.Icon icon="account-outline" />}
+          trailing={<Checkbox status="checked" aria-label="Headline" />}
+        />
+        <List.Item
+          overline="Overline"
+          title="Headline"
+          description="Supporting text"
+          leading={<List.Icon icon="account-outline" />}
+          trailing={<Checkbox status="checked" aria-label="Headline" />}
+        />
+        <Divider />
+      </List.Section>
+
       <List.Section title="With icon">
         <List.Item
           title="Headline"

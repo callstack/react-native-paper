@@ -30,6 +30,7 @@ it.each([
     'an enabled row',
     {},
     {
+      overlineColor: LightTheme.colors.onSurfaceVariant,
       titleColor: LightTheme.colors.onSurface,
       descriptionColor: LightTheme.colors.onSurfaceVariant,
       leadingIconColor: LightTheme.colors.onSurfaceVariant,
@@ -41,6 +42,7 @@ it.each([
     'a selected row',
     { selected: true },
     {
+      overlineColor: LightTheme.colors.onSecondaryContainer,
       titleColor: LightTheme.colors.onSecondaryContainer,
       descriptionColor: LightTheme.colors.onSecondaryContainer,
       leadingIconColor: LightTheme.colors.onSecondaryContainer,
@@ -52,6 +54,7 @@ it.each([
     'a selected, disabled row',
     { selected: true, disabled: true },
     {
+      overlineColor: LightTheme.colors.onSurface,
       titleColor: LightTheme.colors.onSurface,
       descriptionColor: LightTheme.colors.onSurface,
       leadingIconColor: LightTheme.colors.onSurface,

@@ -69,6 +69,7 @@ export const getListColors = ({
   selected?: boolean;
   disabled?: boolean;
 }): {
+  overlineColor: ColorValue;
   titleColor: ColorValue;
   descriptionColor: ColorValue;
   leadingIconColor: ColorValue;
@@ -84,6 +85,7 @@ export const getListColors = ({
   };
 
   return {
+    overlineColor: pick(ListTokens.overlineColor),
     titleColor: pick(ListTokens.headlineColor),
     descriptionColor: pick(ListTokens.supportingTextColor),
     leadingIconColor: pick(ListTokens.leadingIconColor),
@@ -132,15 +134,17 @@ export const getSelectedStateProps = ({
 };
 
 /**
- * Tracks whether the description wraps to more lines, which changes the
- * row's vertical padding and where its leading and trailing elements sit.
+ * Tracks whether the row has three lines of text, which changes its vertical
+ * padding and where its leading and trailing elements sit. A row has three
+ * lines when its description wraps, or when it has both an overline and a
+ * description.
  *
- * A removed description sends no layout event, so the row is multiline only
+ * A removed description sends no layout event, so the row has three lines only
  * while it has a description.
  */
-export const useListRow = (hasDescription: boolean) => {
+export const useListRow = (hasDescription: boolean, hasOverline = false) => {
   const [isDescriptionWrapped, setIsDescriptionWrapped] = React.useState(false);
-  const isDescriptionMultiline = hasDescription && isDescriptionWrapped;
+  const isThreeLine = hasDescription && (hasOverline || isDescriptionWrapped);
 
   const onDescriptionTextLayout = (event: TextLayoutEvent) => {
     setIsDescriptionWrapped(event.nativeEvent.lines.length >= 2);
@@ -148,23 +152,34 @@ export const useListRow = (hasDescription: boolean) => {
 
   const rowContext = React.useMemo(
     () => ({
-      verticalPadding: isDescriptionMultiline
+      verticalPadding: isThreeLine
         ? ListTokens.threeLineVerticalPadding
         : ListTokens.verticalPadding,
     }),
-    [isDescriptionMultiline]
+    [isThreeLine]
   );
 
-  return { isDescriptionMultiline, onDescriptionTextLayout, rowContext };
+  return { isThreeLine, onDescriptionTextLayout, rowContext };
+};
+
+const getRowHeightStyle = (hasDescription: boolean, hasOverline: boolean) => {
+  if (hasDescription && hasOverline) {
+    return rowStyles.containerOverlineAndDescription;
+  }
+
+  return hasDescription || hasOverline
+    ? rowStyles.containerTwoLine
+    : rowStyles.containerOneLine;
 };
 
 export const getRowContainerStyles = (
   hasDescription: boolean,
-  isDescriptionMultiline: boolean
+  isThreeLine: boolean,
+  hasOverline = false
 ) => [
   rowStyles.container,
-  hasDescription ? rowStyles.containerTwoLine : rowStyles.containerOneLine,
-  isDescriptionMultiline && rowStyles.containerThreeLine,
+  getRowHeightStyle(hasDescription, hasOverline),
+  isThreeLine && rowStyles.containerThreeLine,
 ];
 
 /**
@@ -184,6 +199,11 @@ const rowStyles = StyleSheet.create({
   },
   containerTwoLine: {
     minHeight: ListTokens.twoLineContainerHeight,
+  },
+  // A wrapped description fills the 88dp on its own, but an overline's line
+  // height is smaller, so this row needs a minimum
+  containerOverlineAndDescription: {
+    minHeight: ListTokens.threeLineContainerHeight,
   },
   containerThreeLine: {
     paddingVertical: ListTokens.threeLineVerticalPadding,

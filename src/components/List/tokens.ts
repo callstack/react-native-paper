@@ -6,6 +6,7 @@ const sizes = {
   threeLineVerticalPadding: 12,
   oneLineContainerHeight: 56,
   twoLineContainerHeight: 72,
+  threeLineContainerHeight: 88,
   leadingSpace: 16,
   trailingSpace: 16,
 } as const;
@@ -17,6 +18,7 @@ const opacities = {
 
 const colors = {
   containerColor: 'surface',
+  overlineColor: 'onSurfaceVariant',
   headlineColor: 'onSurface',
   supportingTextColor: 'onSurfaceVariant',
   leadingIconColor: 'onSurfaceVariant',

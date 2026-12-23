@@ -217,6 +217,103 @@ it('hits the two and three line container heights without measuring', async () =
   });
 });
 
+it('shows the overline above the title', async () => {
+  await render(
+    <ListItem
+      overline="Item overline"
+      title="First Item"
+      description="Item description"
+      testID={testID}
+    />
+  );
+
+  expect(
+    screen.getAllByText(/^(Item overline|First Item|Item description)$/)
+  ).toEqual([
+    screen.getByText('Item overline'),
+    screen.getByText('First Item'),
+    screen.getByText('Item description'),
+  ]);
+});
+
+it.each([
+  ['a title', undefined, 72, 8, 'center' as const],
+  [
+    'a title and a description',
+    'Item description',
+    88,
+    12,
+    'flex-start' as const,
+  ],
+])(
+  'sizes a row with an overline and %s',
+  async (_label, description, minHeight, paddingVertical, alignSelf) => {
+    await render(
+      <ListItem
+        overline="Item overline"
+        title="First Item"
+        description={description}
+        left={(props) => <View testID="left-accessory" style={props.style} />}
+        testID={testID}
+      />
+    );
+
+    expect(screen.getByTestId(testID)).toHaveStyle({
+      minHeight,
+      paddingVertical,
+    });
+    expect(screen.getByTestId('left-accessory')).toHaveStyle({ alignSelf });
+  }
+);
+
+it('goes back to a two line row when the overline goes away', async () => {
+  const renderItem = (overline?: string) => (
+    <ListItem
+      overline={overline}
+      title="First Item"
+      description="Item description"
+      testID={testID}
+    />
+  );
+
+  await render(renderItem('Item overline'));
+  await screen.rerender(renderItem());
+
+  expect(screen.queryByText('Item overline')).not.toBeOnTheScreen();
+  expect(screen.getByTestId(testID)).toHaveStyle({
+    minHeight: 72,
+    paddingVertical: 8,
+  });
+});
+
+it('keeps the overline on one line unless told otherwise', async () => {
+  const renderItem = (overlineNumberOfLines?: number) => (
+    <ListItem
+      overline="Item overline"
+      overlineNumberOfLines={overlineNumberOfLines}
+      title="First Item"
+    />
+  );
+
+  await render(renderItem());
+  expect(screen.getByText('Item overline')).toHaveProp('numberOfLines', 1);
+
+  await screen.rerender(renderItem(2));
+  expect(screen.getByText('Item overline')).toHaveProp('numberOfLines', 2);
+});
+
+it('applies a custom overline style over the default color', async () => {
+  await render(
+    <ListItem
+      overline="Item overline"
+      overlineStyle={styles.description}
+      title="First Item"
+    />
+  );
+
+  expect(screen.getByText('Item overline')).toHaveStyle({ color: red500 });
+});
+
 it('drops the three line padding when a wrapped description goes away', async () => {
   const renderItem = (description?: string) => (
     <ListItem
@@ -380,18 +477,24 @@ it('top aligns the accessories once the description wraps', async () => {
   });
 });
 
-it('applies the theme override to title and description typography', async () => {
+it('applies the theme override to overline, title and description typography', async () => {
   await render(
     <ListItem
+      overline="Item overline"
       title="First Item"
       description="Item description"
       testID={testID}
       theme={{
-        fonts: { bodyLarge: { fontSize: 99 }, bodyMedium: { fontSize: 77 } },
+        fonts: {
+          labelSmall: { fontSize: 55 },
+          bodyLarge: { fontSize: 99 },
+          bodyMedium: { fontSize: 77 },
+        },
       }}
     />
   );
 
+  expect(screen.getByText('Item overline')).toHaveStyle({ fontSize: 55 });
   expect(screen.getByText('First Item')).toHaveStyle({ fontSize: 99 });
   expect(screen.getByText('Item description')).toHaveStyle({ fontSize: 77 });
 });
@@ -416,6 +519,7 @@ it.each([
   async (_label, selected, backgroundColor, titleColor, descriptionColor) => {
     await render(
       <ListItem
+        overline="Item overline"
         title="First Item"
         description="Item description"
         selected={selected}
@@ -424,6 +528,10 @@ it.each([
     );
 
     expect(screen.getByTestId(testID)).toHaveStyle({ backgroundColor });
+    // The overline and the description share one color
+    expect(screen.getByText('Item overline')).toHaveStyle({
+      color: descriptionColor,
+    });
     expect(screen.getByText('First Item')).toHaveStyle({ color: titleColor });
     expect(screen.getByText('Item description')).toHaveStyle({
       color: descriptionColor,

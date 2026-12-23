@@ -237,7 +237,7 @@ const ListAccordion = ({
   const [expanded, setExpanded] = React.useState<boolean>(
     expandedProp || false
   );
-  const { isDescriptionMultiline, onDescriptionTextLayout, rowContext } =
+  const { isThreeLine, onDescriptionTextLayout, rowContext } =
     useListRow(!!description);
 
   const handlePressAction = (e: GestureResponderEvent) => {
@@ -378,10 +378,7 @@ const ListAccordion = ({
         ) : null}
         <ListRowContext.Provider value={rowContext}>
           <TouchableRipple
-            style={[
-              getRowContainerStyles(!!description, isDescriptionMultiline),
-              style,
-            ]}
+            style={[getRowContainerStyles(!!description, isThreeLine), style]}
             // A full-width row, like List.Item: an outward ring would run into
             // the rows around it.
             focusRing="inward"
@@ -407,10 +404,7 @@ const ListAccordion = ({
               {left
                 ? left({
                     color: leadingIconColor,
-                    style: getAccessoryStyles(
-                      isDescriptionMultiline,
-                      description
-                    ),
+                    style: getAccessoryStyles(isThreeLine, description),
                   })
                 : null}
               <View style={[styles.contentItem, styles.content, contentStyle]}>
