@@ -53,6 +53,10 @@ export type Props = Omit<
   'children'
 > & {
   /**
+   * Overline text for the list item, displayed above the title.
+   */
+  overline?: React.ReactNode;
+  /**
    * Title text for the list item.
    */
   title: Title;
@@ -105,9 +109,13 @@ export type Props = Omit<
    */
   containerStyle?: StyleProp<ViewStyle>;
   /**
-   * Style that is passed to the content container, which wraps the title and description.
+   * Style that is passed to the content container, which wraps the overline, title and description.
    */
   contentStyle?: StyleProp<ViewStyle>;
+  /**
+   * Style that is passed to Overline element.
+   */
+  overlineStyle?: StyleProp<TextStyle>;
   /**
    * Style that is passed to Title element.
    */
@@ -116,6 +124,11 @@ export type Props = Omit<
    * Style that is passed to Description element.
    */
   descriptionStyle?: StyleProp<TextStyle>;
+  /**
+   * Truncate Overline text such that the total number of lines does not
+   * exceed this number.
+   */
+  overlineNumberOfLines?: number;
   /**
    * Truncate Title text such that the total number of lines does not
    * exceed this number.
@@ -178,6 +191,7 @@ const ListItem = ({
   right,
   leading,
   trailing,
+  overline,
   title,
   description,
   selected,
@@ -187,7 +201,9 @@ const ListItem = ({
   style,
   containerStyle,
   contentStyle,
+  overlineStyle,
   titleStyle,
+  overlineNumberOfLines = 1,
   titleNumberOfLines = 1,
   descriptionNumberOfLines = 2,
   titleEllipsizeMode,
@@ -202,8 +218,10 @@ const ListItem = ({
   const theme = useInternalTheme(themeOverrides);
   const { hasLeft } = React.useContext(ListAccordionContext);
   const shouldIndent = hasLeft && !left && !right && !leading && !trailing;
-  const { isDescriptionMultiline, onDescriptionTextLayout, rowContext } =
-    useListRow(!!description);
+  const { isThreeLine, onDescriptionTextLayout, rowContext } = useListRow(
+    !!description,
+    !!overline
+  );
 
   const backgroundColor = getSelectedContainerColor({
     theme,
@@ -211,6 +229,7 @@ const ListItem = ({
     disabled,
   });
   const {
+    overlineColor,
     titleColor,
     descriptionColor,
     leadingIconColor: leadingColor,
@@ -277,10 +296,7 @@ const ListItem = ({
   );
 
   const renderLeading = () => {
-    const accessoryStyle = getAccessoryStyles(
-      isDescriptionMultiline,
-      description
-    );
+    const accessoryStyle = getAccessoryStyles(isThreeLine, description);
 
     if (leading) {
       return (
@@ -294,10 +310,7 @@ const ListItem = ({
   };
 
   const renderTrailing = () => {
-    const accessoryStyle = getAccessoryStyles(
-      isDescriptionMultiline,
-      description
-    );
+    const accessoryStyle = getAccessoryStyles(isThreeLine, description);
 
     if (trailing) {
       return (
@@ -332,7 +345,7 @@ const ListItem = ({
         {...rest}
         ref={ref}
         style={[
-          getRowContainerStyles(!!description, isDescriptionMultiline),
+          getRowContainerStyles(!!description, isThreeLine, !!overline),
           shouldIndent && styles.indent,
           { backgroundColor },
           style,
@@ -350,6 +363,17 @@ const ListItem = ({
         >
           {renderLeading()}
           <View style={[styles.item, styles.content, contentStyle]}>
+            {overline ? (
+              <Text
+                variant="labelSmall"
+                theme={theme}
+                selectable={false}
+                numberOfLines={overlineNumberOfLines}
+                style={[{ color: overlineColor }, overlineStyle]}
+              >
+                {overline}
+              </Text>
+            ) : null}
             {renderTitle()}
 
             {description
