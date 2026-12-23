@@ -9,7 +9,7 @@ exports[`Card renders the enabled elevated appearance 1`] = `
       undefined,
       {},
       {
-        "backgroundColor": "transparent",
+        "backgroundColor": "rgba(247, 242, 250, 1)",
       },
       {
         "borderBottomEndRadius": undefined,
@@ -56,7 +56,7 @@ exports[`Card renders the enabled elevated appearance 1`] = `
         {},
         {},
         {
-          "backgroundColor": "transparent",
+          "backgroundColor": "rgba(247, 242, 250, 1)",
         },
         {
           "borderBottomEndRadius": undefined,
@@ -133,7 +133,7 @@ exports[`Card renders the enabled filled appearance 1`] = `
       undefined,
       {},
       {
-        "backgroundColor": "transparent",
+        "backgroundColor": "rgba(230, 224, 233, 1)",
       },
       {
         "borderBottomEndRadius": undefined,
@@ -180,7 +180,7 @@ exports[`Card renders the enabled filled appearance 1`] = `
         {},
         {},
         {
-          "backgroundColor": "transparent",
+          "backgroundColor": "rgba(230, 224, 233, 1)",
         },
         {
           "borderBottomEndRadius": undefined,
@@ -257,7 +257,7 @@ exports[`Card renders the enabled outlined appearance 1`] = `
       undefined,
       {},
       {
-        "backgroundColor": "transparent",
+        "backgroundColor": "rgba(254, 247, 255, 1)",
       },
       {
         "borderBottomEndRadius": undefined,
@@ -304,7 +304,7 @@ exports[`Card renders the enabled outlined appearance 1`] = `
         {},
         {},
         {
-          "backgroundColor": "transparent",
+          "backgroundColor": "rgba(254, 247, 255, 1)",
         },
         {
           "borderBottomEndRadius": undefined,
