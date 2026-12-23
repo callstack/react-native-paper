@@ -1181,6 +1181,30 @@ describe('Card', () => {
     }
   );
 
+  // iOS derives a shadow from the view's outline only when the view has a solid
+  // background. Otherwise it logs a warning and draws it from the pixels.
+  it.each([
+    { variant: 'elevated', state: 'enabled', color: 'surfaceContainerLow' },
+    { variant: 'elevated', state: 'disabled', color: 'surfaceContainerLow' },
+    { variant: 'filled', state: 'dragged', color: 'surfaceContainerHighest' },
+    { variant: 'outlined', state: 'dragged', color: 'surface' },
+  ] as const)(
+    'gives the shadow of the $variant Card a solid background when $state',
+    async ({ variant, state, color }) => {
+      await render(
+        getVariantCard(variant, {
+          disabled: state === 'disabled',
+          dragged: state === 'dragged',
+          onPress: () => {},
+        })
+      );
+
+      expect(getCardLayers().surface).toHaveStyle({
+        backgroundColor: LightTheme.colors[color],
+      });
+    }
+  );
+
   it('draws a state layer on a neutral Card only while it is dragged', async () => {
     const { rerender } = await render(
       <Card testID="card" content={<Text>Body</Text>} />
@@ -1274,8 +1298,8 @@ describe('Card', () => {
         <Card testID="card" style={{ height: 300 }} title="Title" {...props} />
       );
 
-      // The Surface is transparent, so the visual node, which paints the
-      // container and holds the outline and state layers, has to grow to it.
+      // The visual node holds the outline and state layers, so it has to grow
+      // to the Surface.
       expect(getCardLayers({ neutral }).visual).toHaveStyle({ flexGrow: 1 });
     }
   );

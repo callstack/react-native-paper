@@ -814,24 +814,20 @@ const Card = ({
       ) : null}
     </>
   );
-  const visualStyle = [
-    styles.visual,
-    shapeStyle,
-    {
-      backgroundColor:
-        visuals.containerOpacity === 1
-          ? visuals.containerColor
-          : visuals.baseContainerColor,
-    },
-  ];
+  const backgroundColor =
+    visuals.containerOpacity === 1
+      ? visuals.containerColor
+      : visuals.baseContainerColor;
+  const visualStyle = [styles.visual, shapeStyle, { backgroundColor }];
 
   return (
     <Surface
       ref={ref}
       {...shapeStyle}
-      // The visual node paints the container. Without a color, Surface would
-      // paint `colors.elevation.level{N}` under it.
-      backgroundColor="transparent"
+      // The visual node covers the Surface with the same color. The Surface
+      // needs it too: iOS can only derive a shadow from a solid background, and
+      // otherwise logs a warning and draws the shadow from the pixels.
+      backgroundColor={backgroundColor}
       style={[style, ...focusRing.style]}
       theme={theme}
       elevation={visuals.elevation}
@@ -895,9 +891,9 @@ Card.Title = CardTitle;
 
 const styles = StyleSheet.create({
   visual: {
-    // The Surface paints nothing, so the visual node fills it: a Card taller
-    // than its content, sized by `style` or stretched by its parent, keeps its
-    // container color, outline, state layers and touch target on every edge.
+    // The visual node fills the Surface: a Card taller than its content, sized
+    // by `style` or stretched by its parent, keeps its outline, state layers
+    // and touch target on every edge.
     flexGrow: 1,
     flexShrink: 1,
     overflow: 'hidden',
