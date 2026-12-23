@@ -1059,6 +1059,30 @@ describe('Tooltip.Rich', () => {
       expect(tooltip).toHaveAccessibleName('Body text');
     });
 
+    it('keeps TalkBack touches on its text from reaching the controls behind it', async () => {
+      const {
+        wrapper: { getByText },
+      } = await setup({ title: 'Heading' });
+
+      await user.press(getTrigger());
+
+      const container = getByText('Heading').parent?.parent;
+      expect(container).toContainElement(getByText('Body text'));
+      expect(container).toHaveProp('focusable', true);
+      expect(container).toHaveProp('accessible', false);
+      expect(container).toHaveProp('importantForAccessibility', 'no');
+    });
+
+    it('is named by its title and content when it has no actions', async () => {
+      await setup({ title: 'Heading' });
+
+      await user.press(getTrigger());
+
+      expect(screen.getByTestId('rich-tooltip')).toHaveAccessibleName(
+        'Heading. Body text'
+      );
+    });
+
     it('renders a custom element as content', async () => {
       const {
         wrapper: { getByText },
@@ -1372,6 +1396,20 @@ describe('Tooltip.Rich', () => {
       await runTimers();
 
       expect(queryByText('Body text')).toBeNull();
+    });
+
+    it('adds no tab stop around its content', async () => {
+      const {
+        wrapper: { getByText },
+      } = await setup({ title: 'Heading' });
+
+      await act(async () => {
+        await fireEvent(getTrigger(), 'focus');
+      });
+
+      const container = getByText('Heading').parent?.parent;
+      expect(container).toContainElement(getByText('Body text'));
+      expect(container).not.toHaveProp('focusable');
     });
 
     it('keeps the tooltip open while the pointer moves into it', async () => {

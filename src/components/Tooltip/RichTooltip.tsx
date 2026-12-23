@@ -4,6 +4,7 @@ import type {
   GestureResponderEvent,
   NativeSyntheticEvent,
   StyleProp,
+  ViewProps,
   ViewStyle,
 } from 'react-native';
 
@@ -332,6 +333,17 @@ const RichTooltip = ({
         }
       : {};
 
+  // `focusable` makes the view clickable on Android. Without it, TalkBack
+  // touches pass through the tooltip to the control behind it.
+  const touchExplorationProps: ViewProps =
+    Platform.OS === 'android'
+      ? {
+          focusable: true,
+          accessible: false,
+          importantForAccessibility: 'no',
+        }
+      : {};
+
   const [triggerId] = React.useState(() => Symbol());
 
   React.useEffect(() => {
@@ -379,6 +391,8 @@ const RichTooltip = ({
             aria-labelledby={
               hasActions ? (title ? titleId : contentId) : undefined
             }
+            // Android doesn't read the text inside a clickable view as the label
+            aria-label={Platform.OS === 'android' ? description : undefined}
             onLayout={onLayout}
             onAccessibilityEscape={hide}
             pointerEvents="box-none"
@@ -388,7 +402,7 @@ const RichTooltip = ({
               getTooltipPosition(measurement, direction),
             ]}
           >
-            <View {...tooltipInteractionProps}>
+            <View {...tooltipInteractionProps} {...touchExplorationProps}>
               {/* The fade sits on the Surface itself so the Android elevation
                   shadow fades with it. Surface applies `style` after its own
                   transition list, so the fade's `transitionProperty` reaches its
