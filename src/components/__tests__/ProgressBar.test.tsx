@@ -56,6 +56,26 @@ it('renders progress bar with animated value', async () => {
   expect(screen.getByRole(a11yRole)).toBeOnTheScreen();
 });
 
+it('empties the bar when animatedValue goes back to 0', async () => {
+  const getFill = () =>
+    screen.getByTestId('progress-bar').children[0].children[0];
+
+  await render(<ProgressBar animatedValue={1} testID="progress-bar" />);
+  await triggerLayout();
+
+  expect(getFill()).toHaveStyle({
+    transform: [{ translateX: 0 }, { scaleX: 1 }],
+  });
+
+  await screen.rerender(
+    <ProgressBar animatedValue={0} testID="progress-bar" />
+  );
+
+  expect(getFill()).toHaveStyle({
+    transform: [{ translateX: -50 }, { scaleX: 0.0001 }],
+  });
+});
+
 it('renders progress bar with specific progress', async () => {
   const view = await render(<ProgressBar progress={0.2} />);
   await triggerLayout();
