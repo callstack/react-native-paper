@@ -173,7 +173,7 @@ const ProgressBar = ({
   }, [visible, startAnimation, stopAnimation]);
 
   React.useEffect(() => {
-    if (animatedValue && animatedValue >= 0) {
+    if (typeof animatedValue === 'number' && animatedValue >= 0) {
       timer.setValue(animatedValue);
     }
   }, [animatedValue, timer]);
