@@ -32,6 +32,7 @@ it.each([
     {
       titleColor: LightTheme.colors.onSurface,
       descriptionColor: LightTheme.colors.onSurfaceVariant,
+      trailingSupportingTextColor: LightTheme.colors.onSurfaceVariant,
       leadingIconColor: LightTheme.colors.onSurfaceVariant,
       trailingIconColor: LightTheme.colors.onSurfaceVariant,
       expandIconColor: LightTheme.colors.onSurface,
@@ -43,6 +44,7 @@ it.each([
     {
       titleColor: LightTheme.colors.onSecondaryContainer,
       descriptionColor: LightTheme.colors.onSecondaryContainer,
+      trailingSupportingTextColor: LightTheme.colors.onSecondaryContainer,
       leadingIconColor: LightTheme.colors.onSecondaryContainer,
       trailingIconColor: LightTheme.colors.onSecondaryContainer,
       expandIconColor: LightTheme.colors.onSecondaryContainer,
@@ -54,6 +56,7 @@ it.each([
     {
       titleColor: LightTheme.colors.onSurface,
       descriptionColor: LightTheme.colors.onSurface,
+      trailingSupportingTextColor: LightTheme.colors.onSurface,
       leadingIconColor: LightTheme.colors.onSurface,
       trailingIconColor: LightTheme.colors.onSurface,
       expandIconColor: LightTheme.colors.onSurface,

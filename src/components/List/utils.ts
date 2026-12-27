@@ -71,6 +71,7 @@ export const getListColors = ({
 }): {
   titleColor: ColorValue;
   descriptionColor: ColorValue;
+  trailingSupportingTextColor: ColorValue;
   leadingIconColor: ColorValue;
   trailingIconColor: ColorValue;
   expandIconColor: ColorValue;
@@ -86,6 +87,7 @@ export const getListColors = ({
   return {
     titleColor: pick(ListTokens.headlineColor),
     descriptionColor: pick(ListTokens.supportingTextColor),
+    trailingSupportingTextColor: pick(ListTokens.trailingSupportingTextColor),
     leadingIconColor: pick(ListTokens.leadingIconColor),
     trailingIconColor: pick(ListTokens.trailingIconColor),
     expandIconColor: pick(ListTokens.expandTrailingIconColor),
