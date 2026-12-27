@@ -61,6 +61,10 @@ export type Props = Omit<
    */
   description?: Description;
   /**
+   * Short text to display at the end of the list item, e.g. a count or a time. It is shown before the trailing slot.
+   */
+  trailingSupportingText?: React.ReactNode;
+  /**
    * Element to display in the leading slot. Takes precedence over `left`.
    */
   leading?: React.ReactNode;
@@ -116,6 +120,10 @@ export type Props = Omit<
    * Style that is passed to Description element.
    */
   descriptionStyle?: StyleProp<TextStyle>;
+  /**
+   * Style that is passed to the trailing supporting text element.
+   */
+  trailingSupportingTextStyle?: StyleProp<TextStyle>;
   /**
    * Truncate Title text such that the total number of lines does not
    * exceed this number.
@@ -180,6 +188,7 @@ const ListItem = ({
   trailing,
   title,
   description,
+  trailingSupportingText,
   selected,
   disabled,
   onPress,
@@ -193,6 +202,7 @@ const ListItem = ({
   titleEllipsizeMode,
   descriptionEllipsizeMode,
   descriptionStyle,
+  trailingSupportingTextStyle,
   descriptionMaxFontSizeMultiplier,
   titleMaxFontSizeMultiplier,
   testID,
@@ -213,6 +223,7 @@ const ListItem = ({
   const {
     titleColor,
     descriptionColor,
+    trailingSupportingTextColor,
     leadingIconColor: leadingColor,
     trailingIconColor: trailingColor,
   } = getListColors({ theme, selected, disabled });
@@ -293,6 +304,23 @@ const ListItem = ({
     return left ? left({ color: leadingColor, style: accessoryStyle }) : null;
   };
 
+  const renderTrailingSupportingText = () => (
+    <Text
+      variant="labelSmall"
+      theme={theme}
+      selectable={false}
+      numberOfLines={1}
+      style={[
+        styles.trailingSupportingText,
+        getAccessoryStyles(isDescriptionMultiline, description),
+        { color: trailingSupportingTextColor },
+        trailingSupportingTextStyle,
+      ]}
+    >
+      {trailingSupportingText}
+    </Text>
+  );
+
   const renderTrailing = () => {
     const accessoryStyle = getAccessoryStyles(
       isDescriptionMultiline,
@@ -356,6 +384,9 @@ const ListItem = ({
               ? renderDescription(descriptionColor, description)
               : null}
           </View>
+          {trailingSupportingText || trailingSupportingText === 0
+            ? renderTrailingSupportingText()
+            : null}
           {renderTrailing()}
         </View>
       </TouchableRipple>
@@ -380,6 +411,9 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     flexGrow: 1,
     justifyContent: 'center',
+  },
+  trailingSupportingText: {
+    flexShrink: 0,
   },
 });
 

@@ -75,6 +75,45 @@ const ListItemExample = () => {
         <Divider />
       </List.Section>
 
+      <List.Section title="With trailing supporting text">
+        <List.Item title="Headline" trailingSupportingText="100+" />
+        <List.Item
+          title="Headline"
+          description="Supporting text"
+          trailingSupportingText="100+"
+        />
+        <List.Item
+          title="Headline"
+          description="Supporting text that is long enough to fill up multiple lines in the item"
+          trailingSupportingText="100+"
+        />
+        <Divider />
+        <List.Item
+          title="Headline"
+          description="Supporting text"
+          trailingSupportingText="100+"
+          leading={<List.Icon icon="account-outline" />}
+          trailing={<List.Icon icon="chevron-right" />}
+        />
+        <List.Item
+          title="Headline"
+          description="Selected"
+          selected
+          trailingSupportingText="100+"
+          leading={<List.Icon icon="account-outline" />}
+          trailing={<List.Icon icon="chevron-right" />}
+        />
+        <List.Item
+          title="Headline"
+          description="Disabled"
+          disabled
+          trailingSupportingText="100+"
+          leading={<List.Icon icon="account-outline" />}
+          trailing={<List.Icon icon="chevron-right" />}
+        />
+        <Divider />
+      </List.Section>
+
       <List.Section title="With icon">
         <List.Item
           title="Headline"

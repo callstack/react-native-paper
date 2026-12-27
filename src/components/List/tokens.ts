@@ -19,6 +19,7 @@ const colors = {
   containerColor: 'surface',
   headlineColor: 'onSurface',
   supportingTextColor: 'onSurfaceVariant',
+  trailingSupportingTextColor: 'onSurfaceVariant',
   leadingIconColor: 'onSurfaceVariant',
   trailingIconColor: 'onSurfaceVariant',
   expandTrailingIconColor: 'onSurface',

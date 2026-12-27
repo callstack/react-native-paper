@@ -339,6 +339,95 @@ it('renders the trailing slot', async () => {
   expect(screen.getByText('Trailing')).toBeOnTheScreen();
 });
 
+it.each([
+  ['an enabled item', {}, LightTheme.colors.onSurfaceVariant],
+  [
+    'a selected item',
+    { selected: true },
+    LightTheme.colors.onSecondaryContainer,
+  ],
+  ['a disabled item', { disabled: true }, LightTheme.colors.onSurface],
+])(
+  'renders the trailing supporting text of %s',
+  async (_label, state, color) => {
+    await render(
+      <ListItem title="First Item" trailingSupportingText="100+" {...state} />
+    );
+
+    expect(screen.getByText('100+')).toHaveStyle({
+      ...LightTheme.fonts.labelSmall,
+      color,
+    });
+  }
+);
+
+it('renders a trailing supporting text of 0', async () => {
+  await render(<ListItem title="First Item" trailingSupportingText={0} />);
+
+  expect(screen.getByText('0')).toBeOnTheScreen();
+});
+
+it.each([undefined, null, false, ''])(
+  'renders no trailing supporting text for %p',
+  async (trailingSupportingText) => {
+    await render(
+      <ListItem
+        title="First Item"
+        trailingSupportingText={trailingSupportingText}
+      />
+    );
+
+    expect(screen.getAllByText(/^/)).toEqual([screen.getByText('First Item')]);
+  }
+);
+
+it.each([
+  ['trailing slot', { trailing: <Text>Trailing</Text> }],
+  ['right render prop', { right: () => <Text>Trailing</Text> }],
+])(
+  'shows the trailing supporting text before the %s',
+  async (_label, props) => {
+    await render(
+      <ListItem title="First Item" trailingSupportingText="100+" {...props} />
+    );
+
+    expect(screen.getAllByText(/^(100\+|Trailing)$/)).toEqual([
+      screen.getByText('100+'),
+      screen.getByText('Trailing'),
+    ]);
+  }
+);
+
+it('top aligns the trailing supporting text once the description wraps', async () => {
+  await render(
+    <ListItem
+      title="First Item"
+      description="Item description"
+      trailingSupportingText="100+"
+    />
+  );
+
+  expect(screen.getByText('100+')).toHaveStyle({ alignSelf: 'center' });
+
+  await fireEvent(screen.getByText('Item description'), 'textLayout', {
+    nativeEvent: { lines: [{}, {}] },
+  });
+
+  expect(screen.getByText('100+')).toHaveStyle({ alignSelf: 'flex-start' });
+});
+
+it('applies a custom trailing supporting text style over the default color', async () => {
+  await render(
+    <ListItem
+      title="First Item"
+      trailingSupportingText="100+"
+      trailingSupportingTextStyle={styles.description}
+    />
+  );
+
+  expect(screen.getByText('100+')).toHaveStyle({ color: red500 });
+});
+
 it('prefers the typed slots over the left and right render props', async () => {
   await render(
     <ListItem
