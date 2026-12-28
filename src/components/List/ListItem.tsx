@@ -22,6 +22,7 @@ import {
   getSelectedContainerColor,
   getSelectedStateProps,
   useListRow,
+  useListSelection,
 } from './utils';
 import type { Style } from './utils';
 import { useInternalTheme } from '../../core/theming';
@@ -79,9 +80,13 @@ export type Props = Omit<
    */
   right?: (props: { color: ColorValue; style?: Style }) => React.ReactNode;
   /**
-   * Whether to highlight the list item as selected.
+   * Whether to highlight the list item as selected. Ignored when a `List.SelectionGroup` selects the item by its `value`.
    */
   selected?: boolean;
+  /**
+   * Value of the list item in a `List.SelectionGroup`. Pressing the item selects it. Has no effect outside of a `List.SelectionGroup`.
+   */
+  value?: string;
   /**
    * Whether the list item is disabled. A disabled item does not respond to
    * presses, and its content is shown at 38% opacity.
@@ -180,9 +185,13 @@ const ListItem = ({
   trailing,
   title,
   description,
-  selected,
+  selected: selectedProp,
+  value,
   disabled,
   onPress,
+  onBlur,
+  onKeyDown,
+  onKeyUp,
   theme: themeOverrides,
   style,
   containerStyle,
@@ -204,6 +213,10 @@ const ListItem = ({
   const shouldIndent = hasLeft && !left && !right && !leading && !trailing;
   const { isDescriptionMultiline, onDescriptionTextLayout, rowContext } =
     useListRow(!!description);
+
+  const selection = useListSelection({ value, disabled, onPress, onBlur });
+  const spaceKeyHandlers = selection?.keyHandlers;
+  const selected = selection ? selection.selected : selectedProp;
 
   const backgroundColor = getSelectedContainerColor({
     theme,
@@ -315,8 +328,8 @@ const ListItem = ({
   // A caller's own `role` or `accessibilityRole` wins, and the selected state
   // follows it. React Native gives `role` precedence over `accessibilityRole`,
   // so a default `role` would hide the caller's `accessibilityRole`.
-  const role =
-    rest.role ?? (onPress && !rest.accessibilityRole ? 'button' : undefined);
+  const defaultRole = selection?.role ?? (onPress ? 'button' : undefined);
+  const role = rest.role ?? (rest.accessibilityRole ? undefined : defaultRole);
 
   return (
     <ListRowContext.Provider value={rowContext}>
@@ -338,6 +351,24 @@ const ListItem = ({
           style,
         ]}
         onPress={onPress}
+        onBlur={onBlur}
+        onKeyDown={
+          spaceKeyHandlers
+            ? (e) => {
+                onKeyDown?.(e);
+                spaceKeyHandlers.onKeyDown(e);
+              }
+            : onKeyDown
+        }
+        onKeyUp={
+          spaceKeyHandlers
+            ? (e) => {
+                onKeyUp?.(e);
+                spaceKeyHandlers.onKeyUp(e);
+              }
+            : onKeyUp
+        }
+        {...selection?.pressProps}
         disabled={disabled}
         theme={theme}
         testID={testID}
