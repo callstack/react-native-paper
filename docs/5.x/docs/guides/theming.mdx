@@ -553,13 +553,20 @@ export default function Main() {
     </PaperProvider>
   );
 }
+```
 
-// App.tsx
+Then use the hook in a component rendered inside `PaperProvider`:
+
+```ts
+// src/App.tsx
+import * as React from 'react';
+import { View } from 'react-native';
+import { useAppTheme } from '../App';
 
 export default function App() {
-  const { theme } = useAppTheme();
+  const theme = useAppTheme();
 
-  return <View style={{ backgroundColor: theme.colors.primary }} />;
+  return <View style={{ flex: 1, backgroundColor: theme.colors.primary }} />;
 }
 ```
 
