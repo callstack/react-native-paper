@@ -35,6 +35,7 @@ import {
   getSelectedContainerColor,
   getSelectedStateProps,
   useListRow,
+  useListSelection,
 } from './utils';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
@@ -72,16 +73,21 @@ export type Props = {
    */
   expanded?: boolean;
   /**
-   * Whether to highlight the accordion as selected.
+   * Whether to highlight the accordion as selected. Ignored when a `List.SelectionGroup` selects the accordion by its `value`.
    */
   selected?: boolean;
+  /**
+   * Value of the accordion in a `List.SelectionGroup`. Pressing the accordion selects it, and its trailing icon becomes a separate button that expands it.
+   * The button is named after `aria-label`, or after `title` when it is a string. Has no effect outside of a `List.SelectionGroup`.
+   */
+  value?: string;
   /**
    * Whether the accordion is disabled. A disabled accordion does not expand or
    * collapse on press, and its header content is shown at 38% opacity.
    */
   disabled?: boolean;
   /**
-   * Function to execute on press.
+   * Function to execute on press. When the accordion has a `value` in a `List.SelectionGroup`, it is executed on press of the trailing button.
    */
   onPress?: (e: GestureResponderEvent) => void;
   /**
@@ -224,7 +230,8 @@ const ListAccordion = ({
   onLongPress,
   delayLongPress,
   expanded: expandedProp,
-  selected,
+  selected: selectedProp,
+  value,
   disabled,
   'aria-label': ariaLabel,
   pointerEvents = 'none',
@@ -353,6 +360,9 @@ const ListAccordion = ({
     contentHeight.value = event.nativeEvent.layout.height;
   };
 
+  const selection = useListSelection({ value, disabled });
+  const selected = selection ? selection.selected : selectedProp;
+
   const { titleColor, descriptionColor, leadingIconColor, expandIconColor } =
     getListColors({ theme, selected, disabled });
 
@@ -363,6 +373,71 @@ const ListAccordion = ({
 
   const hasLeft = left != null;
   const accordionContext = React.useMemo(() => ({ hasLeft }), [hasLeft]);
+
+  const rowContent = (
+    <>
+      {left
+        ? left({
+            color: leadingIconColor,
+            style: getAccessoryStyles(isDescriptionMultiline, description),
+          })
+        : null}
+      <View style={[styles.contentItem, styles.content, contentStyle]}>
+        <Text
+          variant="bodyLarge"
+          theme={theme}
+          selectable={false}
+          numberOfLines={titleNumberOfLines}
+          style={[
+            {
+              color: titleColor,
+            },
+            titleStyle,
+          ]}
+          maxFontSizeMultiplier={titleMaxFontSizeMultiplier}
+        >
+          {title}
+        </Text>
+        {description ? (
+          <Text
+            variant="bodyMedium"
+            theme={theme}
+            selectable={false}
+            numberOfLines={descriptionNumberOfLines}
+            style={[
+              {
+                color: descriptionColor,
+              },
+              descriptionStyle,
+            ]}
+            onTextLayout={onDescriptionTextLayout}
+            maxFontSizeMultiplier={descriptionMaxFontSizeMultiplier}
+          >
+            {description}
+          </Text>
+        ) : null}
+      </View>
+    </>
+  );
+
+  const trailingItem = (
+    <View style={styles.trailingItem}>
+      {right ? (
+        right({
+          isExpanded: isExpanded,
+        })
+      ) : (
+        <Animated.View style={chevronStyle}>
+          <MaterialCommunityIcon
+            name="chevron-down"
+            color={expandIconColor}
+            size={24}
+            direction={direction}
+          />
+        </Animated.View>
+      )}
+    </View>
+  );
 
   return (
     <View>
@@ -377,95 +452,100 @@ const ListAccordion = ({
           <ListSelectedDisabledLayer theme={theme} />
         ) : null}
         <ListRowContext.Provider value={rowContext}>
-          <TouchableRipple
-            style={[
-              getRowContainerStyles(!!description, isDescriptionMultiline),
-              style,
-            ]}
-            // A full-width row, like List.Item: an outward ring would run into
-            // the rows around it.
-            focusRing="inward"
-            onPress={handlePress}
-            disabled={disabled}
-            onLongPress={onLongPress}
-            delayLongPress={delayLongPress}
-            role="button"
-            aria-expanded={isExpanded}
-            {...getSelectedStateProps({ selected, role: 'button' })}
-            aria-disabled={disabled}
-            aria-label={ariaLabel}
-            testID={testID}
-            theme={theme}
-            background={background}
-            borderless
-            hitSlop={hitSlop}
-          >
-            <View
-              style={[styles.row, getRowContentStyle(disabled), containerStyle]}
-              pointerEvents={pointerEvents}
-            >
-              {left
-                ? left({
-                    color: leadingIconColor,
-                    style: getAccessoryStyles(
-                      isDescriptionMultiline,
-                      description
-                    ),
-                  })
-                : null}
-              <View style={[styles.contentItem, styles.content, contentStyle]}>
-                <Text
-                  variant="bodyLarge"
-                  theme={theme}
-                  selectable={false}
-                  numberOfLines={titleNumberOfLines}
+          {selection ? (
+            <View style={[styles.selectableHeader, style]}>
+              <TouchableRipple
+                style={[
+                  getRowContainerStyles(!!description, isDescriptionMultiline),
+                  styles.selectableRow,
+                ]}
+                focusRing="inward"
+                {...selection.keyHandlers}
+                {...selection.pressProps}
+                disabled={disabled}
+                onLongPress={onLongPress}
+                delayLongPress={delayLongPress}
+                role={selection.role}
+                {...getSelectedStateProps(selection)}
+                aria-disabled={disabled}
+                aria-label={ariaLabel}
+                testID={testID}
+                theme={theme}
+                background={background}
+                borderless
+                hitSlop={hitSlop}
+              >
+                <View
                   style={[
-                    {
-                      color: titleColor,
-                    },
-                    titleStyle,
+                    styles.row,
+                    getRowContentStyle(disabled),
+                    containerStyle,
                   ]}
-                  maxFontSizeMultiplier={titleMaxFontSizeMultiplier}
+                  pointerEvents={pointerEvents}
                 >
-                  {title}
-                </Text>
-                {description ? (
-                  <Text
-                    variant="bodyMedium"
-                    theme={theme}
-                    selectable={false}
-                    numberOfLines={descriptionNumberOfLines}
-                    style={[
-                      {
-                        color: descriptionColor,
-                      },
-                      descriptionStyle,
-                    ]}
-                    onTextLayout={onDescriptionTextLayout}
-                    maxFontSizeMultiplier={descriptionMaxFontSizeMultiplier}
-                  >
-                    {description}
-                  </Text>
-                ) : null}
-              </View>
-              <View style={styles.trailingItem}>
-                {right ? (
-                  right({
-                    isExpanded: isExpanded,
-                  })
-                ) : (
-                  <Animated.View style={chevronStyle}>
-                    <MaterialCommunityIcon
-                      name="chevron-down"
-                      color={expandIconColor}
-                      size={24}
-                      direction={direction}
-                    />
-                  </Animated.View>
-                )}
-              </View>
+                  {rowContent}
+                </View>
+              </TouchableRipple>
+              <TouchableRipple
+                style={styles.expandButton}
+                focusRing="inward"
+                onPress={handlePress}
+                disabled={disabled}
+                role="button"
+                aria-expanded={isExpanded}
+                aria-disabled={disabled}
+                aria-label={
+                  ariaLabel ?? (typeof title === 'string' ? title : undefined)
+                }
+                theme={theme}
+                background={background}
+                borderless
+              >
+                <View
+                  style={getRowContentStyle(disabled)}
+                  pointerEvents={pointerEvents}
+                >
+                  {trailingItem}
+                </View>
+              </TouchableRipple>
             </View>
-          </TouchableRipple>
+          ) : (
+            <TouchableRipple
+              style={[
+                getRowContainerStyles(!!description, isDescriptionMultiline),
+                style,
+              ]}
+              // A full-width row, like List.Item: an outward ring would run into
+              // the rows around it.
+              focusRing="inward"
+              onPress={handlePress}
+              disabled={disabled}
+              onLongPress={onLongPress}
+              delayLongPress={delayLongPress}
+              role="button"
+              aria-expanded={isExpanded}
+              {...getSelectedStateProps({ selected, role: 'button' })}
+              aria-disabled={disabled}
+              aria-label={ariaLabel}
+              testID={testID}
+              theme={theme}
+              background={background}
+              borderless
+              hitSlop={hitSlop}
+            >
+              <View
+                style={[
+                  styles.row,
+                  getRowContentStyle(disabled),
+                  containerStyle,
+                ]}
+                pointerEvents={pointerEvents}
+              >
+                {rowContent}
+                {trailingItem}
+              </View>
+            </TouchableRipple>
+          )}
         </ListRowContext.Provider>
       </View>
 
@@ -507,6 +587,17 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     justifyContent: 'center',
+  },
+  selectableHeader: {
+    flexDirection: 'row',
+  },
+  selectableRow: {
+    flex: 1,
+    paddingEnd: 0,
+  },
+  expandButton: {
+    justifyContent: 'center',
+    paddingEnd: ListTokens.trailingSpace,
   },
 });
 

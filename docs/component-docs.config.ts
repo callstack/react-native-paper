@@ -99,6 +99,7 @@ const pages = {
     ListIcon: 'List/ListIcon',
     ListItem: 'List/ListItem',
     ListSection: 'List/ListSection',
+    ListSelectionGroup: 'List/ListSelectionGroup',
     ListSubheader: 'List/ListSubheader',
   },
   Menu: {

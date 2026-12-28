@@ -2,14 +2,19 @@ import * as React from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import type {
   ColorValue,
+  GestureResponderEvent,
+  NativeSyntheticEvent,
   StyleProp,
+  TargetedEvent,
   TextLayoutEvent,
   TextProps,
   ViewStyle,
 } from 'react-native';
 
+import { ListSelectionGroupContext } from './ListSelectionGroup';
 import { ListTokens } from './tokens';
 import type { ColorRole, InternalTheme, ThemeProp } from '../../theme/types';
+import { useSpaceKeyPress } from '../../utils/useSpaceKeyPress';
 
 type Description =
   | React.ReactNode
@@ -110,7 +115,8 @@ export const getSelectedContainerColor = ({
     : undefined;
 
 /**
- * The selected state for screen readers. On native, `aria-selected` is
+ * The selected state for screen readers. A radio button or a checkbox is
+ * checked rather than selected. For other roles on native, `aria-selected` is
  * announced as "selected". On web, `aria-selected` is not valid on
  * `role="button"` and goes unannounced, so a button row uses `aria-pressed`,
  * as `IconButton` does. React Native's types have no `aria-pressed`.
@@ -121,14 +127,68 @@ export const getSelectedStateProps = ({
 }: {
   selected?: boolean;
   role?: string;
-}): { 'aria-selected'?: boolean } | { 'aria-pressed': boolean } => {
+}):
+  | { 'aria-selected'?: boolean }
+  | { 'aria-pressed': boolean }
+  | { 'aria-checked': boolean } => {
   if (selected === undefined) {
     return {};
+  }
+
+  if (role === 'radio' || role === 'checkbox') {
+    return { 'aria-checked': selected };
   }
 
   return Platform.OS === 'web' && role === 'button'
     ? { 'aria-pressed': selected }
     : { 'aria-selected': selected };
+};
+
+/**
+ * Makes a row with a `value` selectable in a `List.SelectionGroup`. Returns
+ * `null` for any other row.
+ */
+export const useListSelection = ({
+  value,
+  disabled,
+  onPress,
+  onBlur,
+}: {
+  value?: string;
+  disabled?: boolean;
+  onPress?: (e: GestureResponderEvent) => void;
+  onBlur?: ((e: NativeSyntheticEvent<TargetedEvent>) => void) | null;
+}) => {
+  const group = React.useContext(ListSelectionGroupContext);
+
+  const handlePress =
+    group !== null && value !== undefined
+      ? (e: GestureResponderEvent) => {
+          onPress?.(e);
+          group.onRowPress(value);
+        }
+      : undefined;
+
+  const { keyHandlers, onBlur: handleSpaceKeyBlur } = useSpaceKeyPress({
+    onPress: disabled ? undefined : handlePress,
+  });
+
+  if (group === null || value === undefined) {
+    return null;
+  }
+
+  return {
+    selected: group.selectedValues.includes(value),
+    role: group.multiSelect ? ('checkbox' as const) : ('radio' as const),
+    keyHandlers,
+    pressProps: {
+      onPress: handlePress,
+      onBlur: (e: NativeSyntheticEvent<TargetedEvent>) => {
+        handleSpaceKeyBlur(e);
+        onBlur?.(e);
+      },
+    },
+  };
 };
 
 /**

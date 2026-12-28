@@ -127,6 +127,7 @@ export type { Props as ListAccordionGroupProps } from './components/List/ListAcc
 export type { Props as ListIconProps } from './components/List/ListIcon';
 export type { Props as ListItemProps } from './components/List/ListItem';
 export type { Props as ListSectionProps } from './components/List/ListSection';
+export type { Props as ListSelectionGroupProps } from './components/List/ListSelectionGroup';
 export type { Props as ListSubheaderProps } from './components/List/ListSubheader';
 export type { Props as MenuProps } from './components/Menu/Menu';
 export type { Props as MenuItemProps } from './components/Menu/MenuItem';

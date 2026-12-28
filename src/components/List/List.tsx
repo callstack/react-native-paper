@@ -13,6 +13,9 @@ export { default as Item } from './ListItem';
 // @component ./ListSection.tsx
 export { default as Section } from './ListSection';
 
+// @component ./ListSelectionGroup.tsx
+export { default as SelectionGroup } from './ListSelectionGroup';
+
 // @component ./ListSubheader.tsx
 export { default as Subheader } from './ListSubheader';
 

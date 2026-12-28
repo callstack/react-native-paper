@@ -25,6 +25,7 @@ import ListAccordionExample from './Examples/ListAccordionExample';
 import ListAccordionExampleGroup from './Examples/ListAccordionGroupExample';
 import ListItemExample from './Examples/ListItemExample';
 import ListSectionExample from './Examples/ListSectionExample';
+import ListSelectionGroupExample from './Examples/ListSelectionGroupExample';
 import MenuExample from './Examples/MenuExample';
 import NavigationBarExample from './Examples/NavigationBarExample';
 import NavigationBarReactNavigationExample from './Examples/NavigationBarReactNavigationExample';
@@ -70,6 +71,7 @@ export const mainExamples = {
   ListAccordion: ListAccordionExample,
   ListAccordionGroup: ListAccordionExampleGroup,
   ListSection: ListSectionExample,
+  ListSelectionGroup: ListSelectionGroupExample,
   ListItem: ListItemExample,
   Menu: MenuExample,
   NavigationBar: NavigationBarExample,
