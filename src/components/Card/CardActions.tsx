@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import { CardSpacing } from './tokens';
-import type { ThemeProp } from '../../theme/types';
 
 export type Props = ViewProps & {
   /**
@@ -11,11 +10,6 @@ export type Props = ViewProps & {
    */
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
-  /**
-   * @deprecated `Card.Actions` no longer reads the theme: it no longer sets
-   * the mode of its buttons. Set the theme on the buttons themselves.
-   */
-  theme?: ThemeProp;
 };
 
 /**
@@ -38,11 +32,19 @@ export type Props = ViewProps & {
  * export default MyComponent;
  * ```
  */
-const CardActions = ({ style, children, theme: _theme, ...rest }: Props) => (
-  <View {...rest} style={[styles.container, style]}>
-    {children}
-  </View>
-);
+const CardActions = ({ style, children, ...rest }: Props) => {
+  // `theme` was removed from the props in 6.0. Drop one still passed from
+  // JavaScript so that it doesn't reach the View.
+  const { theme: _theme, ...viewProps } = rest as typeof rest & {
+    theme?: unknown;
+  };
+
+  return (
+    <View {...viewProps} style={[styles.container, style]}>
+      {children}
+    </View>
+  );
+};
 
 CardActions.displayName = 'Card.Actions';
 

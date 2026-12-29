@@ -1788,4 +1788,15 @@ describe('CardActions', () => {
       marginLeft: 8,
     });
   });
+
+  it('rejects theme and keeps one passed anyway off the View', async () => {
+    await render(
+      // @ts-expect-error: Card.Actions has no theme prop
+      <Card.Actions testID="card-actions" theme={DarkTheme}>
+        <Text>Action</Text>
+      </Card.Actions>
+    );
+
+    expect(screen.getByTestId('card-actions')).not.toHaveProp('theme');
+  });
 });

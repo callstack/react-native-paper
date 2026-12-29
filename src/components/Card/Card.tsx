@@ -362,7 +362,7 @@ const isPopulated = (slot: React.ReactNode) =>
  * const CardExamples = () => (
  *   <View>
  *   <Card
- *     accessibilityLabel="Open trip details"
+ *     aria-label="Open trip details"
  *     onPress={() => console.log('Open trip details')}
  *     media={<Card.Cover source={{ uri: 'https://picsum.photos/700' }} />}
  *     title="Weekend trip"
