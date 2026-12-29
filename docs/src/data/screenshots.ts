@@ -50,6 +50,7 @@ export const screenshots = {
     disabled: 'screenshots/checkbox-disabled.ios.png',
   },
   Chip: 'screenshots/chip.png',
+  ConnectedButtonGroup: 'screenshots/connected-button-group.png',
   DataTable: 'screenshots/data-table-full-width.png',
   'DataTable.Cell': 'screenshots/data-table-row-cell.png',
   'DataTable.Header': 'screenshots/data-table-header.png',
