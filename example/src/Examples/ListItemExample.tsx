@@ -1,6 +1,13 @@
 import { useState } from 'react';
 
-import { List, Divider, Checkbox, Avatar, Switch } from 'react-native-paper';
+import {
+  List,
+  Divider,
+  Checkbox,
+  Avatar,
+  IconButton,
+  Switch,
+} from 'react-native-paper';
 
 import ScreenWrapper from '../ScreenWrapper';
 
@@ -24,10 +31,67 @@ const SelectableSection = () => {
   );
 };
 
+const songs = [
+  { title: 'Golden Hour', description: 'Mira Lane' },
+  { title: 'Paper Boats', description: 'The Harbor' },
+  { title: 'Night Train', description: 'Not available', disabled: true },
+];
+
+const toggle = (titles: string[], title: string) =>
+  titles.includes(title)
+    ? titles.filter((item) => item !== title)
+    : [...titles, title];
+
+const TrailingActionsSection = () => {
+  const [playing, setPlaying] = useState<string>();
+  const [liked, setLiked] = useState<string[]>([]);
+  const [saved, setSaved] = useState<string[]>([]);
+
+  return (
+    <List.Section title="With trailing actions">
+      {songs.map(({ title, description, disabled }) => {
+        const isLiked = liked.includes(title);
+        const isSaved = saved.includes(title);
+
+        return (
+          <List.Item
+            key={title}
+            title={title}
+            description={playing === title ? 'Now playing' : description}
+            selected={playing === title}
+            disabled={disabled}
+            onPress={() => setPlaying(title)}
+            leading={<List.Icon icon="music-note" />}
+            trailingActions={
+              <>
+                <IconButton
+                  icon={isLiked ? 'heart' : 'heart-outline'}
+                  aria-label={`Like ${title}`}
+                  selected={isLiked}
+                  onPress={() => setLiked(toggle(liked, title))}
+                />
+                <IconButton
+                  icon={isSaved ? 'bookmark' : 'bookmark-outline'}
+                  aria-label={`Save ${title}`}
+                  selected={isSaved}
+                  onPress={() => setSaved(toggle(saved, title))}
+                />
+              </>
+            }
+          />
+        );
+      })}
+      <Divider />
+    </List.Section>
+  );
+};
+
 const ListItemExample = () => {
   return (
     <ScreenWrapper>
       <SelectableSection />
+
+      <TrailingActionsSection />
 
       <List.Section title="Disabled">
         <List.Item
