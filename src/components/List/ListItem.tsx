@@ -66,8 +66,16 @@ export type Props = Omit<
   leading?: React.ReactNode;
   /**
    * Element to display in the trailing slot. Takes precedence over `right`.
+   * It is part of the pressable item, so put buttons in `trailingActions`.
    */
   trailing?: React.ReactNode;
+  /**
+   * Actions to display after the trailing slot, such as one or more
+   * `IconButton`s in a fragment. They sit next to the pressable item, not
+   * inside it, so each one is its own target for presses, keyboard focus and
+   * screen readers. `disabled` does not apply to them.
+   */
+  trailingActions?: React.ReactNode;
   /**
    * Callback which returns a React element to display on the left side.
    * @deprecated Use `leading` instead. `left` will be removed in 7.0.
@@ -96,7 +104,9 @@ export type Props = Omit<
    */
   theme?: ThemeProp;
   /**
-   * Style that is passed to the root TouchableRipple container.
+   * Style that is passed to the root TouchableRipple container. With
+   * `trailingActions`, it goes to the view around the TouchableRipple and the
+   * actions.
    */
   style?: StyleProp<ViewStyle>;
   ref?: React.Ref<React.ComponentRef<typeof View>>;
@@ -178,6 +188,7 @@ const ListItem = ({
   right,
   leading,
   trailing,
+  trailingActions,
   title,
   description,
   selected,
@@ -201,7 +212,8 @@ const ListItem = ({
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
   const { hasLeft } = React.useContext(ListAccordionContext);
-  const shouldIndent = hasLeft && !left && !right && !leading && !trailing;
+  const shouldIndent =
+    hasLeft && !left && !right && !leading && !trailing && !trailingActions;
   const { isDescriptionMultiline, onDescriptionTextLayout, rowContext } =
     useListRow(!!description);
 
@@ -318,47 +330,67 @@ const ListItem = ({
   const role =
     rest.role ?? (onPress && !rest.accessibilityRole ? 'button' : undefined);
 
+  const containerStyles = [{ backgroundColor }, style];
+  const selectedDisabledLayer =
+    selected && disabled ? <ListSelectedDisabledLayer theme={theme} /> : null;
+
+  const item = (
+    <TouchableRipple
+      // Before `rest`, so a caller's own value wins
+      focusRing="inward"
+      role={role}
+      {...getSelectedStateProps({
+        selected,
+        role: role ?? rest.accessibilityRole,
+      })}
+      aria-disabled={disabled}
+      {...rest}
+      ref={ref}
+      style={[
+        getRowContainerStyles(!!description, isDescriptionMultiline),
+        shouldIndent && styles.indent,
+        ...(trailingActions ? [styles.itemWithActions] : containerStyles),
+      ]}
+      onPress={onPress}
+      disabled={disabled}
+      theme={theme}
+      testID={testID}
+    >
+      {trailingActions ? null : selectedDisabledLayer}
+      <View style={[styles.row, getRowContentStyle(disabled), containerStyle]}>
+        {renderLeading()}
+        <View style={[styles.item, styles.content, contentStyle]}>
+          {renderTitle()}
+
+          {description
+            ? renderDescription(descriptionColor, description)
+            : null}
+        </View>
+        {renderTrailing()}
+      </View>
+    </TouchableRipple>
+  );
+
   return (
     <ListRowContext.Provider value={rowContext}>
-      <TouchableRipple
-        // Before `rest`, so a caller's own value wins
-        focusRing="inward"
-        role={role}
-        {...getSelectedStateProps({
-          selected,
-          role: role ?? rest.accessibilityRole,
-        })}
-        aria-disabled={disabled}
-        {...rest}
-        ref={ref}
-        style={[
-          getRowContainerStyles(!!description, isDescriptionMultiline),
-          shouldIndent && styles.indent,
-          { backgroundColor },
-          style,
-        ]}
-        onPress={onPress}
-        disabled={disabled}
-        theme={theme}
-        testID={testID}
-      >
-        {selected && disabled ? (
-          <ListSelectedDisabledLayer theme={theme} />
-        ) : null}
-        <View
-          style={[styles.row, getRowContentStyle(disabled), containerStyle]}
-        >
-          {renderLeading()}
-          <View style={[styles.item, styles.content, contentStyle]}>
-            {renderTitle()}
-
-            {description
-              ? renderDescription(descriptionColor, description)
-              : null}
+      {trailingActions ? (
+        <View style={[styles.containerWithActions, ...containerStyles]}>
+          {selectedDisabledLayer}
+          {item}
+          <View
+            style={[
+              styles.trailingActions,
+              isDescriptionMultiline && styles.trailingActionsThreeLine,
+            ]}
+          >
+            <ListItemContext.Provider value={trailingContext}>
+              {trailingActions}
+            </ListItemContext.Provider>
           </View>
-          {renderTrailing()}
         </View>
-      </TouchableRipple>
+      ) : (
+        item
+      )}
     </ListRowContext.Provider>
   );
 };
@@ -380,6 +412,21 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     flexGrow: 1,
     justifyContent: 'center',
+  },
+  containerWithActions: {
+    flexDirection: 'row',
+  },
+  itemWithActions: {
+    flex: 1,
+  },
+  trailingActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingEnd: ListTokens.trailingSpace,
+  },
+  trailingActionsThreeLine: {
+    alignItems: 'flex-start',
+    paddingVertical: ListTokens.threeLineVerticalPadding,
   },
 });
 

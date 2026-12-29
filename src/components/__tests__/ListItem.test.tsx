@@ -1,3 +1,4 @@
+import * as React from 'react';
 import type { GestureResponderEvent } from 'react-native';
 import { Platform, StyleSheet } from 'react-native';
 import { Text, View } from 'react-native';
@@ -5,7 +6,7 @@ import { Text, View } from 'react-native';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { userEvent } from '@testing-library/react-native';
 
-import { fireEvent, render, screen } from '../../test-utils';
+import { fireEvent, render, screen, within } from '../../test-utils';
 import { red500 } from '../../theme/colors';
 import { LightTheme } from '../../theme/schemes';
 import Chip from '../Chip/Chip';
@@ -13,6 +14,7 @@ import IconButton from '../IconButton/IconButton';
 import ListIcon from '../List/ListIcon';
 import ListImage from '../List/ListImage';
 import ListItem from '../List/ListItem';
+import TouchableRipple from '../TouchableRipple/TouchableRipple';
 
 const styles = StyleSheet.create({
   title: {
@@ -588,6 +590,200 @@ it('does not call onPress on a disabled item and announces it as disabled', asyn
   await userEvent.press(item);
 
   expect(onPress).not.toHaveBeenCalled();
+});
+
+describe('trailing actions', () => {
+  it('presses an action without pressing the item', async () => {
+    const onPress = jest.fn<() => void>();
+    const onArchive = jest.fn<() => void>();
+    const onDelete = jest.fn<() => void>();
+    await render(
+      <ListItem
+        title="First Item"
+        onPress={onPress}
+        trailingActions={
+          <>
+            <IconButton
+              icon="archive"
+              aria-label="Archive"
+              onPress={onArchive}
+            />
+            <IconButton icon="delete" aria-label="Delete" onPress={onDelete} />
+          </>
+        }
+      />
+    );
+
+    await userEvent.press(screen.getByRole('button', { name: 'Archive' }));
+
+    expect(onArchive).toHaveBeenCalledTimes(1);
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onPress).not.toHaveBeenCalled();
+
+    await userEvent.press(screen.getByRole('button', { name: 'First Item' }));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onArchive).toHaveBeenCalledTimes(1);
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it('keeps the actions out of the item, so a screen reader reaches each one', async () => {
+    await render(
+      <ListItem
+        title="First Item"
+        onPress={() => {}}
+        trailing={<Text>12 MB</Text>}
+        trailingActions={
+          <IconButton icon="delete" aria-label="Delete" onPress={() => {}} />
+        }
+      />
+    );
+
+    const item = within(screen.getByRole('button', { name: /First Item/ }));
+
+    expect(item.getByText('12 MB')).toBeOnTheScreen();
+    expect(
+      item.queryByRole('button', { name: 'Delete' })
+    ).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeOnTheScreen();
+  });
+
+  it('leaves the actions enabled in a disabled item', async () => {
+    const onPress = jest.fn<() => void>();
+    const onDelete = jest.fn<() => void>();
+    await render(
+      <ListItem
+        title="First Item"
+        onPress={onPress}
+        disabled
+        trailingActions={
+          <IconButton icon="delete" aria-label="Delete" onPress={onDelete} />
+        }
+      />
+    );
+
+    const item = screen.getByRole('button', { name: 'First Item' });
+    const action = screen.getByRole('button', { name: 'Delete' });
+
+    expect(item).toBeDisabled();
+    expect(action).toBeEnabled();
+
+    await userEvent.press(item);
+    await userEvent.press(action);
+
+    expect(onPress).not.toHaveBeenCalled();
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the selected color and the caller style behind the item and its actions', async () => {
+    await render(
+      <ListItem
+        title="First Item"
+        onPress={() => {}}
+        selected
+        style={{ marginHorizontal: 8 }}
+        testID={testID}
+        trailingActions={
+          <IconButton icon="delete" aria-label="Delete" onPress={() => {}} />
+        }
+      />
+    );
+
+    const container = screen.getByTestId(testID).parent;
+
+    expect(screen.getByRole('button', { name: 'First Item' })).toBeSelected();
+    expect(container).toHaveStyle({
+      backgroundColor: LightTheme.colors.secondaryContainer,
+      marginHorizontal: 8,
+    });
+    expect(screen.getByTestId(testID)).not.toHaveStyle({ marginHorizontal: 8 });
+    expect(container).toContainElement(
+      screen.getByRole('button', { name: 'Delete' })
+    );
+  });
+
+  it('top aligns the actions once the description wraps', async () => {
+    await render(
+      <ListItem
+        title="First Item"
+        description="Item description"
+        onPress={() => {}}
+        trailingActions={<View testID="action" />}
+      />
+    );
+
+    const actions = screen.getByTestId('action').parent;
+
+    expect(actions).toHaveStyle({ alignItems: 'center' });
+
+    await fireEvent(screen.getByText('Item description'), 'textLayout', {
+      nativeEvent: { lines: [{}, {}] },
+    });
+
+    expect(actions).toHaveStyle({ alignItems: 'flex-start' });
+  });
+
+  it('gives a List.Icon in the actions the trailing icon color of the item', async () => {
+    await render(
+      <ListItem
+        title="First Item"
+        onPress={() => {}}
+        selected
+        trailingActions={
+          <TouchableRipple aria-label="Delete" onPress={() => {}}>
+            <ListIcon icon="delete" />
+          </TouchableRipple>
+        }
+      />
+    );
+
+    expect(
+      screen.getByText('delete', { includeHiddenElements: true })
+    ).toHaveStyle({ color: LightTheme.colors.onSecondaryContainer });
+  });
+
+  it('forwards the ref and touchable props to the pressable part', async () => {
+    const ref = React.createRef<React.ComponentRef<typeof View>>();
+    const onLongPress = jest.fn<() => void>();
+    await render(
+      <ListItem
+        ref={ref}
+        title="First Item"
+        aria-label="Open first item"
+        onPress={() => {}}
+        onLongPress={onLongPress}
+        testID={testID}
+        trailingActions={
+          <IconButton icon="delete" aria-label="Delete" onPress={() => {}} />
+        }
+      />
+    );
+
+    const item = screen.getByRole('button', { name: 'Open first item' });
+
+    expect(item).toBe(screen.getByTestId(testID));
+    expect(ref.current).not.toBeNull();
+
+    await userEvent.longPress(screen.getByRole('button', { name: 'Delete' }));
+    expect(onLongPress).not.toHaveBeenCalled();
+
+    await userEvent.longPress(item);
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives an item without onPress no button role of its own', async () => {
+    await render(
+      <ListItem
+        title="First Item"
+        trailingActions={
+          <IconButton icon="delete" aria-label="Delete" onPress={() => {}} />
+        }
+      />
+    );
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeOnTheScreen();
+  });
 });
 
 describe('selected state on web', () => {
