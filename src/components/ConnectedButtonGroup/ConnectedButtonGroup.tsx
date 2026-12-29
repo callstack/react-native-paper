@@ -200,6 +200,9 @@ const ConnectedButtonGroup = <T extends string = string>({
       role={multiSelect ? 'group' : 'radiogroup'}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
+      // React Native Web resolves the logical corners and margins from its own
+      // `dir`, not the page's, so without it they stay left-to-right in RTL.
+      {...(Platform.OS === 'web' ? { dir: direction } : null)}
       style={[styles.row, { columnGap: betweenSpace }, style]}
       testID={testID}
     >

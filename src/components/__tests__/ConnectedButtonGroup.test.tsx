@@ -3,6 +3,7 @@ import { Platform, Text } from 'react-native';
 
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
+import { LocaleProvider } from '../../core/locale';
 import { fireEvent, render, screen, userEvent } from '../../test-utils';
 import ConnectedButtonGroup from '../ConnectedButtonGroup/ConnectedButtonGroup';
 
@@ -289,6 +290,22 @@ describe('keyboard on web', () => {
     await pressKey('Walking', 'ArrowRight');
     expect(onValueChange).toHaveBeenLastCalledWith('drive');
   });
+});
+
+it('lays out its logical styles in the Paper direction on web', async () => {
+  jest.replaceProperty(Platform, 'OS', 'web');
+  await render(
+    <LocaleProvider direction="rtl">
+      <ConnectedButtonGroup
+        value="walk"
+        onValueChange={() => {}}
+        buttons={buttons}
+        testID="group"
+      />
+    </LocaleProvider>
+  );
+
+  expect(screen.getByTestId('group')).toHaveProp('dir', 'rtl');
 });
 
 it('draws the keyboard focus ring inward on the focused button', async () => {
