@@ -57,6 +57,15 @@ it('matches the snapshot with a custom button color', async () => {
   expect(toJSON()).toMatchSnapshot();
 });
 
+it('matches the snapshot with the fill under the outline', async () => {
+  const { toJSON } = await renderSplitButton({
+    mode: 'outlined',
+    buttonColor: 'purple',
+  });
+
+  expect(toJSON()).toMatchSnapshot();
+});
+
 it('applies the custom text color to the label', async () => {
   await renderSplitButton({ textColor: 'yellow' });
 

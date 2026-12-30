@@ -314,25 +314,18 @@ const SplitButton = ({
       }),
     [sizeStyle.containerRadius, sizeStyle.innerRadius]
   );
-  // The background and ripple sit inside the outline, so their corners are
-  // smaller by its width.
-  const innerCorners = React.useMemo(
-    () => ({
-      containerRadius: Math.max(
-        0,
-        sizeStyle.containerRadius - colors.borderWidth
-      ),
-      innerRadius: Math.max(0, sizeStyle.innerRadius - colors.borderWidth),
-    }),
-    [sizeStyle.containerRadius, sizeStyle.innerRadius, colors.borderWidth]
-  );
+  // The leading ripple sits inside the outline, so its corners are smaller by
+  // the outline's width.
   const leadingInnerShape = React.useMemo(
-    () => getSplitButtonLeadingShape(innerCorners),
-    [innerCorners]
-  );
-  const trailingInnerShape = React.useMemo(
-    () => getSplitButtonTrailingShape(innerCorners),
-    [innerCorners]
+    () =>
+      getSplitButtonLeadingShape({
+        containerRadius: Math.max(
+          0,
+          sizeStyle.containerRadius - colors.borderWidth
+        ),
+        innerRadius: Math.max(0, sizeStyle.innerRadius - colors.borderWidth),
+      }),
+    [sizeStyle.containerRadius, sizeStyle.innerRadius, colors.borderWidth]
   );
   // `Surface` has a web-only bug: passing it a logical `Start`/`End` corner
   // prop (its other 11 corner-prop names all resolving to `undefined`)
@@ -573,6 +566,16 @@ const SplitButton = ({
           leadingButtonStyle,
         ]}
       >
+        <ButtonBackground
+          backgroundColor={enabledColors.containerColor}
+          animatedStyle={enabledContainerAnimatedStyle}
+          borderRadiusStyle={leadingShape}
+        />
+        <ButtonBackground
+          backgroundColor={disabledColors.containerColor}
+          animatedStyle={dimContainerAnimatedStyle}
+          borderRadiusStyle={leadingShape}
+        />
         <View
           style={[
             styles.clip,
@@ -582,16 +585,6 @@ const SplitButton = ({
           ]}
           {...leadingFocusRing.dataSetProps}
         >
-          <ButtonBackground
-            backgroundColor={enabledColors.containerColor}
-            animatedStyle={enabledContainerAnimatedStyle}
-            borderRadiusStyle={leadingInnerShape}
-          />
-          <ButtonBackground
-            backgroundColor={disabledColors.containerColor}
-            animatedStyle={dimContainerAnimatedStyle}
-            borderRadiusStyle={leadingInnerShape}
-          />
           <TouchableRipple
             borderless
             focusRing="none"
@@ -673,6 +666,16 @@ const SplitButton = ({
           trailingButtonStyle,
         ]}
       >
+        <ButtonBackground
+          backgroundColor={enabledColors.containerColor}
+          animatedStyle={enabledContainerAnimatedStyle}
+          borderRadiusStyle={[trailingShape, trailingAnimatedShapeStyle]}
+        />
+        <ButtonBackground
+          backgroundColor={disabledColors.containerColor}
+          animatedStyle={dimContainerAnimatedStyle}
+          borderRadiusStyle={[trailingShape, trailingAnimatedShapeStyle]}
+        />
         <Animated.View
           style={[
             styles.clip,
@@ -684,16 +687,6 @@ const SplitButton = ({
           ]}
           {...trailingFocusRing.dataSetProps}
         >
-          <ButtonBackground
-            backgroundColor={enabledColors.containerColor}
-            animatedStyle={enabledContainerAnimatedStyle}
-            borderRadiusStyle={trailingInnerShape}
-          />
-          <ButtonBackground
-            backgroundColor={disabledColors.containerColor}
-            animatedStyle={dimContainerAnimatedStyle}
-            borderRadiusStyle={trailingInnerShape}
-          />
           <Animated.View
             style={[
               StyleSheet.absoluteFill,
@@ -754,6 +747,9 @@ const SplitButton = ({
   );
 };
 
+// Rendered behind the outlined view at its full size, so the fill runs under the
+// outline. Meeting it edge to edge would leave a visible seam on Android.
+//
 // Both the enabled and disabled-dim container colors are always rendered as
 // two stacked, statically-colored layers, crossfading only via `animatedStyle`'s
 // `opacity` - never interpolating `backgroundColor` itself. See the comment
@@ -765,7 +761,7 @@ const ButtonBackground = ({
 }: {
   backgroundColor: ColorValue;
   animatedStyle: AnimatedStyle<{ opacity: number }>;
-  borderRadiusStyle: ViewStyle;
+  borderRadiusStyle: React.ComponentProps<typeof Animated.View>['style'];
 }) => {
   return (
     <Animated.View

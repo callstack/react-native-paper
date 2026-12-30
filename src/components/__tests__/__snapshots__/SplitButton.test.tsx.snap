@@ -111,6 +111,64 @@ exports[`does not affect the leading segment when the trailing segment is select
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -130,64 +188,6 @@ exports[`does not affect the leading segment when the trailing segment is select
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -399,6 +399,72 @@ exports[`does not affect the leading segment when the trailing segment is select
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 20,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 20,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -422,64 +488,6 @@ exports[`does not affect the leading segment when the trailing segment is select
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -732,6 +740,64 @@ exports[`hides the state layer when disabled, even if selected 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0.1,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -751,64 +817,6 @@ exports[`hides the state layer when disabled, even if selected 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0.1,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -1014,6 +1022,72 @@ exports[`hides the state layer when disabled, even if selected 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 20,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 20,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0.1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -1037,64 +1111,6 @@ exports[`hides the state layer when disabled, even if selected 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0.1,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -1341,6 +1357,64 @@ exports[`matches the disabled snapshot in elevated mode 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(247, 242, 250, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0.1,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -1360,64 +1434,6 @@ exports[`matches the disabled snapshot in elevated mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(247, 242, 250, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0.1,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -1623,6 +1639,72 @@ exports[`matches the disabled snapshot in elevated mode 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(247, 242, 250, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0.1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -1646,64 +1728,6 @@ exports[`matches the disabled snapshot in elevated mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(247, 242, 250, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0.1,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -1950,6 +1974,64 @@ exports[`matches the disabled snapshot in filled mode 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0.1,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -1969,64 +2051,6 @@ exports[`matches the disabled snapshot in filled mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0.1,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -2232,6 +2256,72 @@ exports[`matches the disabled snapshot in filled mode 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0.1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -2255,64 +2345,6 @@ exports[`matches the disabled snapshot in filled mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0.1,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -2559,6 +2591,64 @@ exports[`matches the disabled snapshot in outlined mode 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -2578,64 +2668,6 @@ exports[`matches the disabled snapshot in outlined mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 3,
-              "borderBottomStartRadius": 19,
-              "borderTopEndRadius": 3,
-              "borderTopStartRadius": 19,
-            },
-            {
-              "backgroundColor": "transparent",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 3,
-              "borderBottomStartRadius": 19,
-              "borderTopEndRadius": 3,
-              "borderTopStartRadius": 19,
-            },
-            {
-              "backgroundColor": "transparent",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -2841,6 +2873,72 @@ exports[`matches the disabled snapshot in outlined mode 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -2864,64 +2962,6 @@ exports[`matches the disabled snapshot in outlined mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 19,
-              "borderBottomStartRadius": 3,
-              "borderTopEndRadius": 19,
-              "borderTopStartRadius": 3,
-            },
-            {
-              "backgroundColor": "transparent",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 19,
-              "borderBottomStartRadius": 3,
-              "borderTopEndRadius": 19,
-              "borderTopStartRadius": 3,
-            },
-            {
-              "backgroundColor": "transparent",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -3168,6 +3208,64 @@ exports[`matches the disabled snapshot in tonal mode 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(232, 222, 248, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0.1,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -3187,64 +3285,6 @@ exports[`matches the disabled snapshot in tonal mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(232, 222, 248, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0.1,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -3450,6 +3490,72 @@ exports[`matches the disabled snapshot in tonal mode 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(232, 222, 248, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0.1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -3473,64 +3579,6 @@ exports[`matches the disabled snapshot in tonal mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(232, 222, 248, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0.1,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -3777,6 +3825,64 @@ exports[`matches the snapshot for the extra-large size 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 12,
+            "borderBottomStartRadius": 68,
+            "borderTopEndRadius": 12,
+            "borderTopStartRadius": 68,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 12,
+            "borderBottomStartRadius": 68,
+            "borderTopEndRadius": 12,
+            "borderTopStartRadius": 68,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -3796,64 +3902,6 @@ exports[`matches the snapshot for the extra-large size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 12,
-              "borderBottomStartRadius": 68,
-              "borderTopEndRadius": 12,
-              "borderTopStartRadius": 68,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 12,
-              "borderBottomStartRadius": 68,
-              "borderTopEndRadius": 12,
-              "borderTopStartRadius": 68,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -4059,6 +4107,72 @@ exports[`matches the snapshot for the extra-large size 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 68,
+            "borderBottomStartRadius": 12,
+            "borderTopEndRadius": 68,
+            "borderTopStartRadius": 12,
+          },
+          {
+            "borderBottomStartRadius": 12,
+            "borderTopStartRadius": 12,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 68,
+            "borderBottomStartRadius": 12,
+            "borderTopEndRadius": 68,
+            "borderTopStartRadius": 12,
+          },
+          {
+            "borderBottomStartRadius": 12,
+            "borderTopStartRadius": 12,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -4082,64 +4196,6 @@ exports[`matches the snapshot for the extra-large size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 68,
-              "borderBottomStartRadius": 12,
-              "borderTopEndRadius": 68,
-              "borderTopStartRadius": 12,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 68,
-              "borderBottomStartRadius": 12,
-              "borderTopEndRadius": 68,
-              "borderTopStartRadius": 12,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -4386,6 +4442,64 @@ exports[`matches the snapshot for the extra-small size 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 16,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 16,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 16,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 16,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -4405,64 +4519,6 @@ exports[`matches the snapshot for the extra-small size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 16,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 16,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 16,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 16,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -4674,6 +4730,72 @@ exports[`matches the snapshot for the extra-small size 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 16,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 16,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 16,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 16,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -4697,64 +4819,6 @@ exports[`matches the snapshot for the extra-small size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 16,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 16,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 16,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 16,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -5007,6 +5071,64 @@ exports[`matches the snapshot for the large size 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 8,
+            "borderBottomStartRadius": 48,
+            "borderTopEndRadius": 8,
+            "borderTopStartRadius": 48,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 8,
+            "borderBottomStartRadius": 48,
+            "borderTopEndRadius": 8,
+            "borderTopStartRadius": 48,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -5026,64 +5148,6 @@ exports[`matches the snapshot for the large size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 8,
-              "borderBottomStartRadius": 48,
-              "borderTopEndRadius": 8,
-              "borderTopStartRadius": 48,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 8,
-              "borderBottomStartRadius": 48,
-              "borderTopEndRadius": 8,
-              "borderTopStartRadius": 48,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -5289,6 +5353,72 @@ exports[`matches the snapshot for the large size 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 48,
+            "borderBottomStartRadius": 8,
+            "borderTopEndRadius": 48,
+            "borderTopStartRadius": 8,
+          },
+          {
+            "borderBottomStartRadius": 8,
+            "borderTopStartRadius": 8,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 48,
+            "borderBottomStartRadius": 8,
+            "borderTopEndRadius": 48,
+            "borderTopStartRadius": 8,
+          },
+          {
+            "borderBottomStartRadius": 8,
+            "borderTopStartRadius": 8,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -5312,64 +5442,6 @@ exports[`matches the snapshot for the large size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 48,
-              "borderBottomStartRadius": 8,
-              "borderTopEndRadius": 48,
-              "borderTopStartRadius": 8,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 48,
-              "borderBottomStartRadius": 8,
-              "borderTopEndRadius": 48,
-              "borderTopStartRadius": 8,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -5616,6 +5688,64 @@ exports[`matches the snapshot for the medium size 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 28,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 28,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 28,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 28,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -5635,64 +5765,6 @@ exports[`matches the snapshot for the medium size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 28,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 28,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 28,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 28,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -5898,6 +5970,72 @@ exports[`matches the snapshot for the medium size 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 28,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 28,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 28,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 28,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -5921,64 +6059,6 @@ exports[`matches the snapshot for the medium size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 28,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 28,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 28,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 28,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -6225,6 +6305,64 @@ exports[`matches the snapshot for the small size 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -6244,64 +6382,6 @@ exports[`matches the snapshot for the small size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -6513,6 +6593,72 @@ exports[`matches the snapshot for the small size 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -6536,64 +6682,6 @@ exports[`matches the snapshot for the small size 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -6846,6 +6934,64 @@ exports[`matches the snapshot in elevated mode 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(247, 242, 250, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -6865,64 +7011,6 @@ exports[`matches the snapshot in elevated mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(247, 242, 250, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -7134,6 +7222,72 @@ exports[`matches the snapshot in elevated mode 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(247, 242, 250, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -7157,64 +7311,6 @@ exports[`matches the snapshot in elevated mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(247, 242, 250, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -7467,6 +7563,64 @@ exports[`matches the snapshot in filled mode 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -7486,64 +7640,6 @@ exports[`matches the snapshot in filled mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -7755,6 +7851,72 @@ exports[`matches the snapshot in filled mode 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -7778,64 +7940,6 @@ exports[`matches the snapshot in filled mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -8088,6 +8192,64 @@ exports[`matches the snapshot in outlined mode 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -8107,64 +8269,6 @@ exports[`matches the snapshot in outlined mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 3,
-              "borderBottomStartRadius": 19,
-              "borderTopEndRadius": 3,
-              "borderTopStartRadius": 19,
-            },
-            {
-              "backgroundColor": "transparent",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 3,
-              "borderBottomStartRadius": 19,
-              "borderTopEndRadius": 3,
-              "borderTopStartRadius": 19,
-            },
-            {
-              "backgroundColor": "transparent",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -8376,6 +8480,72 @@ exports[`matches the snapshot in outlined mode 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -8399,64 +8569,6 @@ exports[`matches the snapshot in outlined mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 19,
-              "borderBottomStartRadius": 3,
-              "borderTopEndRadius": 19,
-              "borderTopStartRadius": 3,
-            },
-            {
-              "backgroundColor": "transparent",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 19,
-              "borderBottomStartRadius": 3,
-              "borderTopEndRadius": 19,
-              "borderTopStartRadius": 3,
-            },
-            {
-              "backgroundColor": "transparent",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -8709,6 +8821,64 @@ exports[`matches the snapshot in tonal mode 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(232, 222, 248, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -8728,64 +8898,6 @@ exports[`matches the snapshot in tonal mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(232, 222, 248, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -8997,6 +9109,72 @@ exports[`matches the snapshot in tonal mode 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(232, 222, 248, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -9020,64 +9198,6 @@ exports[`matches the snapshot in tonal mode 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(232, 222, 248, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -9330,6 +9450,64 @@ exports[`matches the snapshot with a custom button color 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "purple",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -9349,64 +9527,6 @@ exports[`matches the snapshot with a custom button color 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "purple",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -9618,6 +9738,72 @@ exports[`matches the snapshot with a custom button color 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "purple",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -9641,64 +9827,6 @@ exports[`matches the snapshot with a custom button color 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "purple",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
@@ -9812,6 +9940,635 @@ exports[`matches the snapshot with a custom button color 1`] = `
                 [
                   {
                     "color": "rgba(255, 255, 255, 1)",
+                    "fontSize": 22,
+                  },
+                  [
+                    {
+                      "lineHeight": 22,
+                      "transform": [
+                        {
+                          "scaleX": 1,
+                        },
+                      ],
+                    },
+                    {
+                      "backgroundColor": "transparent",
+                    },
+                  ],
+                ]
+              }
+            >
+              chevron-down
+            </Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  </View>
+</View>
+`;
+
+exports[`matches the snapshot with the fill under the outline 1`] = `
+<View
+  style={
+    [
+      {
+        "alignItems": "center",
+        "flexDirection": "row",
+        "maxWidth": "100%",
+      },
+      {
+        "columnGap": 2,
+        "height": 40,
+      },
+      undefined,
+    ]
+  }
+>
+  <View
+    collapsable={false}
+    style={
+      [
+        {},
+        {
+          "flexShrink": 1,
+          "minWidth": 48,
+        },
+        {
+          "zIndex": 1,
+        },
+        undefined,
+        undefined,
+        {},
+        {
+          "backgroundColor": "transparent",
+        },
+        {
+          "borderBottomEndRadius": 4,
+          "borderBottomLeftRadius": undefined,
+          "borderBottomRightRadius": undefined,
+          "borderBottomStartRadius": 20,
+          "borderCurve": "continuous",
+          "borderEndEndRadius": undefined,
+          "borderEndStartRadius": undefined,
+          "borderRadius": undefined,
+          "borderStartEndRadius": undefined,
+          "borderStartStartRadius": undefined,
+          "borderTopEndRadius": 4,
+          "borderTopLeftRadius": undefined,
+          "borderTopRightRadius": undefined,
+          "borderTopStartRadius": 20,
+        },
+        {
+          "shadowColor": "rgba(0, 0, 0, 1)",
+          "shadowOffset": {
+            "height": 0,
+            "width": 0,
+          },
+          "shadowOpacity": 0,
+          "shadowRadius": 0,
+        },
+      ]
+    }
+  >
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {},
+          {},
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomLeftRadius": undefined,
+            "borderBottomRightRadius": undefined,
+            "borderBottomStartRadius": 20,
+            "borderCurve": "continuous",
+            "borderEndEndRadius": undefined,
+            "borderEndStartRadius": undefined,
+            "borderRadius": undefined,
+            "borderStartEndRadius": undefined,
+            "borderStartStartRadius": undefined,
+            "borderTopEndRadius": 4,
+            "borderTopLeftRadius": undefined,
+            "borderTopRightRadius": undefined,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "shadowColor": "rgba(0, 0, 0, 1)",
+            "shadowOffset": {
+              "height": 0,
+              "width": 0,
+            },
+            "shadowOpacity": 0,
+            "shadowRadius": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "purple",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      style={
+        [
+          {
+            "borderStyle": "solid",
+          },
+          {
+            "borderColor": "rgba(202, 196, 208, 1)",
+            "borderWidth": 1,
+            "height": 40,
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+        ]
+      }
+    >
+      <View
+        accessibilityLabel="Send"
+        accessibilityRole="button"
+        accessibilityState={
+          {
+            "busy": undefined,
+            "checked": undefined,
+            "disabled": false,
+            "expanded": undefined,
+            "selected": undefined,
+          }
+        }
+        accessibilityValue={
+          {
+            "max": undefined,
+            "min": undefined,
+            "now": undefined,
+            "text": undefined,
+          }
+        }
+        accessible={true}
+        collapsable={false}
+        focusable={true}
+        hitSlop={
+          {
+            "bottom": 4,
+            "top": 4,
+          }
+        }
+        onBlur={[Function]}
+        onClick={[Function]}
+        onFocus={[Function]}
+        onResponderGrant={[Function]}
+        onResponderMove={[Function]}
+        onResponderRelease={[Function]}
+        onResponderTerminate={[Function]}
+        onResponderTerminationRequest={[Function]}
+        onStartShouldSetResponder={[Function]}
+        style={
+          [
+            {
+              "overflow": "hidden",
+            },
+            [
+              {
+                "height": "100%",
+              },
+              {
+                "borderBottomEndRadius": 3,
+                "borderBottomStartRadius": 19,
+                "borderTopEndRadius": 3,
+                "borderTopStartRadius": 19,
+              },
+            ],
+          ]
+        }
+      >
+        <View
+          style={
+            [
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "justifyContent": "center",
+              },
+              {
+                "height": 38,
+                "opacity": 1,
+                "paddingEnd": 12,
+                "paddingStart": 16,
+              },
+              undefined,
+            ]
+          }
+        >
+          <Text
+            ellipsizeMode="tail"
+            numberOfLines={1}
+            selectable={false}
+            style={
+              [
+                {
+                  "textAlign": "left",
+                },
+                {
+                  "color": "rgba(29, 27, 32, 1)",
+                  "writingDirection": "ltr",
+                },
+                [
+                  {
+                    "fontFamily": "System",
+                    "fontSize": 14,
+                    "fontWeight": "500",
+                    "letterSpacing": 0.1,
+                    "lineHeight": 20,
+                  },
+                  [
+                    {
+                      "flexShrink": 1,
+                    },
+                    null,
+                    {
+                      "color": "rgba(73, 69, 79, 1)",
+                    },
+                    undefined,
+                  ],
+                ],
+              ]
+            }
+          >
+            Send
+          </Text>
+        </View>
+      </View>
+    </View>
+  </View>
+  <View
+    collapsable={false}
+    style={
+      [
+        {},
+        {
+          "minWidth": 48,
+        },
+        null,
+        undefined,
+        undefined,
+        {},
+        {
+          "backgroundColor": "transparent",
+        },
+        {
+          "borderBottomEndRadius": 20,
+          "borderBottomLeftRadius": undefined,
+          "borderBottomRightRadius": undefined,
+          "borderBottomStartRadius": 4,
+          "borderCurve": "continuous",
+          "borderEndEndRadius": undefined,
+          "borderEndStartRadius": undefined,
+          "borderRadius": undefined,
+          "borderStartEndRadius": undefined,
+          "borderStartStartRadius": undefined,
+          "borderTopEndRadius": 20,
+          "borderTopLeftRadius": undefined,
+          "borderTopRightRadius": undefined,
+          "borderTopStartRadius": 4,
+        },
+        {
+          "shadowColor": "rgba(0, 0, 0, 1)",
+          "shadowOffset": {
+            "height": 0,
+            "width": 0,
+          },
+          "shadowOpacity": 0,
+          "shadowRadius": 0,
+        },
+      ]
+    }
+  >
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {},
+          {},
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomLeftRadius": undefined,
+            "borderBottomRightRadius": undefined,
+            "borderBottomStartRadius": 4,
+            "borderCurve": "continuous",
+            "borderEndEndRadius": undefined,
+            "borderEndStartRadius": undefined,
+            "borderRadius": undefined,
+            "borderStartEndRadius": undefined,
+            "borderStartStartRadius": undefined,
+            "borderTopEndRadius": 20,
+            "borderTopLeftRadius": undefined,
+            "borderTopRightRadius": undefined,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "shadowColor": "rgba(0, 0, 0, 1)",
+            "shadowOffset": {
+              "height": 0,
+              "width": 0,
+            },
+            "shadowOpacity": 0,
+            "shadowRadius": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "purple",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "transparent",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "borderStyle": "solid",
+          },
+          {
+            "overflow": "hidden",
+          },
+          {
+            "borderColor": "rgba(202, 196, 208, 1)",
+            "borderWidth": 1,
+            "height": 40,
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+        ]
+      }
+    >
+      <View
+        collapsable={false}
+        style={
+          [
+            {
+              "bottom": 0,
+              "left": 0,
+              "position": "absolute",
+              "right": 0,
+              "top": 0,
+            },
+            {
+              "pointerEvents": "none",
+            },
+            {
+              "backgroundColor": "rgba(73, 69, 79, 1)",
+            },
+            {
+              "opacity": 0,
+            },
+          ]
+        }
+      />
+      <View
+        accessibilityLabel="Show options"
+        accessibilityRole="button"
+        accessibilityState={
+          {
+            "busy": undefined,
+            "checked": undefined,
+            "disabled": false,
+            "expanded": undefined,
+            "selected": undefined,
+          }
+        }
+        accessibilityValue={
+          {
+            "max": undefined,
+            "min": undefined,
+            "now": undefined,
+            "text": undefined,
+          }
+        }
+        accessible={true}
+        collapsable={false}
+        focusable={true}
+        hitSlop={
+          {
+            "bottom": 4,
+            "top": 4,
+          }
+        }
+        onBlur={[Function]}
+        onClick={[Function]}
+        onFocus={[Function]}
+        onResponderGrant={[Function]}
+        onResponderMove={[Function]}
+        onResponderRelease={[Function]}
+        onResponderTerminate={[Function]}
+        onResponderTerminationRequest={[Function]}
+        onStartShouldSetResponder={[Function]}
+        style={
+          [
+            {
+              "overflow": "hidden",
+            },
+            [
+              {
+                "height": "100%",
+              },
+            ],
+          ]
+        }
+      >
+        <View
+          style={
+            [
+              {
+                "alignItems": "center",
+                "justifyContent": "center",
+              },
+              {
+                "height": 38,
+                "opacity": 1,
+                "paddingEnd": 13,
+                "paddingStart": 13,
+              },
+            ]
+          }
+        >
+          <View
+            collapsable={false}
+            style={
+              [
+                {
+                  "transform": [
+                    {
+                      "rotate": "0deg",
+                    },
+                  ],
+                },
+              ]
+            }
+          >
+            <Text
+              accessibilityElementsHidden={true}
+              importantForAccessibility="no-hide-descendants"
+              pointerEvents="none"
+              selectable={false}
+              style={
+                [
+                  {
+                    "color": "rgba(73, 69, 79, 1)",
                     "fontSize": 22,
                   },
                   [
@@ -9955,6 +10712,64 @@ exports[`passes buttonStyle and its own segment style to each container 1`] = `
       }
     />
     <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 4,
+            "borderBottomStartRadius": 20,
+            "borderTopEndRadius": 4,
+            "borderTopStartRadius": 20,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
       style={
         [
           {
@@ -9974,64 +10789,6 @@ exports[`passes buttonStyle and its own segment style to each container 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 4,
-              "borderBottomStartRadius": 20,
-              "borderTopEndRadius": 4,
-              "borderTopStartRadius": 20,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         accessibilityLabel="Send"
         accessibilityRole="button"
@@ -10247,6 +11004,72 @@ exports[`passes buttonStyle and its own segment style to each container 1`] = `
       style={
         [
           {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(103, 80, 164, 1)",
+          },
+          {
+            "opacity": 1,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
+            "bottom": 0,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 0,
+          },
+          {
+            "pointerEvents": "none",
+          },
+          {
+            "borderBottomEndRadius": 20,
+            "borderBottomStartRadius": 4,
+            "borderTopEndRadius": 20,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "borderBottomStartRadius": 4,
+            "borderTopStartRadius": 4,
+          },
+          {
+            "backgroundColor": "rgba(29, 27, 32, 1)",
+          },
+          {
+            "opacity": 0,
+          },
+        ]
+      }
+    />
+    <View
+      collapsable={false}
+      style={
+        [
+          {
             "borderStyle": "solid",
           },
           {
@@ -10270,64 +11093,6 @@ exports[`passes buttonStyle and its own segment style to each container 1`] = `
         ]
       }
     >
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(103, 80, 164, 1)",
-            },
-            {
-              "opacity": 1,
-            },
-          ]
-        }
-      />
-      <View
-        collapsable={false}
-        style={
-          [
-            {
-              "bottom": 0,
-              "left": 0,
-              "position": "absolute",
-              "right": 0,
-              "top": 0,
-            },
-            {
-              "pointerEvents": "none",
-            },
-            {
-              "borderBottomEndRadius": 20,
-              "borderBottomStartRadius": 4,
-              "borderTopEndRadius": 20,
-              "borderTopStartRadius": 4,
-            },
-            {
-              "backgroundColor": "rgba(29, 27, 32, 1)",
-            },
-            {
-              "opacity": 0,
-            },
-          ]
-        }
-      />
       <View
         collapsable={false}
         style={
