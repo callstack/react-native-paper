@@ -197,7 +197,7 @@ const Chip = ({
   children,
   icon,
   avatar,
-  selected = false,
+  selected: selectedProp,
   disabled = false,
   background,
   'aria-label': ariaLabel,
@@ -235,6 +235,17 @@ const Chip = ({
     onPressOut,
   });
   const isTouchableDisabled = disabled || !hasPassedTouchHandler;
+
+  const selected = selectedProp ?? false;
+  // `aria-selected` isn't allowed on role `button`, so on the web the state goes
+  // out as `aria-pressed`, and only when the app passes `selected`: a plain
+  // action chip isn't a toggle. React Native's types have no `aria-pressed`.
+  const selectedStateProps =
+    Platform.OS === 'web'
+      ? selectedProp === undefined
+        ? null
+        : { 'aria-pressed': selectedProp }
+      : { 'aria-selected': selected };
 
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
@@ -377,7 +388,7 @@ const Chip = ({
         disabled={disabled}
         aria-label={ariaLabel}
         role={role}
-        aria-selected={selected}
+        {...selectedStateProps}
         aria-disabled={disabled}
         testID={testID}
         theme={theme}

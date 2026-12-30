@@ -206,6 +206,48 @@ it('renders selected chip', async () => {
   expect(tree).toMatchSnapshot();
 });
 
+describe('selected state on the web', () => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('exposes `selected` as aria-pressed, not aria-selected', async () => {
+    await render(
+      <Chip selected testID="chip" onPress={() => {}}>
+        Example Chip
+      </Chip>
+    );
+
+    expect(screen.getByTestId('chip')).toHaveProp('aria-pressed', true);
+    expect(screen.getByTestId('chip')).not.toHaveProp('aria-selected');
+  });
+
+  it('reports an unselected toggle as aria-pressed=false', async () => {
+    await render(
+      <Chip selected={false} testID="chip" onPress={() => {}}>
+        Example Chip
+      </Chip>
+    );
+
+    expect(screen.getByTestId('chip')).toHaveProp('aria-pressed', false);
+  });
+
+  it('sets neither attribute when `selected` is not passed', async () => {
+    await render(
+      <Chip testID="chip" onPress={() => {}}>
+        Example Chip
+      </Chip>
+    );
+
+    expect(screen.getByTestId('chip')).not.toHaveProp('aria-pressed');
+    expect(screen.getByTestId('chip')).not.toHaveProp('aria-selected');
+  });
+});
+
 it('prefers icon over avatar when both are specified', async () => {
   await render(
     <Chip icon="information" avatar={<Avatar.Text label="XD" size={24} />}>
