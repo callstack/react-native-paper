@@ -1,5 +1,3 @@
-import { PlatformColor } from 'react-native';
-
 import { describe, expect, it } from '@jest/globals';
 
 import { LightTheme } from '../../theme/schemes';
@@ -7,7 +5,6 @@ import {
   getSplitButtonColors,
   getSplitButtonHitSlop,
   getSplitButtonLeadingShape,
-  getSplitButtonRippleColor,
   getSplitButtonSizeStyle,
   getSplitButtonTrailingShape,
   resolveSplitButtonContainerRadius,
@@ -198,31 +195,6 @@ describe('getSplitButtonColors', () => {
     });
 
     expect(disabled.contentOpacity).toBeLessThan(enabled.contentOpacity);
-  });
-});
-
-describe('getSplitButtonRippleColor', () => {
-  it('uses the opaque content color, since TouchableRipple applies the opacity', () => {
-    const rippleColor = getSplitButtonRippleColor({
-      contentColor: '#ffffff',
-    });
-
-    expect(rippleColor).toBe('#ffffff');
-  });
-
-  it('prefers a custom ripple color when provided', () => {
-    const rippleColor = getSplitButtonRippleColor({
-      contentColor: '#ffffff',
-      customRippleColor: '#ff0000',
-    });
-
-    expect(rippleColor).toBe('#ff0000');
-  });
-
-  it('passes through a content color that is not a string', () => {
-    const contentColor = PlatformColor('label');
-
-    expect(getSplitButtonRippleColor({ contentColor })).toBe(contentColor);
   });
 });
 

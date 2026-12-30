@@ -132,15 +132,6 @@ export const getSplitButtonColors = ({
   }),
 });
 
-// Opaque: `TouchableRipple` applies the pressed state layer opacity itself.
-export const getSplitButtonRippleColor = ({
-  contentColor,
-  customRippleColor,
-}: {
-  contentColor: ColorValue;
-  customRippleColor?: ColorValue;
-}): ColorValue => customRippleColor ?? contentColor;
-
 export const getSplitButtonHitSlop = ({
   size,
   hitSlop,

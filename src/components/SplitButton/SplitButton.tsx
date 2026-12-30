@@ -30,7 +30,6 @@ import {
   getSplitButtonColors,
   getSplitButtonHitSlop,
   getSplitButtonLeadingShape,
-  getSplitButtonRippleColor,
   getSplitButtonSizeStyle,
   getSplitButtonTrailingShape,
   type SplitButtonMode,
@@ -99,10 +98,6 @@ export type Props = Omit<ViewProps, 'children' | 'style'> & {
    * Custom content color for icons and label.
    */
   textColor?: ColorValue;
-  /**
-   * Custom ripple color for both buttons.
-   */
-  rippleColor?: ColorValue;
   /**
    * Function to execute when the leading button is pressed.
    */
@@ -248,7 +243,6 @@ const SplitButton = ({
   disabled,
   buttonColor: customButtonColor,
   textColor: customTextColor,
-  rippleColor: customRippleColor,
   onPress,
   onTrailingPress,
   onPressIn,
@@ -312,14 +306,6 @@ const SplitButton = ({
   const colors = disabled ? disabledColors : enabledColors;
   const { contentColor } = colors;
   const iconSize = customIconSize ?? sizeStyle.leadingIconSize;
-  const rippleColor = React.useMemo(
-    () =>
-      getSplitButtonRippleColor({
-        contentColor,
-        customRippleColor,
-      }),
-    [contentColor, customRippleColor]
-  );
   const leadingShape = React.useMemo(
     () =>
       getSplitButtonLeadingShape({
@@ -625,7 +611,7 @@ const SplitButton = ({
             accessibilityState={leadingAccessibilityState}
             background={background}
             hitSlop={leadingHitSlop}
-            rippleColor={rippleColor}
+            rippleColor={contentColor}
             style={[
               styles.ripple,
               leadingInnerShape,
@@ -737,7 +723,7 @@ const SplitButton = ({
             accessibilityState={trailingAccessibilityStateWithDisabled}
             background={background}
             hitSlop={resolvedTrailingHitSlop}
-            rippleColor={rippleColor}
+            rippleColor={contentColor}
             style={[styles.ripple, ...trailingFocusTarget.style]}
             testID={trailingTestID}
             theme={theme}
