@@ -44,6 +44,7 @@ export { default as ProgressBar } from './components/ProgressBar';
 export { default as RadioButton } from './components/RadioButton';
 export { default as Searchbar } from './components/Searchbar';
 export { default as Snackbar } from './components/Snackbar/Snackbar';
+export { default as SplitButton } from './components/SplitButton/SplitButton';
 export { default as Surface } from './components/Surface';
 export { default as Switch } from './components/Switch/Switch';
 export { default as Appbar } from './components/Appbar';
@@ -148,6 +149,7 @@ export type {
   Props as SnackbarProps,
   SnackbarAction,
 } from './components/Snackbar/Snackbar';
+export type { Props as SplitButtonProps } from './components/SplitButton/SplitButton';
 export type { Props as SurfaceProps } from './components/Surface';
 export type { Props as SwitchProps } from './components/Switch/Switch';
 export type {

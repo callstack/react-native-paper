@@ -132,6 +132,9 @@ const pages = {
   Snackbar: {
     Snackbar: 'Snackbar/Snackbar',
   },
+  SplitButton: {
+    SplitButton: 'SplitButton/SplitButton',
+  },
   Surface: 'Surface',
   Switch: {
     Switch: 'Switch/Switch',

@@ -42,6 +42,7 @@ import NavigationBar from '../NavigationBar/NavigationBar';
 import RadioButtonItem from '../RadioButton/RadioButtonItem';
 import SegmentedButtons from '../SegmentedButtons/SegmentedButtons';
 import Snackbar from '../Snackbar/Snackbar';
+import SplitButton from '../SplitButton/SplitButton';
 import Switch from '../Switch/Switch';
 import TextInputIcon from '../TextInput/TextInputIcon';
 import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
@@ -115,6 +116,56 @@ describe('focus ring wiring', () => {
 
     expect(ringOffset()).toBe(OUTWARD);
     expect(ringedStyle()).toMatchObject({ height: 40 });
+  });
+
+  // The ring goes on the clip view that carries the outline, so it keeps its
+  // gap from the outline too.
+  it.each(['Send', 'Show options'])(
+    'SplitButton rings its "%s" segment outward, around the outline',
+    async (name) => {
+      await render(
+        <SplitButton
+          mode="outlined"
+          label="Send"
+          onPress={() => {}}
+          onTrailingPress={() => {}}
+        />
+      );
+
+      await act(async () => {
+        await fireEvent(screen.getByLabelText(name), 'focus', ownFocusEvent());
+      });
+
+      expect(ringOffset()).toBe(OUTWARD);
+      expect(ringedStyle()).toMatchObject({ height: 40, borderWidth: 1 });
+    }
+  );
+
+  // The ring reaches past the gap between the segments, so the neighbor would
+  // cover it.
+  it('SplitButton puts the focused segment on top', async () => {
+    await render(
+      <SplitButton
+        label="Send"
+        onPress={() => {}}
+        onTrailingPress={() => {}}
+        testID="leading"
+        trailingTestID="trailing"
+      />
+    );
+    const topSegmentHolds = (testID: string) => {
+      const root = (screen as unknown as { root: Node }).root;
+      const top = walk(root, (n) => style(n).zIndex === 1);
+      expect(top).toHaveLength(1);
+      return walk(top[0], (n) => n.props?.testID === testID).length === 1;
+    };
+
+    for (const testID of ['trailing', 'leading']) {
+      await act(async () => {
+        await fireEvent(screen.getByTestId(testID), 'focus', ownFocusEvent());
+      });
+      expect(topSegmentHolds(testID)).toBe(true);
+    }
   });
 
   it('Chip drops its ring when it is disabled while focused', async () => {

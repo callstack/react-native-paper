@@ -19,6 +19,7 @@ import Card from '../Card/Card';
 import Chip from '../Chip/Chip';
 import FAB from '../FAB/FAB';
 import FABMenu from '../FAB/Menu';
+import SplitButton from '../SplitButton/SplitButton';
 
 // A bare import resolves to `.native` under the jest preset. Swap in the web
 // TouchableRipple for every component in this file, so the structure checked
@@ -120,6 +121,23 @@ describe('focus ring `within` structure (web)', () => {
       const focusable = screen.getByTestId(testID);
       expect(rings.some((r) => r.children?.includes(focusable))).toBe(true);
     }
+  });
+
+  it('SplitButton holds each segment directly inside its own ring', async () => {
+    await render(
+      <SplitButton
+        label="Send"
+        testID="leading"
+        trailingTestID="trailing"
+        onPress={() => {}}
+        onTrailingPress={() => {}}
+      />
+    );
+
+    const rings = withinRings();
+    expect(rings).toHaveLength(2);
+    expect(rings[0].children).toContain(screen.getByTestId('leading'));
+    expect(rings[1].children).toContain(screen.getByTestId('trailing'));
   });
 
   // A Button or TextInput inside a pressable Card is focused on its own, so it
