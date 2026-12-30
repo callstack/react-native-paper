@@ -1,4 +1,3 @@
-import { tokens } from '../../theme/tokens';
 import type { ColorRole, Elevation, TypescaleKey } from '../../theme/types';
 import type { ShapeToken } from '../../theme/utils/shape';
 
@@ -105,13 +104,6 @@ export const splitButtonSizeTokens: Record<
 export const splitButtonMinInteractiveSize = 48;
 
 export const splitButtonStateLayerOpacity = 0.1;
-
-// TODO: move SplitButton onto the shared `useFocusRing` hook instead of this
-// standalone `Animated.View` hack.
-const focusIndicator = tokens.md.sys.state.focusIndicator;
-export const splitButtonFocusRingThickness = focusIndicator.thickness;
-export const splitButtonFocusRingInset =
-  focusIndicator.outerOffset + focusIndicator.thickness;
 
 export type SplitButtonColorTokens = {
   containerColor?: ColorRole;

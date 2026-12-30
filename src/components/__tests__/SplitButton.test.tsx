@@ -1,4 +1,5 @@
 import * as React from 'react';
+import type { ColorValue } from 'react-native';
 
 import { expect, it, jest } from '@jest/globals';
 
@@ -60,6 +61,20 @@ it('applies the custom text color to the label', async () => {
   await renderSplitButton({ textColor: 'yellow' });
 
   expect(screen.getByText('Send')).toHaveStyle({ color: 'yellow' });
+});
+
+it('uses textColor and iconSize for the leading icon, not labelStyle', async () => {
+  const icon = jest.fn((_props: { size: number; color: ColorValue }) => null);
+  await renderSplitButton({
+    icon,
+    iconSize: 30,
+    textColor: 'yellow',
+    labelStyle: { color: 'red', fontSize: 18 },
+  });
+
+  expect(icon).toHaveBeenLastCalledWith(
+    expect.objectContaining({ size: 30, color: 'yellow' })
+  );
 });
 
 it('shows a progress indicator instead of the icon while loading', async () => {

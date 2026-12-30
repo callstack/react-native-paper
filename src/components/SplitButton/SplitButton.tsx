@@ -4,10 +4,8 @@ import type {
   AccessibilityState,
   ColorValue,
   GestureResponderEvent,
-  NativeSyntheticEvent,
   PressableAndroidRippleConfig,
   StyleProp,
-  TargetedEvent,
   TextStyle,
   ViewProps,
   ViewStyle,
@@ -24,8 +22,6 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import {
-  splitButtonFocusRingInset,
-  splitButtonFocusRingThickness,
   splitButtonMinInteractiveSize,
   splitButtonStateLayerOpacity,
   type SplitButtonSize,
@@ -44,7 +40,7 @@ import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
 import type { ThemeProp } from '../../theme/types';
 import hasTouchHandler from '../../utils/hasTouchHandler';
-import { isKeyboardFocusEvent } from '../../utils/isKeyboardFocusEvent';
+import { useFocusRing } from '../../utils/useFocusRing';
 import ActivityIndicator from '../ActivityIndicator';
 import Icon, { type IconSource } from '../Icon';
 import Surface, { type SurfaceStyle } from '../Surface';
@@ -79,6 +75,10 @@ export type Props = Omit<ViewProps, 'children' | 'style'> & {
    * Icon to display before the label in the leading button.
    */
   icon?: IconSource;
+  /**
+   * Size of the leading icon and the loading indicator. Defaults to the icon size of the button's `size`.
+   */
+  iconSize?: number;
   /**
    * Icon to display in the trailing button.
    */
@@ -242,6 +242,7 @@ const SplitButton = ({
   size = 'small',
   label,
   icon,
+  iconSize: customIconSize,
   trailingIcon = 'chevron-down',
   loading,
   disabled,
@@ -296,32 +297,11 @@ const SplitButton = ({
   const trailingInnerRadiusProgress = useSharedValue(
     isTrailingExpanded ? 1 : 0
   );
-  // Standalone `Animated.View` rings, driven by keyboard focus directly.
-  // `TouchableRipple`'s own ring is turned off below, so only these show.
-  const leadingFocusedSV = useSharedValue(false);
-  const trailingFocusedSV = useSharedValue(false);
-  const onLeadingFocus = React.useCallback(
-    (e: NativeSyntheticEvent<TargetedEvent>) => {
-      if (isKeyboardFocusEvent(e)) {
-        leadingFocusedSV.value = true;
-      }
-    },
-    [leadingFocusedSV]
+  // The segments sit closer together than the focus ring reaches, so the one
+  // that took focus last goes on top. Otherwise its neighbor covers the ring.
+  const [topSegment, setTopSegment] = React.useState<'leading' | 'trailing'>(
+    'leading'
   );
-  const onLeadingBlur = React.useCallback(() => {
-    leadingFocusedSV.value = false;
-  }, [leadingFocusedSV]);
-  const onTrailingFocus = React.useCallback(
-    (e: NativeSyntheticEvent<TargetedEvent>) => {
-      if (isKeyboardFocusEvent(e)) {
-        trailingFocusedSV.value = true;
-      }
-    },
-    [trailingFocusedSV]
-  );
-  const onTrailingBlur = React.useCallback(() => {
-    trailingFocusedSV.value = false;
-  }, [trailingFocusedSV]);
   // Resolved for both states up front, so the container crossfade below
   // always has both endpoints on hand to animate between.
   const { enabled: enabledColors, disabled: disabledColors } = React.useMemo(
@@ -330,15 +310,8 @@ const SplitButton = ({
     [theme, mode, customButtonColor, customTextColor]
   );
   const colors = disabled ? disabledColors : enabledColors;
-  const { color: customLabelColor, fontSize: customLabelSize } =
-    // `labelStyle` is a plain `TextStyle`, never an animated style, and the
-    // icon follows the label's color and size.
-    // eslint-disable-next-line no-restricted-properties
-    StyleSheet.flatten(labelStyle) || {};
-  const contentColor =
-    typeof customLabelColor === 'string'
-      ? customLabelColor
-      : colors.contentColor;
+  const { contentColor } = colors;
+  const iconSize = customIconSize ?? sizeStyle.leadingIconSize;
   const rippleColor = React.useMemo(
     () =>
       getSplitButtonRippleColor({
@@ -355,17 +328,25 @@ const SplitButton = ({
       }),
     [sizeStyle.containerRadius, sizeStyle.innerRadius]
   );
-  // The ripple sits inside the border, so its corners are smaller by its width.
-  const leadingRippleShape = React.useMemo(
-    () =>
-      getSplitButtonLeadingShape({
-        containerRadius: Math.max(
-          0,
-          sizeStyle.containerRadius - colors.borderWidth
-        ),
-        innerRadius: Math.max(0, sizeStyle.innerRadius - colors.borderWidth),
-      }),
+  // The background and ripple sit inside the outline, so their corners are
+  // smaller by its width.
+  const innerCorners = React.useMemo(
+    () => ({
+      containerRadius: Math.max(
+        0,
+        sizeStyle.containerRadius - colors.borderWidth
+      ),
+      innerRadius: Math.max(0, sizeStyle.innerRadius - colors.borderWidth),
+    }),
     [sizeStyle.containerRadius, sizeStyle.innerRadius, colors.borderWidth]
+  );
+  const leadingInnerShape = React.useMemo(
+    () => getSplitButtonLeadingShape(innerCorners),
+    [innerCorners]
+  );
+  const trailingInnerShape = React.useMemo(
+    () => getSplitButtonTrailingShape(innerCorners),
+    [innerCorners]
   );
   // `Surface` has a web-only bug: passing it a logical `Start`/`End` corner
   // prop (its other 11 corner-prop names all resolving to `undefined`)
@@ -519,51 +500,6 @@ const SplitButton = ({
       trailingInnerRadiusProgress.value *
       splitButtonStateLayerOpacity,
   }));
-  // Corners grow outward by the same inset as the ring itself, so it traces
-  // each segment's shape rather than sitting flush with its edge.
-  const leadingFocusRingShape = React.useMemo(
-    () =>
-      getSplitButtonLeadingShape({
-        containerRadius: sizeStyle.containerRadius + splitButtonFocusRingInset,
-        innerRadius: sizeStyle.innerRadius + splitButtonFocusRingInset,
-      }),
-    [sizeStyle.containerRadius, sizeStyle.innerRadius]
-  );
-  const trailingFocusRingShape = React.useMemo(
-    () =>
-      getSplitButtonTrailingShape({
-        containerRadius: sizeStyle.containerRadius + splitButtonFocusRingInset,
-        // The start corners are overridden by `trailingFocusRingAnimatedStyle`
-        // below, so this value is never actually rendered.
-        innerRadius: sizeStyle.innerRadius + splitButtonFocusRingInset,
-      }),
-    [sizeStyle.containerRadius, sizeStyle.innerRadius]
-  );
-  const leadingFocusRingAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: leadingFocusedSV.value ? 1 : 0,
-  }));
-  const trailingFocusRingAnimatedStyle = useAnimatedStyle(() => {
-    const cornerRadius = trailingStartRadius.value + splitButtonFocusRingInset;
-    if (Platform.OS !== 'web') {
-      return {
-        opacity: trailingFocusedSV.value ? 1 : 0,
-        borderTopStartRadius: cornerRadius,
-        borderBottomStartRadius: cornerRadius,
-      };
-    }
-    return {
-      opacity: trailingFocusedSV.value ? 1 : 0,
-      ...(isRTL
-        ? {
-            borderTopRightRadius: cornerRadius,
-            borderBottomRightRadius: cornerRadius,
-          }
-        : {
-            borderTopLeftRadius: cornerRadius,
-            borderBottomLeftRadius: cornerRadius,
-          }),
-    };
-  });
   const leadingHitSlop = React.useMemo(
     () => getSplitButtonHitSlop({ size, hitSlop }),
     [size, hitSlop]
@@ -574,7 +510,7 @@ const SplitButton = ({
   );
 
   const labelTextStyle: TextStyle = {
-    color: colors.contentColor,
+    color: contentColor,
   };
   const disabledState = { disabled: true };
   const leadingAccessibilityState = disabled
@@ -595,6 +531,20 @@ const SplitButton = ({
     onPressOut: onTrailingPressOut,
     onLongPress: onTrailingLongPress,
   });
+  // As on Button, the ring goes on the clip view that carries the outline
+  // (`scope: 'within'`), not on the ripple inside it that takes focus.
+  const { target: leadingFocusTarget, ring: leadingFocusRing } = useFocusRing(
+    disabled || !leadingHasTouchHandler,
+    theme.colors.secondary,
+    'outward',
+    'within'
+  );
+  const { target: trailingFocusTarget, ring: trailingFocusRing } = useFocusRing(
+    disabled || !trailingHasTouchHandler,
+    theme.colors.secondary,
+    'outward',
+    'within'
+  );
   React.useEffect(() => {
     const progress = isTrailingExpanded ? 1 : 0;
 
@@ -607,7 +557,8 @@ const SplitButton = ({
     trailingInnerRadiusProgress,
   ]);
 
-  const commonButtonStyle: ViewStyle = {
+  const contentHeight = sizeStyle.containerHeight - colors.borderWidth * 2;
+  const clipOutlineStyle: ViewStyle = {
     height: sizeStyle.containerHeight,
     borderColor: colors.borderColor,
     borderWidth: colors.borderWidth,
@@ -631,98 +582,96 @@ const SplitButton = ({
         backgroundColor="transparent"
         style={[
           styles.leading,
-          commonButtonStyle,
+          topSegment === 'leading' ? styles.top : null,
           buttonStyle,
           leadingButtonStyle,
         ]}
       >
-        <ButtonBackground
-          backgroundColor={enabledColors.containerColor}
-          animatedStyle={enabledContainerAnimatedStyle}
-          borderRadiusStyle={leadingShape}
-        />
-        <ButtonBackground
-          backgroundColor={disabledColors.containerColor}
-          animatedStyle={dimContainerAnimatedStyle}
-          borderRadiusStyle={leadingShape}
-        />
-        <TouchableRipple
-          borderless
-          focusRing="none"
-          disabled={disabled}
-          onPress={onPress}
-          onLongPress={onLongPress}
-          onPressIn={leadingHasTouchHandler ? onPressIn : undefined}
-          onPressOut={leadingHasTouchHandler ? onPressOut : undefined}
-          onFocus={onLeadingFocus}
-          onBlur={onLeadingBlur}
-          delayLongPress={delayLongPress}
-          accessibilityLabel={accessibilityLabel}
-          accessibilityRole="button"
-          accessibilityState={leadingAccessibilityState}
-          background={background}
-          hitSlop={leadingHitSlop}
-          rippleColor={rippleColor}
+        <View
           style={[
-            styles.ripple,
-            leadingRippleShape,
-            Platform.OS === 'web' ? webNoOutline : null,
+            styles.clip,
+            clipOutlineStyle,
+            leadingShape,
+            ...leadingFocusRing.style,
           ]}
-          testID={testID}
-          theme={theme}
+          {...leadingFocusRing.dataSetProps}
         >
-          <View
+          <ButtonBackground
+            backgroundColor={enabledColors.containerColor}
+            animatedStyle={enabledContainerAnimatedStyle}
+            borderRadiusStyle={leadingInnerShape}
+          />
+          <ButtonBackground
+            backgroundColor={disabledColors.containerColor}
+            animatedStyle={dimContainerAnimatedStyle}
+            borderRadiusStyle={leadingInnerShape}
+          />
+          <TouchableRipple
+            borderless
+            focusRing="none"
+            disabled={disabled}
+            onPress={onPress}
+            onLongPress={onLongPress}
+            onPressIn={leadingHasTouchHandler ? onPressIn : undefined}
+            onPressOut={leadingHasTouchHandler ? onPressOut : undefined}
+            onFocus={(e) => {
+              setTopSegment('leading');
+              leadingFocusTarget.onFocus?.(e);
+            }}
+            onBlur={leadingFocusTarget.onBlur}
+            delayLongPress={delayLongPress}
+            accessibilityLabel={accessibilityLabel}
+            accessibilityRole="button"
+            accessibilityState={leadingAccessibilityState}
+            background={background}
+            hitSlop={leadingHitSlop}
+            rippleColor={rippleColor}
             style={[
-              styles.leadingContent,
-              {
-                height: sizeStyle.containerHeight,
-                paddingStart: sizeStyle.leadingButtonLeadingSpace,
-                paddingEnd: sizeStyle.leadingButtonTrailingSpace,
-                opacity: colors.contentOpacity,
-              },
-              contentStyle,
+              styles.ripple,
+              leadingInnerShape,
+              ...leadingFocusTarget.style,
             ]}
+            testID={testID}
+            theme={theme}
           >
-            {icon && !loading ? (
-              <Icon
-                source={icon}
-                size={customLabelSize ?? sizeStyle.leadingIconSize}
-                color={contentColor}
-              />
-            ) : null}
-            {loading ? (
-              <ActivityIndicator
-                size={customLabelSize ?? sizeStyle.leadingIconSize}
-                color={contentColor}
-              />
-            ) : null}
-            <Text
-              variant={sizeStyle.labelVariant}
-              selectable={false}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-              maxFontSizeMultiplier={maxFontSizeMultiplier}
+            <View
               style={[
-                styles.label,
-                icon || loading
-                  ? { marginStart: sizeStyle.iconLabelGap }
-                  : null,
-                labelTextStyle,
-                labelStyle,
+                styles.leadingContent,
+                {
+                  height: contentHeight,
+                  paddingStart: sizeStyle.leadingButtonLeadingSpace,
+                  paddingEnd: sizeStyle.leadingButtonTrailingSpace,
+                  opacity: colors.contentOpacity,
+                },
+                contentStyle,
               ]}
             >
-              {label}
-            </Text>
-          </View>
-        </TouchableRipple>
-        <Animated.View
-          style={[
-            styles.focusRing,
-            leadingFocusRingShape,
-            { borderColor: theme.colors.secondary },
-            leadingFocusRingAnimatedStyle,
-          ]}
-        />
+              {icon && !loading ? (
+                <Icon source={icon} size={iconSize} color={contentColor} />
+              ) : null}
+              {loading ? (
+                <ActivityIndicator size={iconSize} color={contentColor} />
+              ) : null}
+              <Text
+                variant={sizeStyle.labelVariant}
+                selectable={false}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                maxFontSizeMultiplier={maxFontSizeMultiplier}
+                style={[
+                  styles.label,
+                  icon || loading
+                    ? { marginStart: sizeStyle.iconLabelGap }
+                    : null,
+                  labelTextStyle,
+                  labelStyle,
+                ]}
+              >
+                {label}
+              </Text>
+            </View>
+          </TouchableRipple>
+        </View>
       </Surface>
 
       <Surface
@@ -733,28 +682,31 @@ const SplitButton = ({
         backgroundColor="transparent"
         style={[
           styles.trailing,
-          commonButtonStyle,
+          topSegment === 'trailing' ? styles.top : null,
           buttonStyle,
           trailingButtonStyle,
         ]}
       >
         <Animated.View
           style={[
+            styles.clip,
             styles.trailingClip,
-            { height: sizeStyle.containerHeight },
+            clipOutlineStyle,
             trailingShape,
             trailingAnimatedShapeStyle,
+            ...trailingFocusRing.style,
           ]}
+          {...trailingFocusRing.dataSetProps}
         >
           <ButtonBackground
             backgroundColor={enabledColors.containerColor}
             animatedStyle={enabledContainerAnimatedStyle}
-            borderRadiusStyle={trailingShape}
+            borderRadiusStyle={trailingInnerShape}
           />
           <ButtonBackground
             backgroundColor={disabledColors.containerColor}
             animatedStyle={dimContainerAnimatedStyle}
-            borderRadiusStyle={trailingShape}
+            borderRadiusStyle={trailingInnerShape}
           />
           <Animated.View
             style={[
@@ -774,8 +726,11 @@ const SplitButton = ({
             onPressOut={
               trailingHasTouchHandler ? onTrailingPressOut : undefined
             }
-            onFocus={onTrailingFocus}
-            onBlur={onTrailingBlur}
+            onFocus={(e) => {
+              setTopSegment('trailing');
+              trailingFocusTarget.onFocus?.(e);
+            }}
+            onBlur={trailingFocusTarget.onBlur}
             delayLongPress={trailingDelayLongPress}
             accessibilityLabel={trailingAccessibilityLabel}
             accessibilityRole="button"
@@ -783,7 +738,7 @@ const SplitButton = ({
             background={background}
             hitSlop={resolvedTrailingHitSlop}
             rippleColor={rippleColor}
-            style={[styles.ripple, Platform.OS === 'web' ? webNoOutline : null]}
+            style={[styles.ripple, ...trailingFocusTarget.style]}
             testID={trailingTestID}
             theme={theme}
           >
@@ -791,7 +746,7 @@ const SplitButton = ({
               style={[
                 styles.trailingContent,
                 {
-                  height: sizeStyle.containerHeight,
+                  height: contentHeight,
                   paddingStart: sizeStyle.trailingButtonLeadingSpace,
                   paddingEnd: sizeStyle.trailingButtonTrailingSpace,
                   opacity: colors.contentOpacity,
@@ -808,16 +763,6 @@ const SplitButton = ({
             </View>
           </TouchableRipple>
         </Animated.View>
-        {/* Sibling of `trailingClip` (not a child) so the ring isn't clipped
-            to the segment's shape - it needs to extend past it. */}
-        <Animated.View
-          style={[
-            styles.focusRing,
-            trailingFocusRingShape,
-            { borderColor: theme.colors.secondary },
-            trailingFocusRingAnimatedStyle,
-          ]}
-        />
       </Surface>
     </View>
   );
@@ -858,14 +803,14 @@ const styles = StyleSheet.create({
   leading: {
     minWidth: splitButtonMinInteractiveSize,
     flexShrink: 1,
-    borderStyle: 'solid',
-    // Its focus ring overflows rightward into the (narrow) gap toward the
-    // trailing segment; without this, the trailing segment - painted after
-    // it in document order - covers that overflow.
-    zIndex: 1,
   },
   trailing: {
     minWidth: splitButtonMinInteractiveSize,
+  },
+  top: {
+    zIndex: 1,
+  },
+  clip: {
     borderStyle: 'solid',
   },
   // Clips the ripple and background to the trailing segment's current
@@ -889,24 +834,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  focusRing: {
-    position: 'absolute',
-    top: -splitButtonFocusRingInset,
-    left: -splitButtonFocusRingInset,
-    right: -splitButtonFocusRingInset,
-    bottom: -splitButtonFocusRingInset,
-    borderWidth: splitButtonFocusRingThickness,
-    pointerEvents: 'none',
-  },
   noPointerEvents: {
     pointerEvents: 'none',
   },
 });
-
-// Web-only style; not in StyleSheet because `outline` is outside ViewStyle.
-// Suppresses the browser's own focus outline in favor of the custom ring
-// above.
-// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-const webNoOutline = { outline: 'none' } as unknown as ViewStyle;
 
 export default SplitButton;
