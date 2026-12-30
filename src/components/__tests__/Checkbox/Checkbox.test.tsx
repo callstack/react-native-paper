@@ -643,30 +643,81 @@ describe('Checkbox accessible name', () => {
   );
 });
 
-describe('checkmark in right-to-left', () => {
-  const renderChecked = async () =>
-    JSON.stringify(
-      (
-        await render(
-          <LocaleProvider direction="rtl">
-            <Checkbox status="checked" onPress={() => {}} aria-label="Agree" />
-          </LocaleProvider>
-        )
-      ).toJSON()
-    );
+describe('checkmark glyph borders', () => {
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+  const flattenStyle = (style: unknown): Record<string, unknown> =>
+    Array.isArray(style)
+      ? Object.assign({}, ...style.map(flattenStyle))
+      : isRecord(style)
+        ? { ...style }
+        : {};
+
+  // The glyph's style is the array holding the only 2dp bottom border.
+  const findGlyphStyle = (value: unknown): Record<string, unknown> | null => {
+    if (
+      Array.isArray(value) &&
+      value.some((v) => isRecord(v) && v.borderBottomWidth === 2)
+    ) {
+      return flattenStyle(value);
+    }
+
+    if (Array.isArray(value) || isRecord(value)) {
+      for (const child of Object.values(value)) {
+        const found = findGlyphStyle(child);
+        if (found) return found;
+      }
+    }
+
+    return null;
+  };
+
+  const renderGlyph = async (direction: 'ltr' | 'rtl') => {
+    const tree = (
+      await render(
+        <LocaleProvider direction={direction}>
+          <Checkbox status="checked" onPress={() => {}} aria-label="Agree" />
+        </LocaleProvider>
+      )
+    ).toJSON();
+    const glyph = findGlyphStyle(tree);
+
+    if (!glyph) throw new Error('Expected the checkmark glyph to render.');
+
+    return glyph;
+  };
 
   // Android swaps the glyph's borders in right-to-left, so Checkbox pre-swaps
-  // them. iOS and the web don't, and a pre-swap there draws a chevron.
-  it('pre-swaps the glyph borders on Android only', async () => {
+  // them. iOS (New Architecture) and the web don't, and a pre-swap there draws
+  // a chevron.
+  it('pre-swaps the borders in right-to-left on Android only', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
-    expect(await renderChecked()).toContain('"borderRightWidth":2');
+    const glyph = await renderGlyph('rtl');
+
+    expect(glyph.borderLeftWidth).toBe(0);
+    expect(glyph.borderRightWidth).toBe(2);
   });
 
   it.each(['ios', 'web'] as const)(
-    'leaves the glyph borders as set on %s',
+    'leaves the borders as set in right-to-left on %s',
     async (os) => {
       jest.replaceProperty(Platform, 'OS', os);
-      expect(await renderChecked()).not.toContain('"borderRightWidth":2');
+      const glyph = await renderGlyph('rtl');
+
+      expect(glyph.borderLeftWidth).toBe(2);
+      expect(glyph.borderRightWidth).toBeUndefined();
+    }
+  );
+
+  it.each(['android', 'ios', 'web'] as const)(
+    'leaves the borders as set in left-to-right on %s',
+    async (os) => {
+      jest.replaceProperty(Platform, 'OS', os);
+      const glyph = await renderGlyph('ltr');
+
+      expect(glyph.borderLeftWidth).toBe(2);
+      expect(glyph.borderRightWidth).toBeUndefined();
     }
   );
 });
