@@ -153,14 +153,14 @@ const IconButtonExample = () => {
               icon="star-outline"
               mode={colorMode}
               selected={false}
-              aria-label={`${colorMode} toggle icon button, off`}
+              aria-label={`${colorMode} toggle icon button`}
               onPress={() => {}}
             />
             <IconButton
               icon="star"
               mode={colorMode}
               selected
-              aria-label={`${colorMode} toggle icon button, on`}
+              aria-label={`${colorMode} toggle icon button`}
               onPress={() => {}}
             />
             <IconButton
@@ -213,7 +213,7 @@ const IconButtonExample = () => {
             icon={toggles.round ? 'heart' : 'heart-outline'}
             mode="filled"
             shape="round"
-            aria-label="Round favorite"
+            aria-label="Favorite, round"
             selected={!!toggles.round}
             onPress={() => toggle('round')}
           />
@@ -221,7 +221,7 @@ const IconButtonExample = () => {
             icon={toggles.square ? 'heart' : 'heart-outline'}
             mode="filled"
             shape="square"
-            aria-label="Square favorite"
+            aria-label="Favorite, square"
             selected={!!toggles.square}
             onPress={() => toggle('square')}
           />
@@ -248,7 +248,7 @@ const IconButtonExample = () => {
           />
           <IconButton
             icon="eye"
-            aria-label="Show"
+            aria-label="Show details"
             mode="outlined"
             shape="square"
             onPress={() => {}}
