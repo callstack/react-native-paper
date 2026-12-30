@@ -350,6 +350,35 @@ it('dims a disabled TextInput with TextInput.Icon accessories exactly once', asy
   expect(tree).toMatchSnapshot();
 });
 
+it('keeps the start icon on onSurfaceVariant and turns only the end icon to the error color', async () => {
+  await render(
+    <TextInput
+      label="Search"
+      value="x"
+      onChangeText={() => {}}
+      error
+      startAccessory={(props: TextInputAccessoryProps) => (
+        <TextInput.Icon {...props} icon="magnify" />
+      )}
+      endAccessory={(props: TextInputAccessoryProps) => (
+        <TextInput.Icon
+          {...props}
+          icon="close"
+          aria-label="Clear"
+          onPress={() => {}}
+        />
+      )}
+    />
+  );
+
+  expect(screen.getByText('magnify', includeHiddenElements)).toHaveStyle({
+    color: LightTheme.colors.onSurfaceVariant,
+  });
+  expect(screen.getByText('close', includeHiddenElements)).toHaveStyle({
+    color: LightTheme.colors.error,
+  });
+});
+
 it('uses the disabled color for every TextInput.Icon of a disabled field with an error', async () => {
   await render(
     <TextInput

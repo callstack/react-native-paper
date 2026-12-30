@@ -18,6 +18,11 @@ const ACCESSORY_HIT_SLOP = getMinInteractiveSizeHitSlop({
   height: ACCESSORY_SIZE,
 });
 
+// TextInput sets it around `startAccessory`. M3 keeps the leading icon on
+// `onSurfaceVariant` in the error state, and only the trailing icon takes the
+// error color, so a leading `TextInput.Icon` ignores `error` for its color.
+export const LeadingAccessoryContext = React.createContext(false);
+
 export type TextInputAccessoryProps = {
   style: StyleProp<ViewStyle>;
   multiline: boolean;
@@ -85,11 +90,12 @@ const TextInputIcon = ({
   ...rest
 }: TextInputIconProps) => {
   const theme = useInternalTheme(themeOverride);
+  const isLeading = React.useContext(LeadingAccessoryContext);
 
   const color = getIconColor({
     theme,
     iconColor,
-    hasError: error,
+    hasError: error && !isLeading,
     isDisabled: disabled,
   });
 
