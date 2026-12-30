@@ -23,7 +23,12 @@ import Content from './Content';
 import Shell from './Shell';
 import { MenuTokens, STATE_LAYER_OPACITY, Tokens } from './tokens';
 import type { Interaction, Size, Variant } from './tokens';
-import { getNextStopIndex, resolveColors } from './utils';
+import {
+  getNextStopIndex,
+  resolveColors,
+  resolveSize,
+  resolveVariant,
+} from './utils';
 import { useLocale } from '../../core/locale';
 import { SettingsContext } from '../../core/settings';
 import { useInternalTheme } from '../../core/theming';
@@ -490,7 +495,7 @@ const MorphingTrigger = ({
 }: MorphingTriggerProps) => {
   const reduceMotion = useReduceMotion();
 
-  const closedSpec = Tokens.sizes[size];
+  const closedSpec = Tokens.sizes[resolveSize(size)];
   const closedContainer = closedSpec.container;
   const closedIconSize = closedSpec.icon;
   const closedBorderRadius = resolveCornerRadius(theme, closedSpec.shape);
@@ -719,8 +724,8 @@ const Menu = ({
   const openIcon: IconSource = trigger.icon;
   const openOnPress = trigger.onPress;
   const triggerVisible = trigger.visible ?? true;
-  const closeVariant = getCloseVariant(triggerVariant);
-  const itemsVariant = getItemsVariant(triggerVariant);
+  const closeVariant = getCloseVariant(resolveVariant(triggerVariant));
+  const itemsVariant = getItemsVariant(resolveVariant(triggerVariant));
 
   const effectiveExpanded = triggerVisible && expanded;
 
@@ -888,7 +893,7 @@ const Menu = ({
           ? 'left'
           : 'right';
 
-  const triggerSlotSize = Tokens.sizes[size].container;
+  const triggerSlotSize = Tokens.sizes[resolveSize(size)].container;
 
   const paddingBottom = insets.bottom + 16;
   // Space left above the trigger. The scroll inset is added back because the

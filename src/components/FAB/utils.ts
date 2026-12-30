@@ -6,10 +6,77 @@ import type { InternalTheme, TypescaleKey } from '../../theme/types';
 import { contentColorFor } from '../../theme/utils/color';
 import { resolveCornerRadius } from '../../theme/utils/shape';
 import type { ShapeToken } from '../../theme/utils/shape';
+import { describeValue } from '../../utils/describeValue';
 
 export type ResolvedColors = {
   container: ColorValue;
   content: ColorValue;
+};
+
+const hasVariant = (variant: unknown): variant is Variant =>
+  typeof variant === 'string' &&
+  Object.prototype.hasOwnProperty.call(Tokens.variants, variant);
+
+/**
+ * A `variant` from JavaScript, or cast past the types, can be one that 6.x
+ * removed, which the token lookup can't take. Fall back to the default instead
+ * of crashing in render.
+ */
+export const resolveVariant = (variant: unknown): Variant =>
+  hasVariant(variant) ? variant : 'primaryContainer';
+
+const hasSize = (size: unknown): size is Size =>
+  typeof size === 'string' &&
+  Object.prototype.hasOwnProperty.call(Tokens.sizes, size);
+
+/**
+ * Like `resolveVariant`, for a `size` that 6.x removed, such as `small`.
+ */
+export const resolveSize = (size: unknown): Size =>
+  hasSize(size) ? size : 'default';
+
+const REMOVED_VARIANTS: Record<string, string> = {
+  tonalPrimary: 'primaryContainer',
+  tonalSecondary: 'secondaryContainer',
+  tonalTertiary: 'tertiaryContainer',
+};
+
+/**
+ * Development warning for a `variant` that `resolveVariant` replaced, naming
+ * what to pass instead. `undefined` for a valid one.
+ */
+export const getInvalidVariantWarning = (
+  variant: unknown
+): string | undefined => {
+  if (hasVariant(variant)) {
+    return undefined;
+  }
+  const fallback = 'Falling back to `variant="primaryContainer"`.';
+  if (variant === 'surface') {
+    return `FAB: \`variant="surface"\` was removed in 6.x, set \`containerColor\` and \`contentColor\` instead. ${fallback}`;
+  }
+  if (
+    typeof variant === 'string' &&
+    Object.prototype.hasOwnProperty.call(REMOVED_VARIANTS, variant)
+  ) {
+    return `FAB: \`variant="${variant}"\` was removed in 6.x, use \`variant="${REMOVED_VARIANTS[variant]}"\` instead. ${fallback}`;
+  }
+  return `FAB: unknown \`variant\` ${describeValue(variant)}. ${fallback}`;
+};
+
+/**
+ * Development warning for a `size` that `resolveSize` replaced. `undefined` for
+ * a valid one.
+ */
+export const getInvalidSizeWarning = (size: unknown): string | undefined => {
+  if (hasSize(size)) {
+    return undefined;
+  }
+  const fallback = 'Falling back to `size="default"`.';
+  if (size === 'small') {
+    return `FAB: \`size="small"\` was removed in 6.x, use \`size="default"\` instead, the smallest FAB. ${fallback}`;
+  }
+  return `FAB: unknown \`size\` ${describeValue(size)}. ${fallback}`;
 };
 
 /**
@@ -28,7 +95,7 @@ export const resolveColors = ({
   containerColor?: ColorValue;
   contentColor?: ColorValue;
 }): ResolvedColors => {
-  const roles = Tokens.variants[variant];
+  const roles = Tokens.variants[resolveVariant(variant)];
   const container = containerColor ?? theme.colors[roles.container];
   const content =
     contentColor ??
@@ -69,7 +136,7 @@ export const getDimensions = ({
   leading?: number;
   trailing?: number;
 }): Dimensions => {
-  const spec = Tokens.sizes[size];
+  const spec = Tokens.sizes[resolveSize(size)];
   const shapeToken: ShapeToken = shape ?? spec.shape;
   return {
     height: spec.container,

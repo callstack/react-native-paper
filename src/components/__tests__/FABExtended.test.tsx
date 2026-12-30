@@ -235,3 +235,43 @@ it('calls onLongPress and onPressOut when long pressed', async () => {
   expect(onLongPress).toHaveBeenCalledTimes(1);
   expect(onPressOut).toHaveBeenCalledTimes(1);
 });
+
+it('renders with a removed variant and warns about the one to use', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+  await render(
+    <FAB.Extended
+      icon="plus"
+      label="Compose"
+      expanded
+      // @ts-expect-error: a removed 6.0 alpha variant, passed from JavaScript
+      variant="tonalPrimary"
+      onPress={() => {}}
+    />
+  );
+
+  expect(screen.getByRole('button', { name: 'Compose' })).toBeOnTheScreen();
+  expect(warn).toHaveBeenCalledWith(
+    'FAB: `variant="tonalPrimary"` was removed in 6.x, use `variant="primaryContainer"` instead. Falling back to `variant="primaryContainer"`.'
+  );
+});
+
+it('renders with a removed size and warns about the one to use', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+  await render(
+    <FAB.Extended
+      icon="plus"
+      label="Compose"
+      expanded
+      // @ts-expect-error: a removed 5.x size, passed from JavaScript
+      size="small"
+      onPress={() => {}}
+    />
+  );
+
+  expect(screen.getByRole('button', { name: 'Compose' })).toBeOnTheScreen();
+  expect(warn).toHaveBeenCalledWith(
+    expect.stringContaining('`size="small"` was removed in 6.x')
+  );
+});
