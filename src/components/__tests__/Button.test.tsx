@@ -1548,3 +1548,29 @@ describe('with reduce motion', () => {
     expect(containerTransitionDuration()).toEqual([0, 0, 0, 0, 0]);
   });
 });
+
+describe('removed 5.x modes', () => {
+  it.each([
+    ['contained', 'filled'],
+    ['contained-tonal', 'tonal'],
+  ])('warns that mode="%s" is now "%s"', async (oldMode, newMode) => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    await render(
+      // @ts-expect-error a JavaScript app can still pass a removed mode
+      <Button mode={oldMode}>Save</Button>
+    );
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(`use \`mode="${newMode}"\``)
+    );
+  });
+
+  it('does not warn for a current mode', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    await render(<Button mode="filled">Save</Button>);
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+});

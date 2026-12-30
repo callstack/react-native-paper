@@ -277,6 +277,21 @@ const Button = ({
   const { direction } = useLocale();
   const isMode = createIsMode(mode);
 
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === 'production') return;
+    // JavaScript apps that kept a 5.x mode get a button with no container.
+    const renamedModes: Record<string, string> = {
+      contained: 'filled',
+      'contained-tonal': 'tonal',
+    };
+    const renamed = renamedModes[mode as string];
+    if (renamed) {
+      console.warn(
+        `Button: \`mode="${mode}"\` was removed in 6.x, use \`mode="${renamed}"\` instead.`
+      );
+    }
+  }, [mode]);
+
   const requestedTrailingIcon = iconPosition === 'trailing';
   // On web, the browser already mirrors the row under `dir="rtl"`.
   const shouldFlipForRTL =
