@@ -368,7 +368,12 @@ const DataTablePagination = ({
               theme={themeOverrides}
               style={[styles.label, { color: labelColor }]}
               numberOfLines={3}
-              accessible={textIsFocusUnit}
+              accessible={selectPageDropdownAccessibilityLabel ? textIsFocusUnit : false}
+              accessibilityElementsHidden={!selectPageDropdownAccessibilityLabel}
+              importantForAccessibility={
+                selectPageDropdownAccessibilityLabel ? undefined : 'no-hide-descendants'
+              }
+              aria-hidden={!selectPageDropdownAccessibilityLabel}
               aria-label={selectPageDropdownAccessibilityLabel}
             >
               {selectPageDropdownLabel}
