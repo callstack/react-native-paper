@@ -274,6 +274,55 @@ describe('ListAccordion', () => {
     expect(screen.queryByText('Second accordion item')).not.toBeOnTheScreen();
   });
 
+  it('calls onPress and expands the accordion inside an uncontrolled group', async () => {
+    const onPress = jest.fn();
+    await render(
+      <ListAccordionGroup>
+        <ListAccordion title="First accordion" id="first" onPress={onPress}>
+          <ListItem title="First accordion item" />
+        </ListAccordion>
+        <ListAccordion title="Second accordion" id="second">
+          <ListItem title="Second accordion item" />
+        </ListAccordion>
+      </ListAccordionGroup>
+    );
+
+    await userEvent.press(screen.getByText('First accordion'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('First accordion item')).toBeOnTheScreen();
+
+    await userEvent.press(screen.getByText('Second accordion'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Second accordion item')).toBeOnTheScreen();
+  });
+
+  it('calls both onPress and onAccordionPress inside a controlled group', async () => {
+    const onPress = jest.fn();
+    const onAccordionPress = jest.fn();
+    await render(
+      <ListAccordionGroup
+        expandedId="second"
+        onAccordionPress={onAccordionPress}
+      >
+        <ListAccordion title="First accordion" id="first" onPress={onPress}>
+          <ListItem title="First accordion item" />
+        </ListAccordion>
+      </ListAccordionGroup>
+    );
+
+    await userEvent.press(screen.getByText('First accordion'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onAccordionPress).toHaveBeenCalledTimes(1);
+    expect(onAccordionPress).toHaveBeenCalledWith('first');
+    expect(onPress.mock.invocationCallOrder[0]).toBeLessThan(
+      onAccordionPress.mock.invocationCallOrder[0]
+    );
+    expect(screen.queryByText('First accordion item')).not.toBeOnTheScreen();
+  });
+
   it('should throw an error when id={""}', async () => {
     const ListAccordionTest = () => (
       <ListAccordionGroup>
