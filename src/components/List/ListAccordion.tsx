@@ -358,7 +358,10 @@ const ListAccordion = ({
 
   const handlePress =
     groupContext && id !== undefined
-      ? () => groupContext.onAccordionPress(id)
+      ? (e: GestureResponderEvent) => {
+          onPress?.(e);
+          groupContext.onAccordionPress(id);
+        }
       : handlePressAction;
 
   const hasLeft = left != null;
