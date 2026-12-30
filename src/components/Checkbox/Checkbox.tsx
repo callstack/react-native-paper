@@ -561,9 +561,10 @@ const Checkbox = ({
                     style={[
                       styles.checkmarkGlyph,
                       { borderColor: visual.iconColor },
-                      // Native platforms auto-swap border sides in RTL, so
-                      // pre-swap them to preserve the checkmark orientation.
-                      direction === 'rtl' && Platform.OS !== 'web'
+                      // Android swaps border sides in RTL, so pre-swap them to
+                      // preserve the checkmark orientation. iOS (New
+                      // Architecture) and the web keep them as set.
+                      direction === 'rtl' && Platform.OS === 'android'
                         ? styles.checkmarkGlyphRTL
                         : null,
                     ]}

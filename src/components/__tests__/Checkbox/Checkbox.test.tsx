@@ -7,6 +7,7 @@ import {
 
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
+import { LocaleProvider } from '../../../core/locale';
 import { fireEvent, render, screen, userEvent } from '../../../test-utils';
 import { tokens } from '../../../theme/tokens';
 import Checkbox from '../../Checkbox';
@@ -638,6 +639,34 @@ describe('Checkbox accessible name', () => {
       );
 
       expect(console.warn).not.toHaveBeenCalled();
+    }
+  );
+});
+
+describe('checkmark in right-to-left', () => {
+  const renderChecked = async () =>
+    JSON.stringify(
+      (
+        await render(
+          <LocaleProvider direction="rtl">
+            <Checkbox status="checked" onPress={() => {}} aria-label="Agree" />
+          </LocaleProvider>
+        )
+      ).toJSON()
+    );
+
+  // Android swaps the glyph's borders in right-to-left, so Checkbox pre-swaps
+  // them. iOS and the web don't, and a pre-swap there draws a chevron.
+  it('pre-swaps the glyph borders on Android only', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    expect(await renderChecked()).toContain('"borderRightWidth":2');
+  });
+
+  it.each(['ios', 'web'] as const)(
+    'leaves the glyph borders as set on %s',
+    async (os) => {
+      jest.replaceProperty(Platform, 'OS', os);
+      expect(await renderChecked()).not.toContain('"borderRightWidth":2');
     }
   );
 });
