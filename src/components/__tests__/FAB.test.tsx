@@ -943,3 +943,141 @@ describe('on web', () => {
     expect(blur).not.toHaveBeenCalled();
   });
 });
+
+describe('removed variants and sizes', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const warnSpy = () =>
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+  it.each([
+    ['tonalPrimary', 'variant="primaryContainer"'],
+    ['tonalSecondary', 'variant="secondaryContainer"'],
+    ['tonalTertiary', 'variant="tertiaryContainer"'],
+  ])(
+    'renders variant="%s" as the default and warns about %s',
+    async (oldVariant, replacement) => {
+      const warn = warnSpy();
+      const fallback = (
+        await render(
+          <FAB
+            icon="plus"
+            aria-label="Add"
+            // @ts-expect-error: a removed 6.0 alpha variant, passed from JavaScript
+            variant={oldVariant}
+            onPress={() => {}}
+          />
+        )
+      ).toJSON();
+      const standard = (
+        await render(<FAB icon="plus" aria-label="Add" onPress={() => {}} />)
+      ).toJSON();
+
+      expect(JSON.stringify(fallback)).toBe(JSON.stringify(standard));
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(
+        `FAB: \`variant="${oldVariant}"\` was removed in 6.x, use \`${replacement}\` instead. Falling back to \`variant="primaryContainer"\`.`
+      );
+    }
+  );
+
+  it('points the 5.x surface variant to containerColor and contentColor', async () => {
+    const warn = warnSpy();
+
+    await render(
+      <FAB
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: the removed 5.x surface variant
+        variant="surface"
+        onPress={() => {}}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Add' })).toBeOnTheScreen();
+    expect(warn).toHaveBeenCalledWith(
+      'FAB: `variant="surface"` was removed in 6.x, set `containerColor` and `contentColor` instead. Falling back to `variant="primaryContainer"`.'
+    );
+  });
+
+  it('does not take an Object property name for a variant', async () => {
+    const warn = warnSpy();
+
+    await render(
+      <FAB
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: not a variant
+        variant="toString"
+        onPress={() => {}}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Add' })).toBeOnTheScreen();
+    expect(warn).toHaveBeenCalledWith(
+      'FAB: unknown `variant` "toString". Falling back to `variant="primaryContainer"`.'
+    );
+  });
+
+  it('renders the removed small size as the default size and warns', async () => {
+    const warn = warnSpy();
+    const fallback = (
+      await render(
+        <FAB
+          icon="plus"
+          aria-label="Add"
+          // @ts-expect-error: a removed 5.x size, passed from JavaScript
+          size="small"
+          onPress={() => {}}
+        />
+      )
+    ).toJSON();
+    const standard = (
+      await render(
+        <FAB icon="plus" aria-label="Add" size="default" onPress={() => {}} />
+      )
+    ).toJSON();
+
+    expect(JSON.stringify(fallback)).toBe(JSON.stringify(standard));
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      'FAB: `size="small"` was removed in 6.x, use `size="default"` instead, the smallest FAB. Falling back to `size="default"`.'
+    );
+  });
+
+  it('warns for an unknown size without taking an Object property name', async () => {
+    const warn = warnSpy();
+
+    await render(
+      <FAB
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: not a size
+        size="toString"
+        onPress={() => {}}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Add' })).toBeOnTheScreen();
+    expect(warn).toHaveBeenCalledWith(
+      'FAB: unknown `size` "toString". Falling back to `size="default"`.'
+    );
+  });
+
+  it('does not warn for a current variant', async () => {
+    const warn = warnSpy();
+
+    await render(
+      <FAB
+        icon="plus"
+        aria-label="Add"
+        variant="secondaryContainer"
+        onPress={() => {}}
+      />
+    );
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+});

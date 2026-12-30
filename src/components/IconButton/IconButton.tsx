@@ -12,7 +12,13 @@ import type {
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
 import type { Mode, Shape, Size, Width } from './tokens';
-import { getDimensions, getIconButtonColor } from './utils';
+import {
+  getDimensions,
+  getIconButtonColor,
+  getInvalidPropWarnings,
+  resolveMode,
+  resolveSize,
+} from './utils';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
 import type { ThemeProp } from '../../theme/types';
@@ -154,7 +160,7 @@ const IconButton = ({
   icon,
   iconColor: customIconColor,
   containerColor: customContainerColor,
-  size = 'small',
+  size: sizeProp = 'small',
   width = 'default',
   shape = 'round',
   iconSize,
@@ -163,7 +169,7 @@ const IconButton = ({
   onPress,
   selected,
   animated = false,
-  mode = 'standard',
+  mode: modeProp = 'standard',
   style,
   theme: themeOverrides,
   testID,
@@ -183,6 +189,19 @@ const IconButton = ({
   const theme = useInternalTheme(themeOverrides);
   const reduceMotion = useReduceMotion();
   const [pressed, setPressed] = React.useState(false);
+
+  const mode = resolveMode(modeProp);
+  const size = resolveSize(sizeProp);
+
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === 'production') {
+      return;
+    }
+
+    getInvalidPropWarnings(modeProp, sizeProp).forEach((warning) =>
+      console.warn(warning)
+    );
+  }, [modeProp, sizeProp]);
 
   const IconComponent = animated ? CrossFadeIcon : Icon;
 

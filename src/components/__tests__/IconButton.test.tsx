@@ -28,6 +28,7 @@ import { pink500 } from '../../theme/colors';
 import { LightTheme } from '../../theme/schemes';
 import { tokens } from '../../theme/tokens';
 import { toSpringCurve } from '../../theme/tokens/sys/motion';
+import Appbar from '../Appbar';
 import IconButton from '../IconButton/IconButton';
 import { IconButtonTokens } from '../IconButton/tokens';
 import {
@@ -35,6 +36,7 @@ import {
   getIconButtonColor,
   resolveShapeToken,
 } from '../IconButton/utils';
+import TextInput from '../TextInput';
 import TouchableRipple from '../TouchableRipple/TouchableRipple.native';
 import * as rippleUtils from '../TouchableRipple/utils';
 
@@ -1090,5 +1092,246 @@ describe('loading', () => {
     expect(
       screen.getByRole('button', { name: 'Upload', busy: true })
     ).toBeOnTheScreen();
+  });
+});
+
+describe('removed 5.x prop values', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const warnSpy = () =>
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+  const renderedTree = async (element: React.ReactElement) =>
+    (await render(element)).toJSON();
+
+  it.each([
+    ['contained', 'filled'],
+    ['contained-tonal', 'tonal'],
+  ])(
+    'renders mode="%s" as the default mode and warns about mode="%s"',
+    async (oldMode, newMode) => {
+      const warn = warnSpy();
+      const fallback = await renderedTree(
+        <IconButton
+          icon="plus"
+          aria-label="Add"
+          // @ts-expect-error: a removed 5.x mode, passed from JavaScript
+          mode={oldMode}
+          onPress={() => {}}
+        />
+      );
+      const standard = await renderedTree(
+        <IconButton
+          icon="plus"
+          aria-label="Add"
+          mode="standard"
+          onPress={() => {}}
+        />
+      );
+
+      expect(JSON.stringify(fallback)).toBe(JSON.stringify(standard));
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(
+        `IconButton: \`mode="${oldMode}"\` was removed in 6.x, use \`mode="${newMode}"\` instead. Falling back to \`mode="standard"\`.`
+      );
+    }
+  );
+
+  it('renders a numeric size as the default size and points to iconSize', async () => {
+    const warn = warnSpy();
+    const fallback = await renderedTree(
+      <IconButton
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: a removed 5.x numeric size, passed from JavaScript
+        size={24}
+        onPress={() => {}}
+      />
+    );
+    const small = await renderedTree(
+      <IconButton
+        icon="plus"
+        aria-label="Add"
+        size="small"
+        onPress={() => {}}
+      />
+    );
+
+    expect(JSON.stringify(fallback)).toBe(JSON.stringify(small));
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      'IconButton: `size={24}` was removed in 6.x, `size` is a named scale now. Pass the glyph size as `iconSize={24}` and pick a named `size`. Falling back to `size="small"`.'
+    );
+  });
+
+  it('does not take an Object property name for a mode or a size', async () => {
+    const warn = warnSpy();
+
+    await render(
+      <IconButton
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: not a mode
+        mode="toString"
+        // @ts-expect-error: not a size
+        size="constructor"
+        onPress={() => {}}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Add' })).toBeOnTheScreen();
+    expect(warn).toHaveBeenCalledWith(
+      'IconButton: unknown `mode` "toString". Falling back to `mode="standard"`.'
+    );
+    expect(warn).toHaveBeenCalledWith(
+      'IconButton: unknown `size` "constructor". Falling back to `size="small"`.'
+    );
+  });
+
+  it('does not warn for a current mode and size', async () => {
+    const warn = warnSpy();
+
+    await render(
+      <IconButton
+        icon="plus"
+        aria-label="Add"
+        mode="tonal"
+        size="large"
+        onPress={() => {}}
+      />
+    );
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('warns once for a value that stays the same across renders', async () => {
+    const warn = warnSpy();
+    const renderButton = (testID: string) => (
+      <IconButton
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: a removed 5.x mode, passed from JavaScript
+        mode="contained"
+        testID={testID}
+        onPress={() => {}}
+      />
+    );
+    const { rerender } = await render(renderButton('first'));
+
+    // A different element, so the button renders again with the same mode.
+    await rerender(renderButton('second'));
+
+    expect(screen.getByTestId('second')).toBeOnTheScreen();
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('warns again when the value changes', async () => {
+    const warn = warnSpy();
+    const { rerender } = await render(
+      <IconButton
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: a removed 5.x mode, passed from JavaScript
+        mode="contained"
+        onPress={() => {}}
+      />
+    );
+
+    await rerender(
+      <IconButton
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: a removed 5.x mode, passed from JavaScript
+        mode="contained-tonal"
+        onPress={() => {}}
+      />
+    );
+
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('warns without throwing for a value that can not be stringified', async () => {
+    const warn = warnSpy();
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+
+    await render(
+      <IconButton
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: not a size
+        size={circular}
+        onPress={() => {}}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Add' })).toBeOnTheScreen();
+    expect(warn).toHaveBeenCalledWith(
+      'IconButton: unknown `size` [object Object]. Falling back to `size="small"`.'
+    );
+  });
+
+  it('does not point to iconSize for a number that is no size', async () => {
+    const warn = warnSpy();
+
+    await render(
+      <IconButton
+        icon="plus"
+        aria-label="Add"
+        // @ts-expect-error: not a size
+        size={NaN}
+        onPress={() => {}}
+      />
+    );
+
+    expect(warn).toHaveBeenCalledWith(
+      'IconButton: unknown `size` NaN. Falling back to `size="small"`.'
+    );
+  });
+
+  it('renders Appbar.Action with a numeric size', async () => {
+    const warn = warnSpy();
+
+    await render(
+      <Appbar>
+        <Appbar.Action
+          icon="magnify"
+          aria-label="Search"
+          // @ts-expect-error: a removed 5.x numeric size, passed from JavaScript
+          size={24}
+          onPress={() => {}}
+        />
+      </Appbar>
+    );
+
+    expect(screen.getByRole('button', { name: 'Search' })).toBeOnTheScreen();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('`size={24}` was removed in 6.x')
+    );
+  });
+
+  it('renders TextInput.Icon with a numeric size', async () => {
+    const warn = warnSpy();
+
+    await render(
+      <TextInput
+        label="Search"
+        startAccessory={(props) => (
+          <TextInput.Icon
+            {...props}
+            icon="magnify"
+            // @ts-expect-error: a removed 5.x numeric size, passed from JavaScript
+            size={20}
+          />
+        )}
+      />
+    );
+
+    expect(screen.getByLabelText('Search')).toBeOnTheScreen();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('`size={20}` was removed in 6.x')
+    );
   });
 });

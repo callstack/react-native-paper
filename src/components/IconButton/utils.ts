@@ -6,6 +6,7 @@ import { tokens } from '../../theme/tokens';
 import type { InternalTheme } from '../../theme/types';
 import { resolveCornerRadius } from '../../theme/utils/shape';
 import type { ShapeToken } from '../../theme/utils/shape';
+import { describeValue } from '../../utils/describeValue';
 
 const stateOpacity = tokens.md.sys.state.opacity;
 
@@ -25,6 +26,54 @@ export type IconButtonDimensions = {
   outlineWidth: number;
   restingRadius: number;
   pressedRadius: number;
+};
+
+const has = <T extends object>(record: T, key: unknown): key is keyof T =>
+  typeof key === 'string' && Object.prototype.hasOwnProperty.call(record, key);
+
+/**
+ * `mode` and `size` come from JavaScript or a cast past the types in apps that
+ * still pass a 5.x value, which the token lookups can't take. Fall back to the
+ * default instead of crashing in render.
+ */
+export const resolveMode = (mode: unknown): Mode =>
+  has(IconButtonTokens.modes, mode) ? mode : 'standard';
+
+export const resolveSize = (size: unknown): Size =>
+  has(IconButtonTokens.sizes, size) ? size : 'small';
+
+const REMOVED_MODES: Record<string, Mode> = {
+  contained: 'filled',
+  'contained-tonal': 'tonal',
+};
+
+/**
+ * Development warnings for a `mode` or `size` that `resolveMode` and
+ * `resolveSize` replaced. Each one names the prop and what to pass instead.
+ */
+export const getInvalidPropWarnings = (
+  mode: unknown,
+  size: unknown
+): string[] => {
+  const warnings: string[] = [];
+
+  if (!has(IconButtonTokens.modes, mode)) {
+    warnings.push(
+      has(REMOVED_MODES, mode)
+        ? `IconButton: \`mode="${mode}"\` was removed in 6.x, use \`mode="${REMOVED_MODES[mode]}"\` instead. Falling back to \`mode="standard"\`.`
+        : `IconButton: unknown \`mode\` ${describeValue(mode)}. Falling back to \`mode="standard"\`.`
+    );
+  }
+
+  if (!has(IconButtonTokens.sizes, size)) {
+    warnings.push(
+      typeof size === 'number' && Number.isFinite(size) && size > 0
+        ? `IconButton: \`size={${size}}\` was removed in 6.x, \`size\` is a named scale now. Pass the glyph size as \`iconSize={${size}}\` and pick a named \`size\`. Falling back to \`size="small"\`.`
+        : `IconButton: unknown \`size\` ${describeValue(size)}. Falling back to \`size="small"\`.`
+    );
+  }
+
+  return warnings;
 };
 
 const colorSetFor = (mode: Mode, selected: boolean | undefined): ColorSet => {

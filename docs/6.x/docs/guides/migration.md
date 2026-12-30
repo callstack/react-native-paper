@@ -2673,7 +2673,7 @@ An accordion with a `left` element now indents only its `List.Item` children. An
 
 ### IconButton
 
-`IconButton` now follows the Material 3 Expressive spec. The color modes, size API, and toggle `selected` behavior have changed. Passing the old numeric `size` (for example `size={24}`) crashes at runtime, because `size` is now a named token and `IconButtonTokens.sizes[24]` is `undefined`.
+`IconButton` now follows the Material 3 Expressive spec. The color modes, size API, and toggle `selected` behavior have changed. `size` is now a named token, so the old numeric `size` (for example `size={24}`) isn't a size anymore. TypeScript reports it. In JavaScript, `IconButton` renders at the default `size`, `small`, and so do `Appbar.Action` and `TextInput.Icon`, which are built on it, and a development warning points to `iconSize`. The same goes for a `mode` that 6.x removed on `IconButton`: it renders as `standard`, and the warning names the mode to use instead.
 
 #### Mode names
 
@@ -2949,7 +2949,7 @@ A FAB without a `variant` keeps its 5.x colors.
 +<FAB icon="plus" variant="secondaryContainer" onPress={onPress} />
 ```
 
-If your app was written for a 6.0 alpha build, rename the `tonalPrimary`, `tonalSecondary` and `tonalTertiary` variants to `primaryContainer`, `secondaryContainer` and `tertiaryContainer`. The colors are the same. The old names have no aliases, so in JavaScript a `FAB`, a `FAB.Extended` or the `FAB.Menu` trigger with one of them throws at render. One that also sets `containerColor` renders, but a `FAB.Menu` then gives its close button and items the tertiary colors.
+If your app was written for a 6.0 alpha build, rename the `tonalPrimary`, `tonalSecondary` and `tonalTertiary` variants to `primaryContainer`, `secondaryContainer` and `tertiaryContainer`. The colors are the same. The old names have no aliases. In JavaScript a `FAB`, a `FAB.Extended` or the `FAB.Menu` trigger with one of them, or with the removed `surface`, renders with the default `primaryContainer` colors, and a development warning says what to use instead. A `FAB.Menu` gives its close button and items the colors of that default too.
 
 ```diff
 -<FAB icon="plus" variant="tonalSecondary" onPress={onPress} />
@@ -2958,7 +2958,7 @@ If your app was written for a 6.0 alpha build, rename the `tonalPrimary`, `tonal
 
 #### `size`
 
-- **`size="small"`** and **`small`** (40dp) were removed. The smallest FAB is now `size="default"` (56dp).
+- **`size="small"`** and **`small`** (40dp) were removed. The smallest FAB is now `size="default"` (56dp). In JavaScript, a `FAB`, a `FAB.Extended` or a `FAB.Menu` trigger with `size="small"` renders at the default size, and a development warning names the size to use.
 - **`size="medium"`** (56dp, the 5.x default) → **`size="default"`** (the 6.x default)
 - **`size="large"`** (96dp) is unchanged.
 

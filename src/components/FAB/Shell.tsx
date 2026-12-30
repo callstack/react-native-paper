@@ -22,7 +22,12 @@ import type { AnimatedStyle } from 'react-native-reanimated';
 import Content from './Content';
 import { Tokens } from './tokens';
 import type { Size, Variant } from './tokens';
-import { getDimensions, resolveColors } from './utils';
+import {
+  getDimensions,
+  getInvalidSizeWarning,
+  getInvalidVariantWarning,
+  resolveColors,
+} from './utils';
 import { useInternalTheme } from '../../core/theming';
 import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
 import { toRawSpring } from '../../theme/tokens/sys/motion';
@@ -305,6 +310,20 @@ const Shell = ({
     () => resolveColors({ theme, variant, containerColor, contentColor }),
     [theme, variant, containerColor, contentColor]
   );
+
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === 'production') {
+      return;
+    }
+
+    [getInvalidVariantWarning(variant), getInvalidSizeWarning(size)].forEach(
+      (warning) => {
+        if (warning) {
+          console.warn(warning);
+        }
+      }
+    );
+  }, [variant, size]);
 
   const reduceMotion = useReduceMotion();
 

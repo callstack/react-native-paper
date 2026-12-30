@@ -6,6 +6,7 @@ import {
 
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -1019,5 +1020,39 @@ describe('moving focus', () => {
     });
 
     expect(sendAccessibilityEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe('with a removed 5.x trigger size or variant', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('renders the trigger at the default size and variant and warns', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    await render(
+      <FAB.Menu
+        expanded={false}
+        onDismiss={jest.fn()}
+        trigger={{
+          icon: 'plus',
+          'aria-label': 'Compose',
+          // @ts-expect-error: a removed 5.x size, passed from JavaScript
+          size: 'small',
+          // @ts-expect-error: a removed 6.0 alpha variant, passed from JavaScript
+          variant: 'tonalPrimary',
+        }}
+        items={makeItems()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Compose' })).toBeOnTheScreen();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('`size="small"` was removed in 6.x')
+    );
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('`variant="tonalPrimary"` was removed in 6.x')
+    );
   });
 });
