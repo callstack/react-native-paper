@@ -379,6 +379,52 @@ it('keeps the start icon on onSurfaceVariant and turns only the end icon to the 
   });
 });
 
+it('colors the end icon of a TextInput nested in a start accessory as an error', async () => {
+  await render(
+    <TextInput
+      label="Phone"
+      value="x"
+      onChangeText={() => {}}
+      startAccessory={() => (
+        <TextInput
+          label="Search"
+          value="y"
+          onChangeText={() => {}}
+          error
+          endAccessory={(props: TextInputAccessoryProps) => (
+            <TextInput.Icon
+              {...props}
+              icon="close"
+              aria-label="Clear"
+              onPress={() => {}}
+            />
+          )}
+        />
+      )}
+    />
+  );
+
+  expect(screen.getByText('close', includeHiddenElements)).toHaveStyle({
+    color: LightTheme.colors.error,
+  });
+});
+
+it('colors a TextInput.Icon outside a TextInput as an error', async () => {
+  await render(
+    <TextInput.Icon
+      icon="magnify"
+      error
+      disabled={false}
+      multiline={false}
+      style={{}}
+    />
+  );
+
+  expect(screen.getByText('magnify', includeHiddenElements)).toHaveStyle({
+    color: LightTheme.colors.error,
+  });
+});
+
 it('uses the disabled color for every TextInput.Icon of a disabled field with an error', async () => {
   await render(
     <TextInput

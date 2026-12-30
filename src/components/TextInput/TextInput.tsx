@@ -510,12 +510,16 @@ function TextInput({
         </View>
 
         {renderTrailingAccessory ? (
-          renderTrailingAccessory({
-            style: trailingAccessoryStyles,
-            error: hasError,
-            disabled: isDisabled,
-            multiline: !!rest.multiline,
-          })
+          // A TextInput nested in a leading accessory (a picker's search
+          // field, say) would otherwise inherit the leading slot.
+          <LeadingAccessoryContext.Provider value={false}>
+            {renderTrailingAccessory({
+              style: trailingAccessoryStyles,
+              error: hasError,
+              disabled: isDisabled,
+              multiline: !!rest.multiline,
+            })}
+          </LeadingAccessoryContext.Provider>
         ) : hasError ? (
           <TextInputErrorIcon
             style={trailingAccessoryStyles}
