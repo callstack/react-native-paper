@@ -1,22 +1,22 @@
-import { Image, StyleSheet, View } from 'react-native';
-import type { ImageProps, StyleProp, ViewStyle } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
+import type { ImageProps, ImageStyle, StyleProp } from 'react-native';
 
-import { getCardCoverStyle } from './utils';
 import { useInternalTheme } from '../../core/theming';
 import { grey200 } from '../../theme/colors';
 import type { ThemeProp } from '../../theme/types';
-import { splitStyles } from '../../utils/splitStyles';
 
-export type Props = ImageProps & {
+export type Props = Omit<ImageProps, 'style'> & {
   /**
-   * @internal
+   * Width-to-height ratio of the cover, for example `16 / 9`. When set, the
+   * cover drops its default height of 194 and resizes with the Card's width.
    */
-  index?: number;
+  aspectRatio?: number;
   /**
-   * @internal
+   * Style for the cover image. The default size is full width by 194, with
+   * `corner.medium` rounding on every corner. Consumer styles are applied
+   * after these defaults, so `borderRadius` replaces the rounding.
    */
-  total?: number;
-  style?: StyleProp<ViewStyle>;
+  style?: StyleProp<ImageStyle>;
   /**
    * @optional
    */
@@ -26,15 +26,34 @@ export type Props = ImageProps & {
 /**
  * A component to show a cover image inside a Card.
  *
+ * The cover rounds all four corners with the theme's `corner.medium`, as the
+ * Material 3 card examples show, including the inner corners where it meets
+ * the rest of the Card. In the `media` slot the Card also clips it to the
+ * Card's own shape.
+ * The cover reads its own `theme`, not the Card's: when you change the Card's
+ * corners, pass the cover the same `theme` or a matching `style.borderRadius`
+ * so its inner corners match.
+ * Hide decorative covers from screen readers with `accessible={false}` and
+ * `aria-hidden`. For informative covers, provide `accessible`,
+ * `accessibilityRole="image"`, and a useful `accessibilityLabel`.
+ *
  * ## Usage
  * ```js
  * import * as React from 'react';
  * import { Card } from 'react-native-paper';
  *
  * const MyComponent = () => (
- *   <Card>
- *     <Card.Cover source={{ uri: 'https://picsum.photos/700' }} />
- *   </Card>
+ *   <Card
+ *     media={
+ *       <Card.Cover
+ *         source={{ uri: 'https://picsum.photos/700' }}
+ *         aspectRatio={16 / 9}
+ *         accessible
+ *         accessibilityRole="image"
+ *         accessibilityLabel="Mountain landscape"
+ *       />
+ *     }
+ *   />
  * );
  *
  * export default MyComponent;
@@ -43,50 +62,43 @@ export type Props = ImageProps & {
  * @extends Image props https://reactnative.dev/docs/image#props
  */
 const CardCover = ({
-  index,
-  total,
+  aspectRatio,
   style,
   theme: themeOverrides,
   ...rest
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
 
-  const flattenedStyles = StyleSheet.flatten<ViewStyle>(style) || {};
-  const [, borderRadiusStyles] = splitStyles(
-    flattenedStyles,
-    (style) => style.startsWith('border') && style.endsWith('Radius')
-  );
-
-  const coverStyle = getCardCoverStyle({
-    theme,
-    index,
-    total,
-    borderRadiusStyles,
-  });
-
   return (
-    <View style={[styles.container, coverStyle, style]}>
-      <Image
-        {...rest}
-        style={[styles.image, coverStyle]}
-        accessibilityIgnoresInvertColors
-      />
-    </View>
+    <Image
+      accessibilityIgnoresInvertColors
+      {...rest}
+      style={[
+        styles.image,
+        { borderRadius: theme.shapes.corner.medium },
+        // `height: 'auto'` lets the ratio win over the intrinsic height that
+        // React Native gives an image from a static `require()` source.
+        aspectRatio === undefined
+          ? styles.defaultHeight
+          : [styles.autoHeight, { aspectRatio }],
+        style,
+      ]}
+    />
   );
 };
 
 CardCover.displayName = 'Card.Cover';
+
 const styles = StyleSheet.create({
-  container: {
-    height: 195,
-    backgroundColor: grey200,
-    overflow: 'hidden',
-  },
   image: {
-    flex: 1,
-    height: undefined,
-    width: undefined,
-    justifyContent: 'flex-end',
+    width: '100%',
+    backgroundColor: grey200,
+  },
+  defaultHeight: {
+    height: 194,
+  },
+  autoHeight: {
+    height: 'auto',
   },
 });
 

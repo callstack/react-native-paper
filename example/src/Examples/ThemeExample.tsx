@@ -11,11 +11,10 @@ const ThemeExample = () => {
   return (
     <PaperProvider>
       <ScreenWrapper contentContainerStyle={styles.container}>
-        <Banner visible>
-          React Native Paper automatically adapts theme based on system
-          preferences. Please change system theme to dark/light to see the
-          effect
-        </Banner>
+        <Banner
+          visible
+          message="React Native Paper automatically adapts theme based on system preferences. Please change system theme to dark/light to see the effect"
+        />
         <List.Section title={`Theme based on the source color`}>
           <List.Item
             title="Themed Sport App"

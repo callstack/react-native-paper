@@ -2,9 +2,7 @@ import * as React from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { CardActionChildProps } from './utils';
-import { useInternalTheme } from '../../core/theming';
-import type { ThemeProp } from '../../theme/types';
+import { CardSpacing } from './tokens';
 
 export type Props = ViewProps & {
   /**
@@ -12,7 +10,6 @@ export type Props = ViewProps & {
    */
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
-  theme?: ThemeProp;
 };
 
 /**
@@ -24,45 +21,27 @@ export type Props = ViewProps & {
  * import { Card, Button } from 'react-native-paper';
  *
  * const MyComponent = () => (
- *   <Card>
- *     <Card.Actions>
- *       <Button>Cancel</Button>
- *       <Button>Ok</Button>
- *     </Card.Actions>
- *   </Card>
+ *   <Card
+ *     actions={<Card.Actions>
+ *       <Button mode="outlined">Cancel</Button>
+ *       <Button mode="filled">Ok</Button>
+ *     </Card.Actions>}
+ *   />
  * );
  *
  * export default MyComponent;
  * ```
  */
-const CardActions = ({ theme, style, children, ...rest }: Props) => {
-  useInternalTheme(theme);
-
-  const containerStyle = [
-    styles.container,
-    { justifyContent: 'flex-end' } satisfies ViewStyle,
-    style,
-  ];
+const CardActions = ({ style, children, ...rest }: Props) => {
+  // `theme` was removed from the props in 6.0. Drop one still passed from
+  // JavaScript so that it doesn't reach the View.
+  const { theme: _theme, ...viewProps } = rest as typeof rest & {
+    theme?: unknown;
+  };
 
   return (
-    <View {...rest} style={containerStyle}>
-      {React.Children.map(children, (child, index) => {
-        if (!React.isValidElement<CardActionChildProps>(child)) {
-          return child;
-        }
-
-        const compact = child.props.compact;
-        const mode =
-          child.props.mode ?? (index === 0 ? 'outlined' : 'contained');
-        const childStyle = [styles.button, child.props.style];
-
-        return React.cloneElement(child, {
-          ...child.props,
-          compact,
-          mode,
-          style: childStyle,
-        });
-      })}
+    <View {...viewProps} style={[styles.container, style]}>
+      {children}
     </View>
   );
 };
@@ -73,10 +52,11 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 8,
-  },
-  button: {
-    marginLeft: 8,
+    justifyContent: 'flex-end',
+    paddingHorizontal: CardSpacing.horizontalPadding,
+    paddingTop: CardSpacing.regionGap,
+    paddingBottom: CardSpacing.actionsBottomPadding,
+    gap: CardSpacing.actionsGap,
   },
 });
 

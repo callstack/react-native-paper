@@ -5,17 +5,6 @@ import { Platform, type ColorValue, type ViewStyle } from 'react-native';
 
 import color from 'color';
 
-import type { ThemeElevation } from '../../types';
-
-export const defaultElevation: ThemeElevation = {
-  level0: 0,
-  level1: 1,
-  level2: 2,
-  level3: 3,
-  level4: 4,
-  level5: 5,
-};
-
 export const androidElevationLevels = [0, 1, 3, 6, 8, 12];
 
 /**

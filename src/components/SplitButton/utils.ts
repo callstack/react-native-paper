@@ -1,7 +1,5 @@
 import type { ColorValue, ViewStyle } from 'react-native';
 
-import color from 'color';
-
 import {
   splitButtonColorTokens,
   splitButtonMinInteractiveSize,
@@ -9,12 +7,9 @@ import {
   type SplitButtonMode,
   type SplitButtonSize,
 } from './tokens';
-import { tokens } from '../../theme/tokens';
 import type { Elevation, InternalTheme } from '../../theme/types';
 import { resolveCornerRadius, type ShapeToken } from '../../theme/utils/shape';
 import type { Props as TouchableRippleProps } from '../TouchableRipple/TouchableRipple';
-
-const stateOpacity = tokens.md.sys.state.opacity;
 
 export type { SplitButtonMode } from './tokens';
 
@@ -137,23 +132,14 @@ export const getSplitButtonColors = ({
   }),
 });
 
+// Opaque: `TouchableRipple` applies the pressed state layer opacity itself.
 export const getSplitButtonRippleColor = ({
   contentColor,
   customRippleColor,
 }: {
   contentColor: ColorValue;
   customRippleColor?: ColorValue;
-}): ColorValue | undefined => {
-  if (customRippleColor) {
-    return customRippleColor;
-  }
-
-  if (typeof contentColor !== 'string') {
-    return undefined;
-  }
-
-  return color(contentColor).alpha(stateOpacity.pressed).rgb().string();
-};
+}): ColorValue => customRippleColor ?? contentColor;
 
 export const getSplitButtonHitSlop = ({
   size,

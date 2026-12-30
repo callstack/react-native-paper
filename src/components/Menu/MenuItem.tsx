@@ -1,15 +1,21 @@
 import * as React from 'react';
-import { StyleSheet, View } from 'react-native';
-import type {
-  GestureResponderEvent,
-  PressableAndroidRippleConfig,
-  StyleProp,
-  TextStyle,
-  ViewStyle,
+import {
+  Platform,
+  StyleSheet,
+  View,
+  type Role,
+  type GestureResponderEvent,
+  type PressableAndroidRippleConfig,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
 } from 'react-native';
 
+import { useMenuRoot } from './context';
+import { MenuTokens } from './tokens';
 import {
   getContentMaxWidth,
+  getMenuItemBorderRadius,
   getMenuItemColor,
   MAX_WIDTH,
   MIN_WIDTH,
@@ -28,6 +34,14 @@ export type Props = {
    */
   title: React.ReactNode;
   /**
+   * Optional supporting text rendered under the title (`bodySmall`).
+   */
+  supportingText?: React.ReactNode;
+  /**
+   * Optional trailing supporting text (`labelLarge`), e.g. a keyboard shortcut.
+   */
+  trailingSupportingText?: React.ReactNode;
+  /**
    * @renamed Renamed from 'icon' to 'leadingIcon' in v5.x
    *
    * Leading icon to display for the `MenuItem`.
@@ -39,6 +53,16 @@ export type Props = {
    * Trailing icon to display for the `MenuItem`.
    */
   trailingIcon?: IconSource;
+  /**
+   * Whether the item is selected / active. Applies MD3 selected colors
+   * (`tertiaryContainer` / `onTertiaryContainer` in the standard scheme)
+   * and `corner.medium` rounding.
+   *
+   * On web this also marks the item as `menuitemradio`, so assistive tech
+   * announces it as one of a set. Pass `selected={false}` on the other items
+   * in the group so they share the role.
+   */
+  selected?: boolean;
   /**
    * Whether the 'item' is disabled. A disabled 'item' is greyed out and `onPress` is not called on touch.
    */
@@ -59,7 +83,8 @@ export type Props = {
    */
   onPress?: (e: GestureResponderEvent) => void;
   /**
-   * Specifies the largest possible scale a title font can reach.
+   * Specifies the largest possible scale the title font can reach. Also applies to
+   * the supporting and trailing supporting text.
    */
   titleMaxFontSizeMultiplier?: number;
   /**
@@ -72,13 +97,21 @@ export type Props = {
    */
   containerStyle?: StyleProp<ViewStyle>;
   /**
-   * Style that is passed to the content container, which wraps the title text.
+   * Style that is passed to the content container.
    */
   contentStyle?: StyleProp<ViewStyle>;
   /**
    * Style that is passed to the Title element.
    */
   titleStyle?: StyleProp<TextStyle>;
+  /**
+   * Style that is passed to the supporting text element.
+   */
+  supportingTextStyle?: StyleProp<TextStyle>;
+  /**
+   * Style that is passed to the trailing supporting text element.
+   */
+  trailingSupportingTextStyle?: StyleProp<TextStyle>;
   /**
    * @optional
    */
@@ -98,10 +131,14 @@ export type Props = {
   /**
    * Indicates whether the element is checked. Accepts `true`, `false`,
    * or `'mixed'` for an indeterminate state.
+   *
+   * On web this marks the item as `menuitemcheckbox`, for options that toggle
+   * independently rather than forming a single-choice group.
    */
   'aria-checked'?: boolean | 'mixed';
   /**
-   * Indicates whether the element is selected.
+   * Indicates whether the element is selected. Prefer `selected`, which maps to
+   * `aria-checked` — the state assistive tech reads on a menu item.
    */
   'aria-selected'?: boolean;
   /**
@@ -114,8 +151,31 @@ export type Props = {
   'aria-expanded'?: boolean;
 };
 
+// Native keeps plain `menuitem`: Android drops the role description for a
+// value it cannot map, and iOS ignores all of them anyway.
+const getRole = (
+  ariaChecked: Props['aria-checked'],
+  selected: Props['selected']
+): Role => {
+  if (Platform.OS !== 'web') {
+    return 'menuitem';
+  }
+  if (ariaChecked !== undefined) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- valid ARIA role missing from RN's union
+    return 'menuitemcheckbox' as Role;
+  }
+  if (selected !== undefined) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- valid ARIA role missing from RN's union
+    return 'menuitemradio' as Role;
+  }
+  return 'menuitem';
+};
+
 /**
  * A component to show a single list item inside a Menu.
+ *
+ * Supports MD3 selection (`selected`), supporting text, trailing supporting text,
+ * and dense layout.
  *
  * ## Usage
  * ```js
@@ -129,7 +189,15 @@ export type Props = {
  *     <Menu.Item leadingIcon="undo" onPress={() => {}} title="Undo" />
  *     <Menu.Item leadingIcon="content-cut" onPress={() => {}} title="Cut" disabled />
  *     <Menu.Item leadingIcon="content-copy" onPress={() => {}} title="Copy" disabled />
- *     <Menu.Item leadingIcon="content-paste" onPress={() => {}} title="Paste" />
+ *     <Menu.Item
+ *       leadingIcon="content-paste"
+ *       onPress={() => {}}
+ *       title="Paste"
+ *       supportingText="Insert clipboard"
+ *       trailingSupportingText="⌘V"
+ *       selected
+ *     />
+ *     <Menu.Item title="Share" dense />
  *   </View>
  * );
  *
@@ -141,6 +209,9 @@ const MenuItem = ({
   trailingIcon,
   dense,
   title,
+  supportingText,
+  trailingSupportingText,
+  selected: selectedProp,
   disabled,
   background,
   onPress,
@@ -148,6 +219,8 @@ const MenuItem = ({
   containerStyle,
   contentStyle,
   titleStyle,
+  supportingTextStyle,
+  trailingSupportingTextStyle,
   testID,
   'aria-label': ariaLabel,
   'aria-checked': ariaChecked,
@@ -159,33 +232,96 @@ const MenuItem = ({
   hitSlop,
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
-  const { titleColor, iconColor, contentOpacity } = getMenuItemColor({
+  const root = useMenuRoot();
+  const selected = selectedProp ?? false;
+
+  const itemRef = React.useRef<React.ComponentRef<typeof View>>(null);
+  const registerItem = root?.registerItem;
+  const setItemDisabled = root?.setItemDisabled;
+  React.useEffect(() => registerItem?.(itemRef), [registerItem]);
+  React.useEffect(
+    () => setItemDisabled?.(itemRef, Boolean(disabled)),
+    [disabled, setItemDisabled]
+  );
+
+  const role = getRole(ariaChecked, selectedProp);
+
+  const colorScheme = root?.colorScheme ?? 'standard';
+
+  const {
+    titleColor,
+    iconColor,
+    supportingColor,
+    containerColor,
+    contentOpacity,
+  } = getMenuItemColor({
     theme,
     disabled,
+    selected,
+    colorScheme,
   });
-  const containerPadding = 12;
 
-  const iconWidth = 24;
+  const {
+    itemPaddingHorizontal,
+    iconSize,
+    iconLabelGap,
+    noLeadingIconStart,
+    itemHeight,
+    denseItemHeight,
+    itemPaddingVerticalWithSupporting,
+  } = MenuTokens.sizes;
 
-  const minWidth = MIN_WIDTH - 12;
+  const hasSupportingText =
+    supportingText != null && typeof supportingText !== 'boolean';
+  const hasTrailingSupportingText =
+    trailingSupportingText != null &&
+    typeof trailingSupportingText !== 'boolean';
 
-  const maxWidth = getContentMaxWidth({
-    iconWidth,
+  const contentMaxWidth = getContentMaxWidth({
+    iconWidth: iconSize,
     leadingIcon,
     trailingIcon,
+    hasTrailingSupportingText,
   });
 
   const titleTextStyle = {
     color: titleColor,
-    ...theme.fonts.bodyLarge,
+    ...theme.fonts[MenuTokens.typography.label],
+  };
+
+  const supportingTextStyleResolved = {
+    color: supportingColor,
+    ...theme.fonts[MenuTokens.typography.supporting],
+  };
+
+  const trailingSupportingTextStyleResolved = {
+    color: supportingColor,
+    ...theme.fonts[MenuTokens.typography.trailingSupporting],
   };
 
   return (
     <TouchableRipple
+      ref={itemRef}
+      // Android's own directional search skips disabled items and can jump out
+      // of the menu, so link each enabled item to its neighbours for Up / Down.
+      // The ends are left to the default search; Tab stays native and is not
+      // trapped.
+      {...root?.focusLinks.get(itemRef)}
+      // Items fill the menu's scroll view edge to edge with no gap, which
+      // clips an outward ring and runs it into the neighbouring items.
+      focusRing="inward"
+      theme={theme}
       style={[
         styles.container,
-        { paddingHorizontal: containerPadding },
-        dense && styles.md3DenseContainer,
+        {
+          paddingHorizontal: itemPaddingHorizontal,
+          minHeight: dense ? denseItemHeight : itemHeight,
+          ...(hasSupportingText || hasTrailingSupportingText
+            ? { paddingVertical: itemPaddingVerticalWithSupporting }
+            : { height: dense ? denseItemHeight : itemHeight }),
+        },
+        getMenuItemBorderRadius({ theme, selected }),
+        containerColor ? { backgroundColor: containerColor } : null,
         style,
       ]}
       onPress={onPress}
@@ -193,9 +329,9 @@ const MenuItem = ({
       testID={testID}
       background={background}
       aria-label={ariaLabel}
-      role="menuitem"
+      role={role}
       aria-disabled={disabled}
-      aria-checked={ariaChecked}
+      aria-checked={ariaChecked ?? selectedProp}
       aria-selected={ariaSelected}
       aria-busy={ariaBusy}
       aria-expanded={ariaExpanded}
@@ -203,21 +339,28 @@ const MenuItem = ({
     >
       <View style={[styles.row, { opacity: contentOpacity }, containerStyle]}>
         {leadingIcon ? (
-          <View style={[{ width: iconWidth }]} pointerEvents="box-none">
-            <Icon source={leadingIcon} size={24} color={iconColor} />
+          <View
+            style={[{ width: iconSize }, styles.leadingIcon]}
+            pointerEvents="box-none"
+          >
+            <Icon source={leadingIcon} size={iconSize} color={iconColor} />
           </View>
         ) : null}
         <View
           style={[
             styles.content,
-            { minWidth, maxWidth },
-            leadingIcon ? styles.md3LeadingIcon : styles.md3WithoutLeadingIcon,
+            {
+              maxWidth: contentMaxWidth,
+            },
+            leadingIcon
+              ? { marginStart: iconLabelGap }
+              : { marginStart: noLeadingIconStart },
             contentStyle,
           ]}
-          pointerEvents="none"
+          pointerEvents="box-none"
         >
           <Text
-            variant="bodyLarge"
+            variant={MenuTokens.typography.label}
             selectable={false}
             numberOfLines={1}
             style={[titleTextStyle, titleStyle]}
@@ -225,10 +368,40 @@ const MenuItem = ({
           >
             {title}
           </Text>
+          {hasSupportingText ? (
+            <Text
+              variant={MenuTokens.typography.supporting}
+              selectable={false}
+              numberOfLines={1}
+              style={[supportingTextStyleResolved, supportingTextStyle]}
+              maxFontSizeMultiplier={titleMaxFontSizeMultiplier}
+            >
+              {supportingText}
+            </Text>
+          ) : null}
         </View>
+        {hasTrailingSupportingText ? (
+          <Text
+            variant={MenuTokens.typography.trailingSupporting}
+            selectable={false}
+            numberOfLines={1}
+            style={[
+              styles.trailingSupporting,
+              trailingSupportingTextStyleResolved,
+              trailingSupportingTextStyle,
+            ]}
+            maxFontSizeMultiplier={titleMaxFontSizeMultiplier}
+            pointerEvents="box-none"
+          >
+            {trailingSupportingText}
+          </Text>
+        ) : null}
         {trailingIcon ? (
-          <View style={[{ width: iconWidth }]} pointerEvents="box-none">
-            <Icon source={trailingIcon} size={24} color={iconColor} />
+          <View
+            style={[{ width: iconSize }, styles.trailingIcon]}
+            pointerEvents="box-none"
+          >
+            <Icon source={trailingIcon} size={iconSize} color={iconColor} />
           </View>
         ) : null}
       </View>
@@ -242,23 +415,29 @@ const styles = StyleSheet.create({
   container: {
     minWidth: MIN_WIDTH,
     maxWidth: MAX_WIDTH,
-    height: 48,
     justifyContent: 'center',
-  },
-  md3DenseContainer: {
-    height: 32,
+    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: MAX_WIDTH - MenuTokens.sizes.itemPaddingHorizontal * 2,
+  },
+  leadingIcon: {
+    flexShrink: 0,
   },
   content: {
+    flexShrink: 1,
+    flexGrow: 1,
     justifyContent: 'center',
   },
-  md3LeadingIcon: {
-    marginLeft: 12,
+  trailingSupporting: {
+    marginStart: MenuTokens.sizes.trailingGap,
+    flexShrink: 0,
   },
-  md3WithoutLeadingIcon: {
-    marginLeft: 4,
+  trailingIcon: {
+    marginStart: MenuTokens.sizes.trailingGap,
+    flexShrink: 0,
   },
 });
 

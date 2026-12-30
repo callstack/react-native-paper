@@ -1,0 +1,19 @@
+version: 1.0
+
+reviewers:
+  - doberjohn
+  - lukewalczak
+  - artus9033
+  - Stoneski93
+  - alpharius-ck
+  - xdimota7x
+  - jacekAtCK
+  - kachmashk
+
+review:
+  drafts: false
+
+report:
+  level: quiet
+
+issues: false

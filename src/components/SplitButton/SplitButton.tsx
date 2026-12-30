@@ -15,6 +15,7 @@ import type {
 
 import Animated, {
   Easing,
+  ReduceMotion,
   type AnimatedStyle,
   useAnimatedStyle,
   useDerivedValue,
@@ -40,11 +41,11 @@ import {
 } from './utils';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
+import { useReduceMotion } from '../../theme/accessibility/ReduceMotionContext';
 import type { ThemeProp } from '../../theme/types';
 import hasTouchHandler from '../../utils/hasTouchHandler';
 import { isKeyboardFocusEvent } from '../../utils/isKeyboardFocusEvent';
 import ActivityIndicator from '../ActivityIndicator';
-import { getButtonTouchableRippleStyle } from '../Button/utils';
 import Icon, { type IconSource } from '../Icon';
 import Surface, { type SurfaceStyle } from '../Surface';
 import TouchableRipple, {
@@ -277,6 +278,7 @@ const SplitButton = ({
   ...rest
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
+  const reduceMotion = useReduceMotion();
   const { direction } = useLocale();
   // Used below to work around two unrelated web-only corner-radius bugs by
   // substituting an explicit, direction-aware Left/Right pair for a logical
@@ -294,8 +296,8 @@ const SplitButton = ({
   const trailingInnerRadiusProgress = useSharedValue(
     isTrailingExpanded ? 1 : 0
   );
-  // Standalone `Animated.View` rings, driven by keyboard focus directly,
-  // until `TouchableRipple` grows native focus ring support to move onto.
+  // Standalone `Animated.View` rings, driven by keyboard focus directly.
+  // `TouchableRipple`'s own ring is turned off below, so only these show.
   const leadingFocusedSV = useSharedValue(false);
   const trailingFocusedSV = useSharedValue(false);
   const onLeadingFocus = React.useCallback(
@@ -329,6 +331,9 @@ const SplitButton = ({
   );
   const colors = disabled ? disabledColors : enabledColors;
   const { color: customLabelColor, fontSize: customLabelSize } =
+    // `labelStyle` is a plain `TextStyle`, never an animated style, and the
+    // icon follows the label's color and size.
+    // eslint-disable-next-line no-restricted-properties
     StyleSheet.flatten(labelStyle) || {};
   const contentColor =
     typeof customLabelColor === 'string'
@@ -349,6 +354,18 @@ const SplitButton = ({
         innerRadius: sizeStyle.innerRadius,
       }),
     [sizeStyle.containerRadius, sizeStyle.innerRadius]
+  );
+  // The ripple sits inside the border, so its corners are smaller by its width.
+  const leadingRippleShape = React.useMemo(
+    () =>
+      getSplitButtonLeadingShape({
+        containerRadius: Math.max(
+          0,
+          sizeStyle.containerRadius - colors.borderWidth
+        ),
+        innerRadius: Math.max(0, sizeStyle.innerRadius - colors.borderWidth),
+      }),
+    [sizeStyle.containerRadius, sizeStyle.innerRadius, colors.borderWidth]
   );
   // `Surface` has a web-only bug: passing it a logical `Start`/`End` corner
   // prop (its other 11 corner-prop names all resolving to `undefined`)
@@ -382,10 +399,11 @@ const SplitButton = ({
   );
   const pressTimingConfig = React.useMemo(
     () => ({
-      duration: theme.motion.duration.short4,
+      duration: reduceMotion ? 0 : theme.motion.duration.short4,
       easing: Easing.bezier(...theme.motion.easing.standard),
+      reduceMotion: ReduceMotion.Never,
     }),
-    [theme.motion.duration.short4, theme.motion.easing.standard]
+    [reduceMotion, theme.motion.duration.short4, theme.motion.easing.standard]
   );
   // Passed to both containers below as their `transitionDuration`
   // explicitly, so their elevation/shadow transitions and this container
@@ -393,14 +411,11 @@ const SplitButton = ({
   // computed values that could drift apart.
   const disabledTimingConfig = React.useMemo(
     () => ({
-      duration: theme.motion.duration.short3 * theme.animation.scale,
+      duration: reduceMotion ? 0 : theme.motion.duration.short3,
       easing: Easing.bezier(...theme.motion.easing.standard),
+      reduceMotion: ReduceMotion.Never,
     }),
-    [
-      theme.motion.duration.short3,
-      theme.motion.easing.standard,
-      theme.animation.scale,
-    ]
+    [reduceMotion, theme.motion.duration.short3, theme.motion.easing.standard]
   );
   const disabledProgress = useSharedValue(disabled ? 1 : 0);
   React.useEffect(() => {
@@ -633,6 +648,7 @@ const SplitButton = ({
         />
         <TouchableRipple
           borderless
+          focusRing="none"
           disabled={disabled}
           onPress={onPress}
           onLongPress={onLongPress}
@@ -649,7 +665,7 @@ const SplitButton = ({
           rippleColor={rippleColor}
           style={[
             styles.ripple,
-            getButtonTouchableRippleStyle(leadingShape, colors.borderWidth),
+            leadingRippleShape,
             Platform.OS === 'web' ? webNoOutline : null,
           ]}
           testID={testID}
@@ -750,6 +766,7 @@ const SplitButton = ({
           />
           <TouchableRipple
             borderless
+            focusRing="none"
             disabled={disabled}
             onPress={onTrailingPress}
             onLongPress={onTrailingLongPress}

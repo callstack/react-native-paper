@@ -7,9 +7,10 @@
   "recommended-libraries",
   "contributing",
   "theming-with-react-navigation",
-  "bottom-navigation",
+  "navigation-bar",
   "react-navigation",
   "rtl",
   "ripple-effect",
+  "testing",
   "migration"
 ]

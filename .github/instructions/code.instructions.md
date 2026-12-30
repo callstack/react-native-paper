@@ -37,6 +37,7 @@ applyTo: '**/*.{ts,tsx,js,jsx}'
 - Verify that components forward relevant native props and events without changing their meaning.
 - Ensure controlled values have callbacks to update them. Support uncontrolled input when controlled rendering causes a demonstrated performance or reliability problem.
 - Merge consumer styles after defaults for supported overrides. Check that computed styles preserve supplied padding, colors, dimensions, and other supported values.
+- Name size props by what they size: `size` for the whole component (a named scale such as `'small'` or a number), `iconSize` for only the icon glyph inside it. A component that is itself an icon, such as `Icon`, uses `size`.
 - Expose test IDs for public interaction or content. Avoid IDs on internal wrappers solely for tests and default IDs that can collide across component instances.
 
 ## Design and Accessibility
@@ -61,6 +62,7 @@ applyTo: '**/*.{ts,tsx,js,jsx}'
 - Prefer animating only `transform` and `opacity` unless another property is required.
 - Verify that animations handle rapid state changes, gestures, interruption, and cancellation. Stale completion callbacks must not leave rendered state, focus, or component callbacks inconsistent.
 - Check that duration and easing feel appropriate for the platform and interaction.
+- Gate every Paper animation on `useReduceMotion()`, opacity and color included: when it is `true`, jump to the end state. With `getTransition`, pass `reduceMotion`; with Reanimated, also set `reduceMotion: ReduceMotion.Never` so the OS setting doesn't override `reduceMotion="off"`.
 - Keep continuous gesture work off the JavaScript thread when responsiveness requires it, using Gesture Handler and Reanimated where appropriate.
 - Measure dimensions near animation start when this provides current values and avoids extra state.
 - Verify text and UI elements do not overlap or overflow at supported screen sizes.

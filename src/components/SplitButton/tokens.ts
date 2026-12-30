@@ -106,8 +106,8 @@ export const splitButtonMinInteractiveSize = 48;
 
 export const splitButtonStateLayerOpacity = 0.1;
 
-// TODO: drop once TouchableRipple grows native focus ring support, and wire
-// SplitButton into that instead of this standalone `Animated.View` hack.
+// TODO: move SplitButton onto the shared `useFocusRing` hook instead of this
+// standalone `Animated.View` hack.
 const focusIndicator = tokens.md.sys.state.focusIndicator;
 export const splitButtonFocusRingThickness = focusIndicator.thickness;
 export const splitButtonFocusRingInset =

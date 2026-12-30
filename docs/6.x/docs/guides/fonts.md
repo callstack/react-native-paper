@@ -338,13 +338,10 @@ If any component uses Paper's `Text` component, without specified <b>variant</b>
 
 - If there is a need to create a custom font variant, prepare its config object including required all fonts properties. After that, defined `fontConfig` has to be passed under the <b>`variant`</b> name as `config` into the params object:
 
-```js
+```tsx
 import * as React from 'react';
-import {
-  configureFonts,
-  MD3LightTheme,
-  PaperProvider,
-} from 'react-native-paper';
+import { Platform } from 'react-native';
+import { configureFonts, LightTheme, PaperProvider } from 'react-native-paper';
 import App from './App';
 
 const fontConfig = {
@@ -359,10 +356,10 @@ const fontConfig = {
     lineHeight: 22,
     fontSize: 20,
   },
-};
+} as const;
 
 const theme = {
-  ...MD3LightTheme,
+  ...LightTheme,
   fonts: configureFonts({ config: fontConfig }),
 };
 
@@ -388,11 +385,7 @@ export const Text = customText<'customVariant'>();
 
 ```js
 import * as React from 'react';
-import {
-  configureFonts,
-  MD3LightTheme,
-  PaperProvider,
-} from 'react-native-paper';
+import { configureFonts, LightTheme, PaperProvider } from 'react-native-paper';
 import App from './App';
 
 const fontConfig = {
@@ -404,7 +397,7 @@ const fontConfig = {
 };
 
 const theme = {
-  ...MD3LightTheme,
+  ...LightTheme,
   fonts: configureFonts({ config: fontConfig }),
 };
 
@@ -421,11 +414,7 @@ export default function Main() {
 
 ```js
 import * as React from 'react';
-import {
-  configureFonts,
-  MD3LightTheme,
-  PaperProvider,
-} from 'react-native-paper';
+import { configureFonts, LightTheme, PaperProvider } from 'react-native-paper';
 import App from './App';
 
 const fontConfig = {
@@ -433,7 +422,7 @@ const fontConfig = {
 };
 
 const theme = {
-  ...MD3LightTheme,
+  ...LightTheme,
   fonts: configureFonts({ config: fontConfig }),
 };
 
@@ -451,19 +440,6 @@ export default function Main() {
 Although React Native Paper supports `fontWeight` and `fontStyle` properties, there are multiple limitations to custom
 fonts in React Native. Using custom [variable fonts](https://fonts.google.com/knowledge/introducing_type/introducing_variable_fonts)
 is especially problematic, with some platforms failing to render variants entirely. To ensure correct typography in your
-app, we suggest installing each font variant as a separate file. Below you'll find example on how to set up React Native Paper
-theme with custom fonts.
+app, we suggest installing each font variant as a separate file.
 
-Should you decide to use a variable font anyway, second example will show you how to test if the font is rendered correctly in React Native on all platforms.
-
-<details>
-  <summary>Variable fonts examples</summary>
-  <ul>
-    <li>
-      <a href="https://snack.expo.dev/@react-native-paper/font-styles-variants">How to apply custom fonts with variants</a>
-    </li>
-    <li>
-      <a href="https://snack.expo.dev/@react-native-paper/typography-tester">How to test variable fonts in React Native</a>
-    </li>
-  </ul>
-</details>
+Should you decide to use a variable font anyway, test that it renders correctly on all the platforms your app supports.

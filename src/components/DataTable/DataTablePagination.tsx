@@ -1,7 +1,8 @@
 import * as React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
+import { HORIZONTAL_PADDING } from './tokens';
 import { useLocale } from '../../core/locale';
 import { useInternalTheme } from '../../core/theming';
 import type { ThemeProp } from '../../theme/types';
@@ -10,6 +11,51 @@ import IconButton from '../IconButton/IconButton';
 import MaterialCommunityIcon from '../MaterialCommunityIcon';
 import Menu from '../Menu/Menu';
 import Text from '../Typography/Text';
+
+export type DataTablePaginationLabels = {
+  /**
+   * Accessible name for the pagination region. Used on the web, where it names
+   * a real ARIA group. Defaults to `'Pagination'`.
+   */
+  container?: string;
+  /**
+   * Accessible name for the rows-per-page selector. Defaults to
+   * `'Rows per page'`.
+   */
+  itemsPerPage?: string;
+  /**
+   * Defaults to `'First page'`.
+   */
+  firstPage?: string;
+  /**
+   * Defaults to `'Previous page'`.
+   */
+  previousPage?: string;
+  /**
+   * Defaults to `'Next page'`.
+   */
+  nextPage?: string;
+  /**
+   * Defaults to `'Last page'`.
+   */
+  lastPage?: string;
+  /**
+   * Page position read by screen readers when no `label` is given. It is not
+   * shown on screen. Receives 1-based page numbers. Defaults to
+   * `` ({ page, numberOfPages }) => `Page ${page} of ${numberOfPages}` ``.
+   */
+  pageStatus?: (info: { page: number; numberOfPages: number }) => string;
+};
+
+const defaultLabels: Required<DataTablePaginationLabels> = {
+  container: 'Pagination',
+  itemsPerPage: 'Rows per page',
+  firstPage: 'First page',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  lastPage: 'Last page',
+  pageStatus: ({ page, numberOfPages }) => `Page ${page} of ${numberOfPages}`,
+};
 
 export type Props = ViewProps &
   PaginationControlsProps &
@@ -27,9 +73,14 @@ export type Props = ViewProps &
      */
     label?: React.ReactNode;
     /**
-     * AccessibilityLabel for `label`.
+     * Accessible name for `label`. Without a `label`, the page position read
+     * to screen readers instead of `labels.pageStatus`.
      */
     'aria-label'?: string;
+    /**
+     * Wording of the controls' accessible names. Pass this to localize them.
+     */
+    labels?: DataTablePaginationLabels;
     style?: StyleProp<ViewStyle>;
     /**
      * @optional
@@ -84,8 +135,11 @@ const PaginationControls = ({
   numberOfPages,
   onPageChange,
   showFastPaginationControls,
+  labels,
   theme: themeOverrides,
-}: PaginationControlsProps) => {
+}: PaginationControlsProps & {
+  labels: Required<DataTablePaginationLabels>;
+}) => {
   const theme = useInternalTheme(themeOverrides);
   const { direction } = useLocale();
 
@@ -106,7 +160,7 @@ const PaginationControls = ({
           iconColor={textColor}
           disabled={page === 0}
           onPress={() => onPageChange(0)}
-          aria-label="page-first"
+          aria-label={labels.firstPage}
           theme={theme}
         />
       ) : null}
@@ -122,7 +176,7 @@ const PaginationControls = ({
         iconColor={textColor}
         disabled={page === 0}
         onPress={() => onPageChange(page - 1)}
-        aria-label="chevron-left"
+        aria-label={labels.previousPage}
         theme={theme}
       />
       <IconButton
@@ -137,7 +191,7 @@ const PaginationControls = ({
         iconColor={textColor}
         disabled={numberOfPages === 0 || page === numberOfPages - 1}
         onPress={() => onPageChange(page + 1)}
-        aria-label="chevron-right"
+        aria-label={labels.nextPage}
         theme={theme}
       />
       {showFastPaginationControls ? (
@@ -153,7 +207,7 @@ const PaginationControls = ({
           iconColor={textColor}
           disabled={numberOfPages === 0 || page === numberOfPages - 1}
           onPress={() => onPageChange(numberOfPages - 1)}
-          aria-label="page-last"
+          aria-label={labels.lastPage}
           theme={theme}
         />
       ) : null}
@@ -165,8 +219,11 @@ const PaginationDropdown = ({
   numberOfItemsPerPageList,
   numberOfItemsPerPage,
   onItemsPerPageChange,
+  labels,
   theme: themeOverrides,
-}: PaginationDropdownProps) => {
+}: PaginationDropdownProps & {
+  labels: Required<DataTablePaginationLabels>;
+}) => {
   const theme = useInternalTheme(themeOverrides);
   const { colors } = theme;
   const [showSelect, toggleSelect] = React.useState<boolean>(false);
@@ -182,7 +239,9 @@ const PaginationDropdown = ({
           onPress={() => toggleSelect(true)}
           style={styles.button}
           icon="menu-down"
-          contentStyle={styles.contentStyle}
+          iconPosition="trailing"
+          aria-label={`${labels.itemsPerPage}, ${numberOfItemsPerPage}`}
+          aria-expanded={showSelect}
           theme={theme}
         >
           {`${numberOfItemsPerPage}`}
@@ -267,6 +326,7 @@ const PaginationDropdown = ({
 const DataTablePagination = ({
   label,
   'aria-label': accessibilityLabel,
+  labels: labelOverrides,
   page,
   numberOfPages,
   onPageChange,
@@ -283,23 +343,33 @@ const DataTablePagination = ({
   const theme = useInternalTheme(themeOverrides);
   const labelColor = theme.colors.onSurfaceVariant;
 
+  const labels = React.useMemo(
+    () => ({ ...defaultLabels, ...labelOverrides }),
+    [labelOverrides]
+  );
+
+  const isWeb = Platform.OS === 'web';
+  const regionProps = isWeb
+    ? { role: 'group' as const, 'aria-label': labels.container }
+    : null;
+
+  // TalkBack reads a text on its own already, and on Android `accessible`
+  // would also make it a keyboard stop with nothing to activate.
+  const textIsFocusUnit = Platform.OS === 'ios' ? true : undefined;
+
   return (
-    <View
-      {...rest}
-      style={[styles.container, style]}
-      aria-label="pagination-container"
-    >
+    <View {...regionProps} {...rest} style={[styles.container, style]}>
       {numberOfItemsPerPageList &&
         numberOfItemsPerPage &&
         onItemsPerPageChange && (
-          <View aria-label="Options Select" style={styles.optionsContainer}>
+          <View style={styles.optionsContainer}>
             <Text
+              variant="bodySmall"
+              theme={themeOverrides}
               style={[styles.label, { color: labelColor }]}
               numberOfLines={3}
-              aria-label={
-                selectPageDropdownAccessibilityLabel ||
-                'selectPageDropdownLabel'
-              }
+              accessible={textIsFocusUnit}
+              aria-label={selectPageDropdownAccessibilityLabel}
             >
               {selectPageDropdownLabel}
             </Text>
@@ -307,23 +377,47 @@ const DataTablePagination = ({
               numberOfItemsPerPageList={numberOfItemsPerPageList}
               numberOfItemsPerPage={numberOfItemsPerPage}
               onItemsPerPageChange={onItemsPerPageChange}
+              labels={labels}
               theme={theme}
             />
           </View>
         )}
-      <Text
-        style={[styles.label, { color: labelColor }]}
-        numberOfLines={3}
-        aria-label={accessibilityLabel || 'label'}
-      >
-        {label}
-      </Text>
+      {label != null ? (
+        <Text
+          variant="bodySmall"
+          theme={themeOverrides}
+          style={[styles.label, { color: labelColor }]}
+          numberOfLines={3}
+          accessible={textIsFocusUnit}
+          aria-label={accessibilityLabel}
+        >
+          {label}
+        </Text>
+      ) : (
+        // Without a visible range, the page position is still text for screen
+        // readers: a name on an empty element is dropped on the web and
+        // Android, and a zero-size element is skipped on iOS. The spacer keeps
+        // the gap the empty label used to take, and spans the full height so
+        // the status starts above the buttons: iOS and Android read by position.
+        <View style={[styles.label, styles.statusSpacer]}>
+          <Text
+            variant="bodySmall"
+            theme={themeOverrides}
+            style={styles.visuallyHidden}
+            accessible={textIsFocusUnit}
+          >
+            {accessibilityLabel ??
+              labels.pageStatus({ page: page + 1, numberOfPages })}
+          </Text>
+        </View>
+      )}
       <View style={styles.iconsContainer}>
         <PaginationControls
           showFastPaginationControls={showFastPaginationControls}
           onPageChange={onPageChange}
           page={page}
           numberOfPages={numberOfPages}
+          labels={labels}
           theme={theme}
         />
       </View>
@@ -333,12 +427,14 @@ const DataTablePagination = ({
 
 DataTablePagination.displayName = 'DataTable.Pagination';
 
+const TRANSPARENT = 'transparent';
+
 const styles = StyleSheet.create({
   container: {
     justifyContent: 'flex-end',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 16,
+    paddingStart: HORIZONTAL_PADDING,
     flexWrap: 'wrap',
   },
   optionsContainer: {
@@ -347,18 +443,24 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   label: {
-    fontSize: 12,
-    marginRight: 16,
+    marginEnd: HORIZONTAL_PADDING,
   },
   button: {
-    textAlign: 'center',
-    marginRight: 16,
+    marginEnd: HORIZONTAL_PADDING,
   },
   iconsContainer: {
     flexDirection: 'row',
   },
-  contentStyle: {
-    flexDirection: 'row-reverse',
+  statusSpacer: {
+    alignSelf: 'stretch',
+  },
+  visuallyHidden: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    overflow: 'hidden',
+    // Hides the one pixel of text the box still shows.
+    color: TRANSPARENT,
   },
 });
 

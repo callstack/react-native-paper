@@ -859,12 +859,6 @@ exports[`hides the state layer when disabled, even if selected 1`] = `
       accessible={true}
       collapsable={false}
       focusable={true}
-      hitSlop={
-        {
-          "bottom": 4,
-          "top": 4,
-        }
-      }
       onBlur={[Function]}
       onClick={[Function]}
       onFocus={[Function]}
@@ -1202,12 +1196,6 @@ exports[`hides the state layer when disabled, even if selected 1`] = `
         accessible={true}
         collapsable={false}
         focusable={true}
-        hitSlop={
-          {
-            "bottom": 4,
-            "top": 4,
-          }
-        }
         onBlur={[Function]}
         onClick={[Function]}
         onFocus={[Function]}
@@ -1523,12 +1511,6 @@ exports[`matches the disabled snapshot in elevated mode 1`] = `
       accessible={true}
       collapsable={false}
       focusable={true}
-      hitSlop={
-        {
-          "bottom": 4,
-          "top": 4,
-        }
-      }
       onBlur={[Function]}
       onClick={[Function]}
       onFocus={[Function]}
@@ -1866,12 +1848,6 @@ exports[`matches the disabled snapshot in elevated mode 1`] = `
         accessible={true}
         collapsable={false}
         focusable={true}
-        hitSlop={
-          {
-            "bottom": 4,
-            "top": 4,
-          }
-        }
         onBlur={[Function]}
         onClick={[Function]}
         onFocus={[Function]}
@@ -2187,12 +2163,6 @@ exports[`matches the disabled snapshot in filled mode 1`] = `
       accessible={true}
       collapsable={false}
       focusable={true}
-      hitSlop={
-        {
-          "bottom": 4,
-          "top": 4,
-        }
-      }
       onBlur={[Function]}
       onClick={[Function]}
       onFocus={[Function]}
@@ -2530,12 +2500,6 @@ exports[`matches the disabled snapshot in filled mode 1`] = `
         accessible={true}
         collapsable={false}
         focusable={true}
-        hitSlop={
-          {
-            "bottom": 4,
-            "top": 4,
-          }
-        }
         onBlur={[Function]}
         onClick={[Function]}
         onFocus={[Function]}
@@ -2851,12 +2815,6 @@ exports[`matches the disabled snapshot in outlined mode 1`] = `
       accessible={true}
       collapsable={false}
       focusable={true}
-      hitSlop={
-        {
-          "bottom": 4,
-          "top": 4,
-        }
-      }
       onBlur={[Function]}
       onClick={[Function]}
       onFocus={[Function]}
@@ -3194,12 +3152,6 @@ exports[`matches the disabled snapshot in outlined mode 1`] = `
         accessible={true}
         collapsable={false}
         focusable={true}
-        hitSlop={
-          {
-            "bottom": 4,
-            "top": 4,
-          }
-        }
         onBlur={[Function]}
         onClick={[Function]}
         onFocus={[Function]}
@@ -3515,12 +3467,6 @@ exports[`matches the disabled snapshot in tonal mode 1`] = `
       accessible={true}
       collapsable={false}
       focusable={true}
-      hitSlop={
-        {
-          "bottom": 4,
-          "top": 4,
-        }
-      }
       onBlur={[Function]}
       onClick={[Function]}
       onFocus={[Function]}
@@ -3858,12 +3804,6 @@ exports[`matches the disabled snapshot in tonal mode 1`] = `
         accessible={true}
         collapsable={false}
         focusable={true}
-        hitSlop={
-          {
-            "bottom": 4,
-            "top": 4,
-          }
-        }
         onBlur={[Function]}
         onClick={[Function]}
         onFocus={[Function]}

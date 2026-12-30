@@ -38,6 +38,26 @@ You will also need to manually load the Material Design icon font used by Paper.
 }
 ```
 
+Paper's icons come from `@react-native-vector-icons/material-design-icons`, whose ES module files load the font with `require()`. The package marks those files as ES modules, and webpack leaves `require` undefined in an ES module, so every icon renders as a placeholder. Parse them as `javascript/auto` in your `webpack.config.js`:
+
+```js
+module.exports = {
+  module: {
+    rules: [
+      {
+        test: /\.js$/,
+        include: /@react-native-vector-icons/,
+        type: 'javascript/auto',
+      },
+    ],
+  },
+};
+```
+
+webpack may then warn that it can't resolve modules such as `expo-font` and `@react-native-vector-icons/get-image`. The icon package loads them only when they're installed, so these warnings are harmless.
+
+With version 12 of the icon package and React Native 0.87 or later, also alias `@react-native/assets-registry/registry` to `react-native-web/dist/modules/AssetRegistry` in `resolve.alias`. Without it, the build fails with `Can't resolve '@react-native/assets-registry/registry'`, or, when that package is installed, the icons render as placeholders.
+
 ## Load the Roboto font (optional)
 
 The default Paper theme uses the Roboto typeface. With Expo, use the [`@expo-google-fonts/roboto`](https://github.com/expo/google-fonts/tree/master/font-packages/roboto) package. For other setups, follow the instructions on the [Roboto specimen page](https://fonts.google.com/specimen/Roboto).

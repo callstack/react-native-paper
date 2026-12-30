@@ -10,7 +10,7 @@ const RippleExample = () => {
       <TouchableRipple
         style={styles.ripple}
         onPress={() => {}}
-        rippleColor="rgba(0, 0, 0, .32)"
+        rippleColor="rgb(0, 0, 0)"
       >
         <View pointerEvents="none">
           <Text variant="bodyMedium">Press anywhere</Text>

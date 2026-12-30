@@ -3,8 +3,10 @@ import { View } from 'react-native';
 import type {
   ColorValue,
   GestureResponderEvent,
+  NativeSyntheticEvent,
   PressableAndroidRippleConfig,
   StyleProp,
+  TargetedEvent,
   ViewStyle,
 } from 'react-native';
 
@@ -21,7 +23,7 @@ export type Props = {
    */
   icon: IconSource;
   /**
-   * Role-color preset. Defaults to `tonalPrimary`.
+   * Role-color preset. Defaults to `primaryContainer`.
    */
   variant?: Variant;
   /**
@@ -46,6 +48,26 @@ export type Props = {
    */
   onPress?: (e: GestureResponderEvent) => void;
   /**
+   * Function to execute on long press.
+   */
+  onLongPress?: (e: GestureResponderEvent) => void;
+  /**
+   * Function to execute as soon as the touch is released.
+   */
+  onPressOut?: (e: GestureResponderEvent) => void;
+  /**
+   * The number of milliseconds a user must touch the element before executing `onLongPress`.
+   */
+  delayLongPress?: number;
+  /**
+   * Function to execute when the element receives focus.
+   */
+  onFocus?: (e: NativeSyntheticEvent<TargetedEvent>) => void;
+  /**
+   * Function to execute when the element loses focus.
+   */
+  onBlur?: (e: NativeSyntheticEvent<TargetedEvent>) => void;
+  /**
    * Accessibility label. Falls back to nothing if unset.
    */
   'aria-label'?: string;
@@ -67,6 +89,15 @@ export type Props = {
    */
   'aria-expanded'?: boolean;
   /**
+   * Id of the element that describes this one, e.g. a tooltip.
+   */
+  'aria-describedby'?: string;
+  /**
+   * Accessibility hint read after the label on iOS and Android, e.g. a
+   * tooltip's title.
+   */
+  accessibilityHint?: string;
+  /**
    * Type of background drawable to display the feedback (Android).
    * https://reactnative.dev/docs/pressable#rippleconfig
    */
@@ -84,7 +115,7 @@ export type Props = {
    * @optional
    */
   theme?: ThemeProp;
-  ref?: React.Ref<View>;
+  ref?: React.Ref<React.ComponentRef<typeof View>>;
 };
 
 /**
@@ -118,10 +149,15 @@ export type Props = {
  */
 const FAB = ({
   icon,
-  variant = 'tonalPrimary',
+  variant = 'primaryContainer',
   size = 'default',
   visible = true,
   onPress,
+  onLongPress,
+  onPressOut,
+  delayLongPress,
+  onFocus,
+  onBlur,
   containerColor,
   contentColor,
   'aria-label': ariaLabel,
@@ -129,6 +165,8 @@ const FAB = ({
   'aria-selected': ariaSelected,
   'aria-busy': ariaBusy,
   'aria-expanded': ariaExpanded,
+  'aria-describedby': ariaDescribedBy,
+  accessibilityHint,
   background,
   style,
   testID,
@@ -142,6 +180,11 @@ const FAB = ({
     size={size}
     visible={visible}
     onPress={onPress}
+    onLongPress={onLongPress}
+    onPressOut={onPressOut}
+    delayLongPress={delayLongPress}
+    onFocus={onFocus}
+    onBlur={onBlur}
     containerColor={containerColor}
     contentColor={contentColor}
     aria-label={ariaLabel}
@@ -149,6 +192,8 @@ const FAB = ({
     aria-selected={ariaSelected}
     aria-busy={ariaBusy}
     aria-expanded={ariaExpanded}
+    aria-describedby={ariaDescribedBy}
+    accessibilityHint={accessibilityHint}
     background={background}
     style={style}
     testID={testID}

@@ -2,44 +2,25 @@
 
 exports[`renders list item with custom content style 1`] = `
 <View
-  accessibilityState={
-    {
-      "busy": undefined,
-      "checked": undefined,
-      "disabled": true,
-      "expanded": undefined,
-      "selected": undefined,
-    }
-  }
-  accessibilityValue={
-    {
-      "max": undefined,
-      "min": undefined,
-      "now": undefined,
-      "text": undefined,
-    }
-  }
   accessible={true}
-  collapsable={false}
-  focusable={true}
-  onBlur={[Function]}
-  onClick={[Function]}
-  onFocus={[Function]}
-  onMouseEnter={[Function]}
-  onMouseLeave={[Function]}
-  onResponderGrant={[Function]}
-  onResponderMove={[Function]}
-  onResponderRelease={[Function]}
-  onResponderTerminate={[Function]}
-  onResponderTerminationRequest={[Function]}
-  onStartShouldSetResponder={[Function]}
   style={
     [
       false,
       [
+        [
+          {
+            "justifyContent": "center",
+            "paddingEnd": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "minHeight": 72,
+          },
+          false,
+        ],
+        false,
         {
-          "paddingRight": 24,
-          "paddingVertical": 8,
+          "backgroundColor": undefined,
         },
         undefined,
       ],
@@ -52,9 +33,9 @@ exports[`renders list item with custom content style 1`] = `
       [
         {
           "flexDirection": "row",
-          "marginVertical": 6,
           "width": "100%",
         },
+        null,
         undefined,
       ]
     }
@@ -63,7 +44,7 @@ exports[`renders list item with custom content style 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
+            "paddingStart": 16,
           },
           {
             "flexGrow": 1,
@@ -86,21 +67,22 @@ exports[`renders list item with custom content style 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 16,
+                "fontWeight": "400",
+                "letterSpacing": 0.5,
+                "lineHeight": 24,
               },
-              {
-                "color": "rgba(29, 27, 32, 1)",
-              },
-              undefined,
+              [
+                {
+                  "color": "rgba(29, 27, 32, 1)",
+                },
+                undefined,
+              ],
             ],
           ]
         }
@@ -118,21 +100,22 @@ exports[`renders list item with custom content style 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 14,
+                "fontWeight": "400",
+                "letterSpacing": 0.25,
+                "lineHeight": 20,
               },
-              {
-                "color": "rgba(73, 69, 79, 1)",
-              },
-              undefined,
+              [
+                {
+                  "color": "rgba(73, 69, 79, 1)",
+                },
+                undefined,
+              ],
             ],
           ]
         }
@@ -146,42 +129,25 @@ exports[`renders list item with custom content style 1`] = `
 
 exports[`renders list item with custom description 1`] = `
 <View
-  accessibilityState={
-    {
-      "busy": undefined,
-      "checked": undefined,
-      "disabled": true,
-      "expanded": undefined,
-      "selected": undefined,
-    }
-  }
-  accessibilityValue={
-    {
-      "max": undefined,
-      "min": undefined,
-      "now": undefined,
-      "text": undefined,
-    }
-  }
   accessible={true}
-  collapsable={false}
-  focusable={true}
-  onBlur={[Function]}
-  onClick={[Function]}
-  onFocus={[Function]}
-  onResponderGrant={[Function]}
-  onResponderMove={[Function]}
-  onResponderRelease={[Function]}
-  onResponderTerminate={[Function]}
-  onResponderTerminationRequest={[Function]}
-  onStartShouldSetResponder={[Function]}
   style={
     [
       false,
       [
+        [
+          {
+            "justifyContent": "center",
+            "paddingEnd": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "minHeight": 72,
+          },
+          false,
+        ],
+        false,
         {
-          "paddingRight": 24,
-          "paddingVertical": 8,
+          "backgroundColor": undefined,
         },
         undefined,
       ],
@@ -194,9 +160,9 @@ exports[`renders list item with custom description 1`] = `
       [
         {
           "flexDirection": "row",
-          "marginVertical": 6,
           "width": "100%",
         },
+        null,
         undefined,
       ]
     }
@@ -205,7 +171,7 @@ exports[`renders list item with custom description 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
+            "paddingStart": 16,
           },
           {
             "flexGrow": 1,
@@ -226,21 +192,22 @@ exports[`renders list item with custom description 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 16,
+                "fontWeight": "400",
+                "letterSpacing": 0.5,
+                "lineHeight": 24,
               },
-              {
-                "color": "rgba(29, 27, 32, 1)",
-              },
-              undefined,
+              [
+                {
+                  "color": "rgba(29, 27, 32, 1)",
+                },
+                undefined,
+              ],
             ],
           ]
         }
@@ -267,19 +234,16 @@ exports[`renders list item with custom description 1`] = `
                 {},
                 {
                   "borderStyle": "solid",
-                  "borderWidth": 0.5,
-                  "flexDirection": "column",
-                },
-                {
                   "borderWidth": 1,
+                  "justifyContent": "center",
                 },
                 {
-                  "borderColor": "transparent",
+                  "borderColor": "rgba(202, 196, 208, 1)",
                 },
                 undefined,
                 {},
                 {
-                  "backgroundColor": "rgba(232, 222, 248, 1)",
+                  "backgroundColor": "rgba(254, 247, 255, 1)",
                 },
                 {
                   "borderBottomEndRadius": undefined,
@@ -297,65 +261,10 @@ exports[`renders list item with custom description 1`] = `
                   "borderTopRightRadius": undefined,
                   "borderTopStartRadius": undefined,
                 },
-                {
-                  "shadowColor": "rgba(0, 0, 0, 1)",
-                  "shadowOffset": {
-                    "height": 0,
-                    "width": 0,
-                  },
-                  "shadowOpacity": 0,
-                  "shadowRadius": 0,
-                },
+                false,
               ]
             }
           >
-            <View
-              collapsable={false}
-              style={
-                [
-                  {
-                    "bottom": 0,
-                    "left": 0,
-                    "position": "absolute",
-                    "right": 0,
-                    "top": 0,
-                  },
-                  {
-                    "pointerEvents": "none",
-                  },
-                  {},
-                  {},
-                  {
-                    "backgroundColor": "rgba(232, 222, 248, 1)",
-                  },
-                  {
-                    "borderBottomEndRadius": undefined,
-                    "borderBottomLeftRadius": undefined,
-                    "borderBottomRightRadius": undefined,
-                    "borderBottomStartRadius": undefined,
-                    "borderCurve": "continuous",
-                    "borderEndEndRadius": undefined,
-                    "borderEndStartRadius": undefined,
-                    "borderRadius": 8,
-                    "borderStartEndRadius": undefined,
-                    "borderStartStartRadius": undefined,
-                    "borderTopEndRadius": undefined,
-                    "borderTopLeftRadius": undefined,
-                    "borderTopRightRadius": undefined,
-                    "borderTopStartRadius": undefined,
-                  },
-                  {
-                    "shadowColor": "rgba(0, 0, 0, 1)",
-                    "shadowOffset": {
-                      "height": 0,
-                      "width": 0,
-                    },
-                    "shadowOpacity": 0,
-                    "shadowRadius": 0,
-                  },
-                ]
-              }
-            />
             <View
               accessibilityState={
                 {
@@ -377,6 +286,14 @@ exports[`renders list item with custom description 1`] = `
               accessible={true}
               collapsable={false}
               focusable={true}
+              hitSlop={
+                {
+                  "bottom": 8,
+                  "left": 0,
+                  "right": 0,
+                  "top": 8,
+                }
+              }
               onBlur={[Function]}
               onClick={[Function]}
               onFocus={[Function]}
@@ -397,8 +314,11 @@ exports[`renders list item with custom description 1`] = `
                       "borderRadius": 8,
                     },
                     {
-                      "width": "100%",
+                      "alignSelf": "stretch",
+                      "flexShrink": 1,
+                      "justifyContent": "center",
                     },
+                    undefined,
                   ],
                 ]
               }
@@ -409,34 +329,27 @@ exports[`renders list item with custom description 1`] = `
                     {
                       "alignItems": "center",
                       "flexDirection": "row",
-                      "paddingLeft": 4,
+                      "flexShrink": 1,
+                      "overflow": "hidden",
                       "position": "relative",
                     },
                     {
-                      "paddingLeft": 0,
-                    },
-                    {
                       "opacity": 1,
-                    },
-                    {
-                      "paddingRight": 0,
+                      "paddingEnd": 16,
+                      "paddingStart": 8,
                     },
                   ]
                 }
               >
                 <View
                   style={
-                    [
-                      {
-                        "alignSelf": "center",
-                        "padding": 4,
-                      },
-                      {
-                        "paddingLeft": 8,
-                        "paddingRight": 0,
-                      },
-                      null,
-                    ]
+                    {
+                      "alignItems": "center",
+                      "height": 18,
+                      "justifyContent": "center",
+                      "marginEnd": 8,
+                      "width": 18,
+                    }
                   }
                 >
                   <Text
@@ -491,20 +404,13 @@ exports[`renders list item with custom description 1`] = `
                         },
                         [
                           {
-                            "marginVertical": 6,
+                            "flexShrink": 1,
+                            "includeFontPadding": false,
+                            "paddingVertical": 5,
                             "textAlignVertical": "center",
                           },
                           {
-                            "color": "rgba(29, 25, 43, 1)",
-                            "fontFamily": "System",
-                            "fontSize": 14,
-                            "fontWeight": "500",
-                            "letterSpacing": 0.1,
-                            "lineHeight": 20,
-                          },
-                          {
-                            "marginLeft": 8,
-                            "marginRight": 16,
+                            "color": "rgba(73, 69, 79, 1)",
                           },
                           undefined,
                         ],
@@ -526,42 +432,25 @@ exports[`renders list item with custom description 1`] = `
 
 exports[`renders list item with custom title and description styles 1`] = `
 <View
-  accessibilityState={
-    {
-      "busy": undefined,
-      "checked": undefined,
-      "disabled": true,
-      "expanded": undefined,
-      "selected": undefined,
-    }
-  }
-  accessibilityValue={
-    {
-      "max": undefined,
-      "min": undefined,
-      "now": undefined,
-      "text": undefined,
-    }
-  }
   accessible={true}
-  collapsable={false}
-  focusable={true}
-  onBlur={[Function]}
-  onClick={[Function]}
-  onFocus={[Function]}
-  onResponderGrant={[Function]}
-  onResponderMove={[Function]}
-  onResponderRelease={[Function]}
-  onResponderTerminate={[Function]}
-  onResponderTerminationRequest={[Function]}
-  onStartShouldSetResponder={[Function]}
   style={
     [
       false,
       [
+        [
+          {
+            "justifyContent": "center",
+            "paddingEnd": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "minHeight": 72,
+          },
+          false,
+        ],
+        false,
         {
-          "paddingRight": 24,
-          "paddingVertical": 8,
+          "backgroundColor": undefined,
         },
         undefined,
       ],
@@ -574,9 +463,9 @@ exports[`renders list item with custom title and description styles 1`] = `
       [
         {
           "flexDirection": "row",
-          "marginVertical": 6,
           "width": "100%",
         },
+        null,
         undefined,
       ]
     }
@@ -585,7 +474,7 @@ exports[`renders list item with custom title and description styles 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
+            "paddingStart": 16,
           },
           {
             "flexGrow": 1,
@@ -606,23 +495,24 @@ exports[`renders list item with custom title and description styles 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 16,
+                "fontWeight": "400",
+                "letterSpacing": 0.5,
+                "lineHeight": 24,
               },
-              {
-                "color": "rgba(29, 27, 32, 1)",
-              },
-              {
-                "fontSize": 20,
-              },
+              [
+                {
+                  "color": "rgba(29, 27, 32, 1)",
+                },
+                {
+                  "fontSize": 20,
+                },
+              ],
             ],
           ]
         }
@@ -640,23 +530,24 @@ exports[`renders list item with custom title and description styles 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 14,
+                "fontWeight": "400",
+                "letterSpacing": 0.25,
+                "lineHeight": 20,
               },
-              {
-                "color": "rgba(73, 69, 79, 1)",
-              },
-              {
-                "color": "#f44336",
-              },
+              [
+                {
+                  "color": "rgba(73, 69, 79, 1)",
+                },
+                {
+                  "color": "#f44336",
+                },
+              ],
             ],
           ]
         }
@@ -670,42 +561,25 @@ exports[`renders list item with custom title and description styles 1`] = `
 
 exports[`renders list item with left and right items 1`] = `
 <View
-  accessibilityState={
-    {
-      "busy": undefined,
-      "checked": undefined,
-      "disabled": true,
-      "expanded": undefined,
-      "selected": undefined,
-    }
-  }
-  accessibilityValue={
-    {
-      "max": undefined,
-      "min": undefined,
-      "now": undefined,
-      "text": undefined,
-    }
-  }
   accessible={true}
-  collapsable={false}
-  focusable={true}
-  onBlur={[Function]}
-  onClick={[Function]}
-  onFocus={[Function]}
-  onResponderGrant={[Function]}
-  onResponderMove={[Function]}
-  onResponderRelease={[Function]}
-  onResponderTerminate={[Function]}
-  onResponderTerminationRequest={[Function]}
-  onStartShouldSetResponder={[Function]}
   style={
     [
       false,
       [
+        [
+          {
+            "justifyContent": "center",
+            "paddingEnd": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "minHeight": 72,
+          },
+          false,
+        ],
+        false,
         {
-          "paddingRight": 24,
-          "paddingVertical": 8,
+          "backgroundColor": undefined,
         },
         undefined,
       ],
@@ -718,9 +592,9 @@ exports[`renders list item with left and right items 1`] = `
       [
         {
           "flexDirection": "row",
-          "marginVertical": 6,
           "width": "100%",
         },
+        null,
         undefined,
       ]
     }
@@ -732,7 +606,7 @@ exports[`renders list item with left and right items 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
+            "paddingStart": 16,
           },
           {
             "flexGrow": 1,
@@ -753,21 +627,22 @@ exports[`renders list item with left and right items 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 16,
+                "fontWeight": "400",
+                "letterSpacing": 0.5,
+                "lineHeight": 24,
               },
-              {
-                "color": "rgba(29, 27, 32, 1)",
-              },
-              undefined,
+              [
+                {
+                  "color": "rgba(29, 27, 32, 1)",
+                },
+                undefined,
+              ],
             ],
           ]
         }
@@ -785,21 +660,22 @@ exports[`renders list item with left and right items 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 14,
+                "fontWeight": "400",
+                "letterSpacing": 0.25,
+                "lineHeight": 20,
               },
-              {
-                "color": "rgba(73, 69, 79, 1)",
-              },
-              undefined,
+              [
+                {
+                  "color": "rgba(73, 69, 79, 1)",
+                },
+                undefined,
+              ],
             ],
           ]
         }
@@ -817,8 +693,8 @@ exports[`renders list item with left and right items 1`] = `
           },
           {
             "alignSelf": "center",
-            "marginLeft": 16,
-            "marginRight": 0,
+            "marginEnd": 0,
+            "marginStart": 16,
           },
         ]
       }
@@ -859,42 +735,25 @@ exports[`renders list item with left and right items 1`] = `
 
 exports[`renders list item with left item 1`] = `
 <View
-  accessibilityState={
-    {
-      "busy": undefined,
-      "checked": undefined,
-      "disabled": true,
-      "expanded": undefined,
-      "selected": undefined,
-    }
-  }
-  accessibilityValue={
-    {
-      "max": undefined,
-      "min": undefined,
-      "now": undefined,
-      "text": undefined,
-    }
-  }
   accessible={true}
-  collapsable={false}
-  focusable={true}
-  onBlur={[Function]}
-  onClick={[Function]}
-  onFocus={[Function]}
-  onResponderGrant={[Function]}
-  onResponderMove={[Function]}
-  onResponderRelease={[Function]}
-  onResponderTerminate={[Function]}
-  onResponderTerminationRequest={[Function]}
-  onStartShouldSetResponder={[Function]}
   style={
     [
       false,
       [
+        [
+          {
+            "justifyContent": "center",
+            "paddingEnd": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "minHeight": 56,
+          },
+          false,
+        ],
+        false,
         {
-          "paddingRight": 24,
-          "paddingVertical": 8,
+          "backgroundColor": undefined,
         },
         undefined,
       ],
@@ -907,9 +766,9 @@ exports[`renders list item with left item 1`] = `
       [
         {
           "flexDirection": "row",
-          "marginVertical": 6,
           "width": "100%",
         },
+        null,
         undefined,
       ]
     }
@@ -924,8 +783,8 @@ exports[`renders list item with left item 1`] = `
           },
           {
             "alignSelf": "center",
-            "marginLeft": 16,
-            "marginRight": 0,
+            "marginEnd": 0,
+            "marginStart": 16,
             "marginVertical": 0,
           },
         ]
@@ -965,7 +824,7 @@ exports[`renders list item with left item 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
+            "paddingStart": 16,
           },
           {
             "flexGrow": 1,
@@ -986,21 +845,22 @@ exports[`renders list item with left item 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 16,
+                "fontWeight": "400",
+                "letterSpacing": 0.5,
+                "lineHeight": 24,
               },
-              {
-                "color": "rgba(29, 27, 32, 1)",
-              },
-              undefined,
+              [
+                {
+                  "color": "rgba(29, 27, 32, 1)",
+                },
+                undefined,
+              ],
             ],
           ]
         }
@@ -1014,42 +874,25 @@ exports[`renders list item with left item 1`] = `
 
 exports[`renders list item with right item 1`] = `
 <View
-  accessibilityState={
-    {
-      "busy": undefined,
-      "checked": undefined,
-      "disabled": true,
-      "expanded": undefined,
-      "selected": undefined,
-    }
-  }
-  accessibilityValue={
-    {
-      "max": undefined,
-      "min": undefined,
-      "now": undefined,
-      "text": undefined,
-    }
-  }
   accessible={true}
-  collapsable={false}
-  focusable={true}
-  onBlur={[Function]}
-  onClick={[Function]}
-  onFocus={[Function]}
-  onResponderGrant={[Function]}
-  onResponderMove={[Function]}
-  onResponderRelease={[Function]}
-  onResponderTerminate={[Function]}
-  onResponderTerminationRequest={[Function]}
-  onStartShouldSetResponder={[Function]}
   style={
     [
       false,
       [
+        [
+          {
+            "justifyContent": "center",
+            "paddingEnd": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "minHeight": 56,
+          },
+          false,
+        ],
+        false,
         {
-          "paddingRight": 24,
-          "paddingVertical": 8,
+          "backgroundColor": undefined,
         },
         undefined,
       ],
@@ -1062,9 +905,9 @@ exports[`renders list item with right item 1`] = `
       [
         {
           "flexDirection": "row",
-          "marginVertical": 6,
           "width": "100%",
         },
+        null,
         undefined,
       ]
     }
@@ -1073,7 +916,7 @@ exports[`renders list item with right item 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
+            "paddingStart": 16,
           },
           {
             "flexGrow": 1,
@@ -1094,21 +937,22 @@ exports[`renders list item with right item 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 16,
+                "fontWeight": "400",
+                "letterSpacing": 0.5,
+                "lineHeight": 24,
               },
-              {
-                "color": "rgba(29, 27, 32, 1)",
-              },
-              undefined,
+              [
+                {
+                  "color": "rgba(29, 27, 32, 1)",
+                },
+                undefined,
+              ],
             ],
           ]
         }
@@ -1125,42 +969,25 @@ exports[`renders list item with right item 1`] = `
 
 exports[`renders list item with title and description 1`] = `
 <View
-  accessibilityState={
-    {
-      "busy": undefined,
-      "checked": undefined,
-      "disabled": true,
-      "expanded": undefined,
-      "selected": undefined,
-    }
-  }
-  accessibilityValue={
-    {
-      "max": undefined,
-      "min": undefined,
-      "now": undefined,
-      "text": undefined,
-    }
-  }
   accessible={true}
-  collapsable={false}
-  focusable={true}
-  onBlur={[Function]}
-  onClick={[Function]}
-  onFocus={[Function]}
-  onResponderGrant={[Function]}
-  onResponderMove={[Function]}
-  onResponderRelease={[Function]}
-  onResponderTerminate={[Function]}
-  onResponderTerminationRequest={[Function]}
-  onStartShouldSetResponder={[Function]}
   style={
     [
       false,
       [
+        [
+          {
+            "justifyContent": "center",
+            "paddingEnd": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "minHeight": 72,
+          },
+          false,
+        ],
+        false,
         {
-          "paddingRight": 24,
-          "paddingVertical": 8,
+          "backgroundColor": undefined,
         },
         undefined,
       ],
@@ -1173,9 +1000,9 @@ exports[`renders list item with title and description 1`] = `
       [
         {
           "flexDirection": "row",
-          "marginVertical": 6,
           "width": "100%",
         },
+        null,
         undefined,
       ]
     }
@@ -1184,7 +1011,7 @@ exports[`renders list item with title and description 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
+            "paddingStart": 16,
           },
           {
             "flexGrow": 1,
@@ -1205,21 +1032,22 @@ exports[`renders list item with title and description 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 16,
+                "fontWeight": "400",
+                "letterSpacing": 0.5,
+                "lineHeight": 24,
               },
-              {
-                "color": "rgba(29, 27, 32, 1)",
-              },
-              undefined,
+              [
+                {
+                  "color": "rgba(29, 27, 32, 1)",
+                },
+                undefined,
+              ],
             ],
           ]
         }
@@ -1237,21 +1065,22 @@ exports[`renders list item with title and description 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 14,
+                "fontWeight": "400",
+                "letterSpacing": 0.25,
+                "lineHeight": 20,
               },
-              {
-                "color": "rgba(73, 69, 79, 1)",
-              },
-              undefined,
+              [
+                {
+                  "color": "rgba(73, 69, 79, 1)",
+                },
+                undefined,
+              ],
             ],
           ]
         }
@@ -1265,42 +1094,25 @@ exports[`renders list item with title and description 1`] = `
 
 exports[`renders with a description with typeof number 1`] = `
 <View
-  accessibilityState={
-    {
-      "busy": undefined,
-      "checked": undefined,
-      "disabled": true,
-      "expanded": undefined,
-      "selected": undefined,
-    }
-  }
-  accessibilityValue={
-    {
-      "max": undefined,
-      "min": undefined,
-      "now": undefined,
-      "text": undefined,
-    }
-  }
   accessible={true}
-  collapsable={false}
-  focusable={true}
-  onBlur={[Function]}
-  onClick={[Function]}
-  onFocus={[Function]}
-  onResponderGrant={[Function]}
-  onResponderMove={[Function]}
-  onResponderRelease={[Function]}
-  onResponderTerminate={[Function]}
-  onResponderTerminationRequest={[Function]}
-  onStartShouldSetResponder={[Function]}
   style={
     [
       false,
       [
+        [
+          {
+            "justifyContent": "center",
+            "paddingEnd": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "minHeight": 72,
+          },
+          false,
+        ],
+        false,
         {
-          "paddingRight": 24,
-          "paddingVertical": 8,
+          "backgroundColor": undefined,
         },
         undefined,
       ],
@@ -1313,9 +1125,9 @@ exports[`renders with a description with typeof number 1`] = `
       [
         {
           "flexDirection": "row",
-          "marginVertical": 6,
           "width": "100%",
         },
+        null,
         undefined,
       ]
     }
@@ -1324,7 +1136,7 @@ exports[`renders with a description with typeof number 1`] = `
       style={
         [
           {
-            "paddingLeft": 16,
+            "paddingStart": 16,
           },
           {
             "flexGrow": 1,
@@ -1345,23 +1157,24 @@ exports[`renders with a description with typeof number 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 16,
+                "fontWeight": "400",
+                "letterSpacing": 0.5,
+                "lineHeight": 24,
               },
-              {
-                "color": "rgba(29, 27, 32, 1)",
-              },
-              {
-                "fontSize": 20,
-              },
+              [
+                {
+                  "color": "rgba(29, 27, 32, 1)",
+                },
+                {
+                  "fontSize": 20,
+                },
+              ],
             ],
           ]
         }
@@ -1379,23 +1192,24 @@ exports[`renders with a description with typeof number 1`] = `
             },
             {
               "color": "rgba(29, 27, 32, 1)",
-              "fontFamily": "System",
-              "fontWeight": "400",
-              "letterSpacing": 0,
-            },
-            {
               "writingDirection": "ltr",
             },
             [
               {
+                "fontFamily": "System",
                 "fontSize": 14,
+                "fontWeight": "400",
+                "letterSpacing": 0.25,
+                "lineHeight": 20,
               },
-              {
-                "color": "rgba(73, 69, 79, 1)",
-              },
-              {
-                "color": "#f44336",
-              },
+              [
+                {
+                  "color": "rgba(73, 69, 79, 1)",
+                },
+                {
+                  "color": "#f44336",
+                },
+              ],
             ],
           ]
         }

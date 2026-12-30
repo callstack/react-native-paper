@@ -9,6 +9,7 @@ export const state = {
     focused: 0.1,
     hovered: 0.08,
     disabled: 0.38,
+    disabledContainer: 0.12,
     enabled: 1.0,
   },
   focusIndicator: {
