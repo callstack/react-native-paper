@@ -280,14 +280,18 @@ const Button = ({
   React.useEffect(() => {
     if (process.env.NODE_ENV === 'production') return;
     // JavaScript apps that kept a 5.x mode get a button with no container.
-    const renamedModes: Record<string, string> = {
-      contained: 'filled',
-      'contained-tonal': 'tonal',
-    };
-    const renamed = renamedModes[mode as string];
+    // Compared one by one: a lookup table would also match `toString`.
+    const legacyMode: string = mode;
+    const renamed =
+      legacyMode === 'contained'
+        ? 'filled'
+        : legacyMode === 'contained-tonal'
+          ? 'tonal'
+          : undefined;
+
     if (renamed) {
       console.warn(
-        `Button: \`mode="${mode}"\` was removed in 6.x, use \`mode="${renamed}"\` instead.`
+        `Button: \`mode="${legacyMode}"\` was removed in 6.x, use \`mode="${renamed}"\` instead.`
       );
     }
   }, [mode]);

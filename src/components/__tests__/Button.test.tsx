@@ -1561,9 +1561,24 @@ describe('removed 5.x modes', () => {
       <Button mode={oldMode}>Save</Button>
     );
 
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(`\`mode="${oldMode}"\``)
+    );
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining(`use \`mode="${newMode}"\``)
     );
+  });
+
+  it('does not warn for a mode named like an Object property', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    await render(
+      // @ts-expect-error a JavaScript app can pass any string
+      <Button mode="toString">Save</Button>
+    );
+
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('does not warn for a current mode', async () => {

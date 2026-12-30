@@ -2195,6 +2195,10 @@ renamed, the default mode changed, and a size and shape scale were added.
 <Button mode="tonal">Save</Button>
 ```
 
+TypeScript rejects the old modes. A JavaScript app that keeps one gets a
+`Button` with no container, like `mode="text"`, and a development warning
+names the new mode.
+
 #### Default mode
 
 The default is now **`filled`**, not `text`, matching the MD3 emphasis
