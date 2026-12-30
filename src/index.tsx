@@ -173,5 +173,10 @@ export type {
   TooltipRichTriggerProps,
 } from './components/Tooltip/RichTooltip';
 
-export { type TypescaleKey, type Theme, type Elevation } from './theme/types';
+export {
+  type TypescaleKey,
+  type Theme,
+  type ThemeProp,
+  type Elevation,
+} from './theme/types';
 export type { ReduceMotionPreference } from './core/useResolvedReduceMotion';
