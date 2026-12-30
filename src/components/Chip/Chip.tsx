@@ -62,7 +62,8 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   closeIcon?: IconSource;
   /**
-   * Whether chip is selected.
+   * Whether chip is selected. On the web a pressable chip with the default
+   * `button` role exposes it as `aria-pressed`, only when this prop is passed.
    */
   selected?: boolean;
   /**
@@ -237,15 +238,19 @@ const Chip = ({
   const isTouchableDisabled = disabled || !hasPassedTouchHandler;
 
   const selected = selectedProp ?? false;
-  // `aria-selected` isn't allowed on role `button`, so on the web the state goes
-  // out as `aria-pressed`, and only when the app passes `selected`: a plain
-  // action chip isn't a toggle. React Native's types have no `aria-pressed`.
+  // `aria-selected` isn't allowed on role `button`, so on the web a chip that
+  // keeps that role sends the state as `aria-pressed`, and only when the app
+  // passes `selected` and the chip can be pressed: a plain or display-only chip
+  // isn't a toggle. Other roles (`option`, `tab`, ...) keep `aria-selected`.
+  // React Native's types have no `aria-pressed`.
   const selectedStateProps =
-    Platform.OS === 'web'
-      ? selectedProp === undefined
-        ? null
-        : { 'aria-pressed': selectedProp }
-      : { 'aria-selected': selected };
+    Platform.OS !== 'web'
+      ? { 'aria-selected': selected }
+      : role !== 'button'
+        ? { 'aria-selected': selected }
+        : selectedProp === undefined || !hasPassedTouchHandler
+          ? null
+          : { 'aria-pressed': selectedProp };
 
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);

@@ -224,6 +224,10 @@ describe('selected state on the web', () => {
 
     expect(screen.getByTestId('chip')).toHaveProp('aria-pressed', true);
     expect(screen.getByTestId('chip')).not.toHaveProp('aria-selected');
+    expect(screen.getByTestId('chip')).not.toHaveProp(
+      'accessibilityState',
+      expect.objectContaining({ selected: true })
+    );
   });
 
   it('reports an unselected toggle as aria-pressed=false', async () => {
@@ -234,6 +238,30 @@ describe('selected state on the web', () => {
     );
 
     expect(screen.getByTestId('chip')).toHaveProp('aria-pressed', false);
+  });
+
+  it('keeps aria-selected on a chip with a role that allows it', async () => {
+    await render(
+      <Chip selected role="tab" testID="chip" onPress={() => {}}>
+        Example Chip
+      </Chip>
+    );
+
+    expect(screen.getByTestId('chip')).not.toHaveProp('aria-pressed');
+    expect(screen.getByTestId('chip')).toHaveProp(
+      'accessibilityState',
+      expect.objectContaining({ selected: true })
+    );
+  });
+
+  it('does not make a display-only chip a toggle', async () => {
+    await render(
+      <Chip selected testID="chip">
+        Example Chip
+      </Chip>
+    );
+
+    expect(screen.getByTestId('chip')).not.toHaveProp('aria-pressed');
   });
 
   it('sets neither attribute when `selected` is not passed', async () => {
