@@ -1088,3 +1088,63 @@ it.each([
     }
   }
 );
+
+it('dismisses once on resize, however often it re-rendered while opening', async () => {
+  const measureSpy = jest
+    .spyOn(ViewPrototype, 'measureInWindow')
+    .mockImplementation((fn) => fn(100, 100, 80, 32));
+  const listeners = new Set<() => void>();
+  const addSpy = jest
+    .spyOn(Dimensions, 'addEventListener')
+    .mockImplementation((_, handler) => {
+      const listener = () =>
+        handler({
+          window: Dimensions.get('window'),
+          screen: Dimensions.get('screen'),
+        });
+      listeners.add(listener);
+      return { remove: () => listeners.delete(listener) };
+    });
+  const onDismiss = jest.fn();
+  const resize = () => listeners.forEach((listener) => listener());
+
+  function makeMenu(visible: boolean) {
+    return (
+      <Portal.Host>
+        <Menu
+          visible={visible}
+          onDismiss={() => onDismiss()}
+          anchor={<Button mode="outlined">Open menu</Button>}
+        >
+          <Menu.Item onPress={jest.fn()} title="Undo" />
+        </Menu>
+      </Portal.Host>
+    );
+  }
+
+  try {
+    const { rerender } = await render(makeMenu(false));
+
+    for (let i = 0; i < 3; i++) {
+      await act(async () => {
+        await rerender(makeMenu(true));
+      });
+    }
+    await act(() => jest.advanceTimersByTimeAsync(500));
+
+    resize();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      await rerender(makeMenu(false));
+    });
+    await act(() => jest.advanceTimersByTimeAsync(500));
+
+    onDismiss.mockClear();
+    resize();
+    expect(onDismiss).not.toHaveBeenCalled();
+  } finally {
+    addSpy.mockRestore();
+    measureSpy.mockRestore();
+  }
+});
