@@ -461,15 +461,19 @@ const Menu = ({
 
   const removeListeners = React.useCallback(() => {
     dimensionsSubscriptionRef.current?.remove();
+    dimensionsSubscriptionRef.current = undefined;
   }, []);
 
   const attachListeners = React.useCallback(() => {
+    // A re-render can show the menu again while it is still opening, so drop
+    // the earlier subscription before replacing it.
+    removeListeners();
     dimensionsSubscriptionRef.current = addEventListener(
       Dimensions,
       'change',
       handleDismiss
     );
-  }, [handleDismiss]);
+  }, [handleDismiss, removeListeners]);
 
   const measureMenuLayout = () =>
     new Promise<LayoutRectangle>((resolve) => {
