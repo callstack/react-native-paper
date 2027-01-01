@@ -357,23 +357,17 @@ const Shell = ({
   const borderRadius = borderRadiusShared ?? fallbackBorderRadius;
   const containerBg = transparentBackground ? 'transparent' : colors.container;
 
-  const outerStyle = useAnimatedStyle(
-    () => ({
-      transform: [{ scale: scale.value }],
-      opacity: alpha.value,
-      width: width.value,
-      height: height.value,
-    }),
-    [width, height]
-  );
+  const outerStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+    opacity: alpha.value,
+    width: width.value,
+    height: height.value,
+  }));
 
-  const clipStyle = useAnimatedStyle(
-    () => ({
-      borderRadius: borderRadius.value,
-      backgroundColor: containerBg,
-    }),
-    [borderRadius, containerBg]
-  );
+  const clipStyle = useAnimatedStyle(() => ({
+    borderRadius: borderRadius.value,
+    backgroundColor: containerBg,
+  }));
 
   // `scope: 'within'`: the ring is drawn on the clip view below, not the
   // inner `TouchableRipple` that actually receives focus. On web the shared

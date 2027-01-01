@@ -531,26 +531,18 @@ const MorphingTrigger = ({
   // Derived shared values for the morph shape. Passing them to Shell as
   // individual shared values (rather than packing them into an animated
   // style) means Shell can put each into a single `useAnimatedStyle` with
-  // no inter-style merge surprises. Explicit deps so toggling `size` while
-  // the menu is open re-derives immediately — e.g. closed-state values
-  // change to match the new size's resting shape, and the close-state values
-  // (always 56 / 28) keep the open shape circular.
-  const widthShared = useDerivedValue(
-    () => interpolate(progress.value, [0, 1], [closedContainer, openContainer]),
-    [closedContainer, openContainer]
+  // no inter-style merge surprises. They re-derive when `size` changes while
+  // the menu is open — e.g. closed-state values change to match the new
+  // size's resting shape, and the close-state values (always 56 / 28) keep
+  // the open shape circular.
+  const widthShared = useDerivedValue(() =>
+    interpolate(progress.value, [0, 1], [closedContainer, openContainer])
   );
-  const heightShared = useDerivedValue(
-    () => interpolate(progress.value, [0, 1], [closedContainer, openContainer]),
-    [closedContainer, openContainer]
+  const heightShared = useDerivedValue(() =>
+    interpolate(progress.value, [0, 1], [closedContainer, openContainer])
   );
-  const borderRadiusShared = useDerivedValue(
-    () =>
-      interpolate(
-        progress.value,
-        [0, 1],
-        [closedBorderRadius, openBorderRadius]
-      ),
-    [closedBorderRadius, openBorderRadius]
+  const borderRadiusShared = useDerivedValue(() =>
+    interpolate(progress.value, [0, 1], [closedBorderRadius, openBorderRadius])
   );
 
   // The morph itself (size, corner, icon position) is the spring above. The
