@@ -293,8 +293,7 @@ const Switch = ({
         c === 1 ? CHECKED_CENTER : UNCHECKED_CENTER,
         springConfig
       );
-    },
-    [springConfig]
+    }
   );
 
   useAnimatedReaction(
@@ -310,8 +309,7 @@ const Switch = ({
         p === 1 ? PRESSED_HANDLE : restingSize,
         springConfig
       );
-    },
-    [springConfig]
+    }
   );
 
   useAnimatedReaction(
@@ -336,8 +334,7 @@ const Switch = ({
       } else {
         stateLayerAlpha.value = withTiming(target, stateLayerRiseConfig);
       }
-    },
-    [stateLayerRiseConfig, stateLayerPulseFallConfig]
+    }
   );
 
   const handleColorSV = useDerivedValue(() => {
@@ -365,7 +362,7 @@ const Switch = ({
     return isCheckedNow
       ? colors.checkedHandleColor
       : colors.uncheckedHandleColor;
-  }, [colors]);
+  });
 
   const handleAnimatedStyle = useAnimatedStyle(() => ({
     width: handleSize.value,
